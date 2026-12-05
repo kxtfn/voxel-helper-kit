@@ -4,6 +4,7 @@
   "description": "Blocky voxel models for Roblox written as text: .bbt -> Blockbench -> checked recipe -> PNG previews -> GLB mesh. Plain Node, no dependencies.",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "engines": { "node": ">=20" },
   "repository": { "type": "git", "url": "https://github.com/kxtfn/voxel-helper-kit.git" },
   "scripts": {
