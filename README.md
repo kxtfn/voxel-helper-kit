@@ -107,6 +107,7 @@ voxel-helper-kit/
 │   ├── bb2anim.mjs          клипы манекенов → .luau / .json
 │   ├── art_brief.mjs        карточка, заготовка брифа, сверка модели с брифом
 │   ├── art_preview.mjs      картинки в позах
+│   ├── art_video.mjs        видео анимаций (.mp4 / .gif / .webm) через системный ffmpeg
 │   ├── bb2glb.mjs           GLB, атлас, карта атласа, учёт загрузок
 │   ├── config.mjs           чтение voxel.config.json
 │   ├── bbmodel.mjs, pose.mjs, voxel_render.mjs, colors.mjs, textures.mjs, png.mjs, files.mjs
@@ -350,8 +351,9 @@ groups: Body Head Prop Tail LegFL LegFR LegBL LegBR
 ## 9. Предпросмотр
 
 ```powershell
-node tools/art_preview.mjs <id…> [--clip Work] [--phases 0,0.3,0.6] [--views front,side,34] [--size 320] [--out <папка>]
+node tools/art_preview.mjs <id…> [--clip Work] [--phases 0,0.3,0.6] [--views front,side,34] [--size 320] [--no-edges] [--flat] [--out <папка>]
 node tools/art_preview.mjs --file черновик.bbt --archetype biped [--grid 0.125]
+node tools/art_video.mjs <id…> [--clip Work | --clips A,B | --all] [--views 34,side] [--fps 30] [--size 320] [--loops 1] [--turntable] [--no-edges] [--flat] [--out <файл.mp4>]
 ```
 
 ![Клип Work песца: четыре фазы, вид 3/4](docs/images/fox_flare_work.png)
@@ -366,6 +368,8 @@ node tools/art_preview.mjs --file черновик.bbt --archetype biped [--grid
   Ничего отслеживаемого не пишется. Ошибки правил печатаются, но картинка всё равно строится — обычно как раз
   хочется увидеть, что не так.
 - Поза считается как цепочка Motor6D в Roblox. Тест сверяет её с позами, снятыми в Studio, с точностью до 0,001 stud.
+- `--no-edges` убирает тёмную обводку рёбер кубов, `--flat` отключает процедурный шум текстур `tex:*` (как в `.flat.glb`).
+- **Видео (`art_video.mjs`)** рендерит те же позы потоком кадров в системный `ffmpeg` (без временных PNG и без npm-зависимостей; поддерживает `.mp4`, `.gif`, `.webm`, `--all` для всех клипов подряд и `--turntable` для облёта на 360°).
 
 ## 10. Меши GLB
 
@@ -568,7 +572,8 @@ node <набор>/tools/art_brief.mjs <id> --check; node <набор>/tools/art_
 | `node tools/bb2anim.mjs [--check]` | клипы манекенов |
 | `node tools/art_brief.mjs <id> [--new]` | карточка (и заготовка брифа) |
 | `node tools/art_brief.mjs [<id>] --check` | сверка моделей с брифами |
-| `node tools/art_preview.mjs <id…> [ключи]` | картинки и лист |
+| `node tools/art_preview.mjs <id…> [ключи]` | картинки и лист (`--no-edges`, `--flat` — без обводки и шума) |
+| `node tools/art_video.mjs <id…> [ключи]` | видео анимаций `.mp4` / `.gif` / `.webm` (нужен системный `ffmpeg`) |
 | `node tools/bb2glb.mjs <id…> [--flat] [--check] [--compare x.png]` | GLB и карты атласа |
 | `node tools/bb2glb.mjs --all --flat [--check]` | все модели, у которых есть карта атласа |
 | `node tools/bb2glb.mjs --record <id> [--asset rbxassetid://…]` | записать загрузку |

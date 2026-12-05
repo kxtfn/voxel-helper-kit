@@ -33,7 +33,7 @@ const AZIMUTH = { front: 0, side: 90, 34: 45 }; // degrees from -Z towards +X
 // ---- arguments -------------------------------------------------------------------------------
 export function parseArgs(argv, cfgOrPath) {
   const cfg = configOf(cfgOrPath);
-  const o = { ids: [], clip: "Work", phases: [0, 0.3, 0.6], views: [...VIEWS], size: 320, out: cfg.paths.preview, file: null, archetype: null, grid: null };
+  const o = { ids: [], clip: "Work", phases: [0, 0.3, 0.6], views: [...VIEWS], size: 320, out: cfg.paths.preview, file: null, archetype: null, grid: null, edges: true, textured: true };
   const value = (i, flag) => {
     if (i >= argv.length || argv[i].startsWith("--")) throw new Error(`${flag} needs a value`);
     return argv[i];
@@ -59,7 +59,9 @@ export function parseArgs(argv, cfgOrPath) {
     else if (a === "--grid") {
       o.grid = Number(value(++i, a));
       if (!cfg.grids.includes(o.grid)) throw new Error(`bad --grid ${argv[i]} (grids: ${cfg.grids.join(", ")})`);
-    } else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
+    } else if (a === "--no-edges") o.edges = false;
+    else if (a === "--flat") o.textured = false;
+    else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else o.ids.push(a);
   }
   if (o.file) {
@@ -197,7 +199,7 @@ export async function main(argv, { cfg = configOf(), log = console.log } = {}) {
     const all = boxes.get(id).flat();
     const views = Object.fromEntries(opts.views.map((v) => [v, viewFor(all, v)])); // one camera per view for all phases, so motion shows
     for (const shot of shots.filter((s) => s.id === id)) {
-      const png = render(boxes.get(id)[opts.phases.indexOf(shot.phase)], views[shot.view], { width: cell.width, height: cell.height, background: DEFAULT_BACKGROUND });
+      const png = render(boxes.get(id)[opts.phases.indexOf(shot.phase)], views[shot.view], { width: cell.width, height: cell.height, background: DEFAULT_BACKGROUND, edges: opts.edges, textured: opts.textured });
       mkdirSync(resolve(shot.file, ".."), { recursive: true });
       writeFileSync(shot.file, png);
       pictures.set(shot.file, png);

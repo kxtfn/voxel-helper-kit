@@ -14,6 +14,7 @@
     "clips": "node tools/bb2anim.mjs",
     "brief": "node tools/art_brief.mjs",
     "preview": "node tools/art_preview.mjs",
+    "video": "node tools/art_video.mjs",
     "glb": "node tools/bb2glb.mjs",
     "check": "node tools/bb2recipe.mjs --check && node tools/bb2anim.mjs --check && node tools/art_brief.mjs --check"
   }

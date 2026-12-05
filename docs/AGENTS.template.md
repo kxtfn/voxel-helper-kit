@@ -15,7 +15,8 @@
 | Карточка и заготовка брифа | `node <набор>/tools/art_brief.mjs <id> --new` |
 | Проверка модели | `node <набор>/tools/bb2recipe.mjs` |
 | Сверка с брифом | `node <набор>/tools/art_brief.mjs <id> --check` |
-| Картинки | `node <набор>/tools/art_preview.mjs <id>` (лист — последняя строка вывода) |
+| Картинки | `node <набор>/tools/art_preview.mjs <id>` (лист — последняя строка вывода; `--no-edges --flat` без обводки и шума) |
+| Видео анимаций | `node <набор>/tools/art_video.mjs <id> --all --no-edges --flat` (если в системе установлен `ffmpeg`) |
 | Меш | `node <набор>/tools/bb2glb.mjs <id> --flat` |
 
 Правила:

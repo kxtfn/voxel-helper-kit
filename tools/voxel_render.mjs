@@ -163,6 +163,7 @@ export const visibleBoxes = (boxes) => boxes.filter((b) => !((b.transparency ?? 
 // ---- rasterizer ----------------------------------------------------------------------------
 export function renderRGBA(boxes, view, opts = {}) {
   const shown = visibleBoxes(boxes);
+  const textured = opts.textured ?? true;
   const polys = [];
   let faceId = 0;
   for (const box of shown) {
@@ -176,7 +177,7 @@ export function renderRGBA(boxes, view, opts = {}) {
     for (const face of shape.faces) {
       const wv = face.idx.map((i) => world[i]);
       const poly = { world: wv, n: rot(face.n), rgb, neon, transparency: box.transparency ?? 0, id: faceId++ };
-      if (box.tex) {
+      if (textured && box.tex) {
         const m = faceShader(box, face.n);
         poly.attrs = wv;
         poly.shade = (wp, fc) => { const k = m(wp); return [Math.min(255, fc[0] * k), Math.min(255, fc[1] * k), Math.min(255, fc[2] * k)]; };
@@ -207,7 +208,7 @@ export function renderTriangles(tris, view, opts = {}) {
 // poly = { world: convex polygon [[x,y,z]…], n: outward normal, rgb, neon, transparency, id: face id,
 //          shade?(attr, litColour, light) -> [r,g,b] with attrs: one value per vertex (interpolated per pixel) }
 // footprint: world points whose bounding rectangle on the ground gets the shadow
-function rasterize(polys, footprint, view, { width, height, background = DEFAULT_BACKGROUND, shadow = true } = {}) {
+function rasterize(polys, footprint, view, { width, height, background = DEFAULT_BACKGROUND, shadow = true, edges = true } = {}) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) throw new Error(`render: bad size ${width}x${height}`);
   const W = width * SS, H = height * SS, N = W * H;
   const cam = camera(view, W, H);
@@ -257,26 +258,28 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
   }
 
   // edges: neighbouring pixels of different faces both take the darkened colour of the nearer one
-  const edge = new Float32Array(N * 3);
-  const isEdge = new Uint8Array(N);
-  const edgeDepth = new Float32Array(N);
-  const mark = (a, b) => {
-    const near = depth[a] >= depth[b] ? a : b;
-    for (const i of [a, b]) {
-      if (isEdge[i] && edgeDepth[i] > depth[near]) continue; // keep the line of a nearer face
-      isEdge[i] = 1;
-      edgeDepth[i] = depth[near];
-      edge[i * 3] = color[near * 3] * EDGE;
-      edge[i * 3 + 1] = color[near * 3 + 1] * EDGE;
-      edge[i * 3 + 2] = color[near * 3 + 2] * EDGE;
+  if (edges) {
+    const edge = new Float32Array(N * 3);
+    const isEdge = new Uint8Array(N);
+    const edgeDepth = new Float32Array(N);
+    const mark = (a, b) => {
+      const near = depth[a] >= depth[b] ? a : b;
+      for (const i of [a, b]) {
+        if (isEdge[i] && edgeDepth[i] > depth[near]) continue; // keep the line of a nearer face
+        isEdge[i] = 1;
+        edgeDepth[i] = depth[near];
+        edge[i * 3] = color[near * 3] * EDGE;
+        edge[i * 3 + 1] = color[near * 3 + 1] * EDGE;
+        edge[i * 3 + 2] = color[near * 3 + 2] * EDGE;
+      }
+    };
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      const i = py * W + px;
+      if (px + 1 < W && ids[i] !== ids[i + 1]) mark(i, i + 1);
+      if (py + 1 < H && ids[i] !== ids[i + W]) mark(i, i + W);
     }
-  };
-  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-    const i = py * W + px;
-    if (px + 1 < W && ids[i] !== ids[i + 1]) mark(i, i + 1);
-    if (py + 1 < H && ids[i] !== ids[i + W]) mark(i, i + W);
+    for (let i = 0; i < N; i++) if (isEdge[i]) { color[i * 3] = edge[i * 3]; color[i * 3 + 1] = edge[i * 3 + 1]; color[i * 3 + 2] = edge[i * 3 + 2]; }
   }
-  for (let i = 0; i < N; i++) if (isEdge[i]) { color[i * 3] = edge[i * 3]; color[i * 3 + 1] = edge[i * 3 + 1]; color[i * 3 + 2] = edge[i * 3 + 2]; }
 
   // 2x2 average
   const rgba = new Uint8Array(width * height * 4);
