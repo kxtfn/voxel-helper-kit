@@ -1,0 +1,14 @@
+model probe
+palette primary #2FA866 skin #F2C9A0 dark #2B2B33
+
+group Legs 0 0 0
+box Legs leg_r -3 0 -2 2 4 4 dark
+box Legs leg_l 1 0 -2 2 4 4 dark
+
+group Body 0 4 0
+box Body torso -4 4 -2 8 5 4 primary
+
+group Head 0 9 0 Root
+box Head head -3 9 -3 6 6 6 skin
+box Head eye -2 12 -3 1 1 1 dark flat:front
+box Head eye_2 1 12 -3 1 1 1 dark flat:front

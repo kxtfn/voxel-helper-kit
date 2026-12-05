@@ -1,0 +1,68 @@
+# Образец детальной модели (сетка 0,125): гном-бригадир в валенках — оттенки, свои цвета, фактуры.
+model detail_sample
+palette primary #8E949C secondary #D6332C accent #F08A24
+palette skin #F2C9A0 dark #2B2B33 light #F4F1EA
+
+group Legs 0 12 0                            # валенки с галошами
+boxm Legs galosh 1 0 -5 8 2 9 dark tex:plastic
+boxm Legs galosh_toe 2 0 -7 6 2 2 dark+ tex:plastic
+boxm Legs shaft 1 2 -5 8 8 9 primary tex:felt
+boxm Legs toe 2 2 -7 6 3 2 primary- tex:felt
+boxm Legs fold 1 10 -6 7 2 10 primary+ tex:felt   # 7, not 8: the mitten (x 8..12) hangs here
+boxm Legs stitch_a 3 4 -5 1 1 1 dark+ flat:front
+boxm Legs stitch_b 6 7 -5 1 1 1 dark+ flat:front
+box Legs patch_r 5 5 -5 3 2 1 #3E7CC7 flat:front
+
+group Body 0 14 0
+box Body hem -8 12 -6 16 2 12 light tex:fur
+box Body belt -8 14 -6 16 2 12 dark+ tex:cloth
+box Body coat -8 16 -6 16 5 12 secondary tex:cloth
+box Body collar -7 21 -6 14 1 12 light tex:fur
+boxm Body pleat 2 16 6 1 5 1 secondary- tex:cloth
+box Body pouch -7 12 6 4 4 2 #8A5A33 tex:cloth
+box Body pouch_flap -7 16 6 4 1 2 dark+
+box Body whistle 6 17 -8 2 2 2 light metal
+box Body cord 6 19 -7 1 3 1 dark+
+
+group Head 0 22 0
+box Head head -6 22 -6 12 10 12 skin tex:skin
+box Head nose -2 25 -8 4 3 2 skin- tex:skin
+boxm Head cheek 3 24 -6 2 1 1 secondary+ flat:front
+boxm Head eye 2 28 -6 1 2 1 dark flat:front
+boxm Head eye_low 3 28 -6 1 1 1 dark flat:front
+boxm Head eye_glint 3 29 -6 1 1 1 light flat:front
+boxm Head brow 1 30 -7 4 1 1 accent- tex:hair
+boxm Head ear 6 25 -1 1 3 2 skin- tex:skin
+box Head pencil 7 27 -3 1 1 4 #2E8B57 tex:wood
+box Head mustache -5 23 -8 10 2 2 accent+ tex:hair
+boxm Head mustache_tip 5 24 -8 2 2 2 accent+ tex:hair
+box Head beard_top -5 19 -8 10 4 2 accent+ tex:hair
+box Head beard_mid -6 15 -8 12 4 2 accent tex:hair
+box Head beard_bot -7 11 -8 14 4 2 accent- tex:hair   # борода лопатой
+boxm Head curl 5 10 -8 2 1 2 accent- tex:hair
+boxm Head strand_in 1 11 -9 1 7 1 accent- tex:hair
+
+group Hat 0 32 0                             # оранжевая каска поверх красного колпака
+box Hat cap -6 32 -6 12 2 12 secondary- tex:knit
+box Hat shell -7 34 -7 14 4 14 accent tex:plastic
+box Hat top -5 38 -5 10 1 10 accent+ tex:plastic
+box Hat ridge -1 39 -5 2 1 10 accent+ tex:plastic
+box Hat visor -7 34 -9 14 1 2 accent- tex:plastic
+box Hat brim_b -7 34 7 14 1 1 accent- tex:plastic
+boxm Hat rib 7 35 -4 1 2 8 accent- tex:plastic
+box Hat lamp -2 36 -9 4 2 2 light metal
+box Hat lens -1 36 -9 2 2 1 light flat:front
+box Hat pompom -2 30 6 4 4 2 light tex:fur      # помпон колпака сзади
+
+group ArmR 8 20 0
+box ArmR sleeve_r 8 15 -3 4 6 6 secondary tex:cloth
+box ArmR cuff_r 8 13 -3 4 2 6 light tex:fur
+box ArmR mitten_r 8 10 -3 4 3 6 #3E7CC7 tex:knit
+box ArmR thumb_r 9 11 -6 2 2 3 #3E7CC7 tex:knit
+mirror ArmR ArmL
+
+group Prop 10 11 -6                          # рулетка
+box Prop case 8 9 -10 4 4 4 #F5C518 tex:plastic
+box Prop dial 9 10 -10 2 2 1 dark flat:front
+box Prop tongue 9 9 -14 2 1 4 light+
+box Prop hook 9 9 -15 2 2 1 dark+

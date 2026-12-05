@@ -1,0 +1,5 @@
+# text files with LF everywhere; the tools read CRLF too, but stable bytes keep --check quiet
+* text=auto eol=lf
+*.png binary
+*.glb binary
+*.bbmodel text eol=lf

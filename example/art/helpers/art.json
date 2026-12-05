@@ -1,0 +1,6 @@
+{
+  "fox_flare": { "archetype": "critter", "anim": "Bounce", "grid": 0.125, "asym": ["Tail", "Prop"] },
+  "mannequin_biped": { "anim": "Stamp" },
+  "mannequin_critter": { "anim": "Bounce" },
+  "mannequin_object": { "anim": "Spin" }
+}

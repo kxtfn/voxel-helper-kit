@@ -1,0 +1,22 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test
+      - name: The example builds from a clean clone
+        run: |
+          node tools/bb2recipe.mjs
+          node tools/bb2anim.mjs
+          node tools/art_brief.mjs --check
+          node tools/art_preview.mjs fox_flare --clip Idle --phases 0
+          node tools/bb2glb.mjs fox_flare --flat

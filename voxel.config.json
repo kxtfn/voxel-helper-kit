@@ -1,0 +1,61 @@
+{
+  "paths": {
+    "roster": "example/roster.json",
+    "artJson": "example/art/helpers/art.json",
+    "helpers": "example/art/helpers",
+    "anims": "example/art/anims",
+    "briefs": "example/art/briefs",
+    "recipes": "out/recipes",
+    "clips": "out/anims",
+    "atlas": "out/atlas",
+    "export": "out/export",
+    "assets": "example/assets.json",
+    "preview": "out/preview"
+  },
+  "clipFormat": "luau",
+  "defaultGrid": 0.125,
+  "mannequinGrid": 0.25,
+  "mannequinRarity": "common",
+  "archetypes": {
+    "biped": { "required": ["Legs", "Body", "Head", "Hat", "ArmL", "ArmR", "Prop"], "mannequinHeight": 20 },
+    "critter": { "required": ["Body", "Head", "Prop"], "mannequinHeight": 16 },
+    "object": { "required": ["Body", ["Prop", "Hat"]], "mannequinHeight": 17 },
+    "spirit": { "required": ["Body", "Head"] }
+  },
+  "workClips": ["Stamp", "Bounce", "Spin", "Hammer", "Wrap", "Toss", "Magic", "Float"],
+  "budgets": {
+    "0.125": [
+      { "blocks": [40, 80], "colors": [2, 3], "own": 4, "neon": 0 },
+      { "blocks": [60, 100], "colors": [3, 4], "own": 5, "neon": 2 },
+      { "blocks": [80, 130], "colors": [4, 4], "own": 6, "neon": 6 },
+      { "blocks": [100, 160], "colors": [4, 5], "own": 6, "neon": 8 },
+      { "blocks": [120, 200], "colors": [5, 5], "own": 8, "neon": 12 },
+      { "blocks": [150, 250], "colors": [5, 6], "own": 8, "neon": 12 }
+    ],
+    "0.25": [
+      { "blocks": [14, 24], "colors": [2, 3], "own": 4, "neon": 0 },
+      { "blocks": [20, 32], "colors": [3, 4], "own": 5, "neon": 1 },
+      { "blocks": [28, 44], "colors": [4, 4], "own": 6, "neon": 3 },
+      { "blocks": [36, 56], "colors": [4, 5], "own": 6, "neon": 4 },
+      { "blocks": [44, 70], "colors": [5, 5], "own": 8, "neon": 6 },
+      { "blocks": [56, 90], "colors": [5, 6], "own": 8, "neon": 6 }
+    ]
+  },
+  "sizes": {
+    "small": { "maxHeight": 5, "minHeight": 4, "maxBase": 3 },
+    "wide": { "maxHeight": 5, "minHeight": 4, "maxBase": 4 },
+    "large": { "maxHeight": 7, "minHeight": null, "maxBase": 4 }
+  },
+  "rarities": {
+    "common": { "tier": 0, "size": "small" },
+    "uncommon": { "tier": 1, "size": "small" },
+    "rare": { "tier": 2, "size": "small" },
+    "epic": { "tier": 3, "size": "small" },
+    "legendary": { "tier": 4, "size": "large" },
+    "mythic": { "tier": 5, "size": "large" },
+    "event": { "tier": 2, "size": "wide" },
+    "limited": { "tier": 5, "size": "large", "maxBlocks": { "0.125": 300 } }
+  },
+  "asymmetricGroups": ["Prop", "Hat"],
+  "uncountedSlots": ["skin", "dark", "light"]
+}

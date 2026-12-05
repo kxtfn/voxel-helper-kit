@@ -1,0 +1,118 @@
+# Песец Сполох — legendary, critter, сетка 0,125. Белый песец, огромный пушистый хвост дугой переливается зелёным и
+# фиолетовым, как сияние; кончики ушей и лап светятся. Предмет — сугроб, из которого лентой взлетают искры сияния.
+# План модели — example/art/briefs/fox_flare.md.
+model fox_flare
+palette primary #F4F7FB secondary #C3D2E2 accent #3BE8A0 prop #9A5CF0 glow #9CFFE0
+palette dark #23262E light #FFFFFF
+
+# передние лапы
+group LegFR 3 7 -5
+box LegFR leg_fr 2 2 -7 3 5 3 primary tex:fur
+box LegFR paw_fr 2 0 -8 3 2 4 secondary tex:fur
+box LegFR toe_fr 2 0 -8 3 1 1 glow neon flat:front
+box LegFR tuft_fr 5 3 -6 1 3 2 light tex:fur
+box LegFR back_fur_fr 2 3 -4 3 2 1 light tex:fur
+mirror LegFR LegFL
+
+# задние лапы с ляжкой
+group LegBR 4 9 5
+box LegBR haunch_br 2 5 3 4 5 5 primary tex:fur
+box LegBR haunch_fur_br 6 5 4 1 3 3 light tex:fur
+box LegBR leg_br 2 2 4 3 3 3 primary+ tex:fur
+box LegBR paw_br 2 0 3 3 2 4 secondary tex:fur
+box LegBR toe_br 2 0 3 3 1 1 glow flat:front
+mirror LegBR LegBL
+
+# корпус: скруглённые сечения, белая манишка
+group Body 0 9 0
+box Body chest -5 8 -8 10 8 6 primary tex:fur
+box Body chest_t -4 16 -8 8 1 6 primary tex:fur
+box Body chest_u -4 7 -8 8 1 6 primary tex:fur
+box Body belly -4 9 -2 8 7 5 primary tex:fur
+box Body belly_t -3 16 -2 6 1 5 primary tex:fur
+box Body belly_u -3 8 -2 6 1 5 primary tex:fur
+box Body rump -5 11 3 10 6 4 primary tex:fur
+box Body rump_t -4 17 3 8 1 4 primary tex:fur
+box Body rump_u -4 10 3 8 1 4 primary tex:fur
+box Body ruff -4 9 -10 8 4 2 light tex:fur
+box Body ruff_t -3 13 -10 6 1 2 light tex:fur
+box Body ruff_u -3 8 -10 6 1 2 light tex:fur
+boxm Body ruff_side 4 9 -10 1 4 2 light tex:fur
+box Body ruff_tuft -2 7 -10 4 1 2 light tex:fur
+box Body under -2 7 -2 4 1 5 secondary- tex:fur
+boxm Body shoulder 5 9 -7 1 5 4 light tex:fur
+boxm Body chest_fur 5 14 -6 1 2 3 light tex:fur
+boxm Body flank 4 10 -1 1 5 4 primary+ tex:fur
+boxm Body hip 5 11 3 1 4 3 primary+ tex:fur
+
+# голова: широкие белые щёки, уши со светящимися кончиками
+group Head 0 16 -8
+box Head head -5 15 -14 10 6 6 primary tex:fur
+box Head head_t -4 21 -14 8 1 6 primary tex:fur
+box Head head_u -4 14 -14 8 1 6 primary tex:fur
+box Head nape -4 17 -8 8 5 1 primary+ tex:fur
+box Head snout -3 14 -16 6 4 2 primary tex:fur
+box Head snout_tip -2 14 -18 4 3 2 primary tex:fur
+box Head snout_top -2 16 -18 4 1 4 primary+ flat:top
+box Head nose -1 15 -18 2 2 1 dark flat:front
+box Head mouth -2 14 -18 4 1 1 dark flat:front
+box Head chin -2 13 -16 4 1 2 light tex:fur
+boxm Head cheek 5 14 -13 2 4 4 light tex:fur
+boxm Head cheek_tuft 7 14 -12 1 2 2 light tex:fur
+boxm Head eye 2 18 -14 2 1 1 dark flat:front
+boxm Head eye_glint 2 19 -14 1 1 1 glow flat:front
+boxm Head brow 2 20 -14 2 1 1 secondary flat:front
+boxm Head ear 1 22 -12 4 3 2 primary tex:fur
+boxm Head ear_in 2 22 -12 2 2 1 secondary+ flat:front
+boxm Head ear_mid 2 25 -12 3 2 2 primary tex:fur
+boxm Head ear_tip 2 27 -12 2 2 2 glow neon
+box Head crest -1 22 -11 2 1 3 light tex:fur
+
+# хвост-сияние: пышная дуга назад и вверх, загиб вперёд над спиной, полосы сияния по бокам
+group Tail 0 13 7
+box Tail ta -3 10 8 6 5 2 primary tex:fur
+box Tail ta_f -2 10 7 4 5 1 primary tex:fur
+box Tail ta_b -2 10 10 4 5 1 primary tex:fur
+box Tail tb -4 15 8 8 5 4 primary+ tex:fur
+box Tail tb_f -3 15 7 6 5 1 primary+ tex:fur
+box Tail tb_b -3 15 12 6 5 1 primary+ tex:fur
+box Tail tc -6 20 8 12 5 4 accent tex:fur
+box Tail tc_f -4 20 6 8 5 2 accent tex:fur
+box Tail tc_b -4 20 12 8 5 2 accent tex:fur
+box Tail td -7 25 7 14 5 4 accent+ tex:fur
+box Tail td_f -5 25 5 10 5 2 accent+ tex:fur
+box Tail td_b -5 25 11 10 5 2 accent+ tex:fur
+box Tail te -6 30 5 12 4 4 prop tex:fur
+box Tail te_f -4 30 3 8 4 2 prop tex:fur
+box Tail te_b -4 30 9 8 4 2 prop tex:fur
+box Tail tf -5 34 2 10 3 4 prop+ tex:fur
+box Tail tf_f -3 34 0 6 3 2 prop+ tex:fur
+box Tail tf_b -3 34 6 6 3 2 prop+ tex:fur
+box Tail tg -3 37 0 6 3 2 glow neon
+box Tail tg_f -2 37 -1 4 3 1 glow neon
+box Tail tg_b -2 37 2 4 3 1 glow neon
+boxm Tail fb 4 16 9 1 3 3 primary tex:fur
+boxm Tail sc 5 21 9 1 3 2 prop flat:right
+boxm Tail sd 6 26 8 1 3 2 prop flat:right
+boxm Tail sd_glow 6 25 10 1 2 1 glow flat:right
+boxm Tail se 5 31 6 1 2 2 accent flat:right
+box Tail sc_back -2 21 13 4 3 1 prop flat:back
+box Tail sd_back -2 26 12 4 3 1 glow flat:back
+box Tail se_front -2 31 3 4 2 1 accent+ flat:front
+boxm Tail fd 7 25 8 1 3 2 accent- tex:fur
+boxm Tail fe 6 30 6 1 2 2 prop- tex:fur
+box Tail wisp_a -1 40 0 2 2 1 accent+
+box Tail wisp_b 0 42 0 2 1 1 prop+
+box Tail wisp_c -2 42 0 2 2 1 accent
+
+# сугроб и лента искр (предмет)
+group Prop 0 1 -10
+box Prop drift -5 0 -11 10 2 2 light tex:snow
+box Prop drift_f -4 0 -12 8 2 1 light tex:snow
+box Prop drift_b -4 0 -9 8 2 1 light tex:snow
+boxm Prop drift_bump 3 2 -11 2 1 2 light tex:snow
+box Prop spark_a -1 2 -11 2 2 1 accent
+box Prop spark_b 0 4 -11 2 2 1 prop
+box Prop spark_c -1 6 -11 2 2 1 glow neon
+box Prop spark_d 0 8 -11 2 1 1 accent+
+box Prop spark_e -1 9 -11 2 1 1 light

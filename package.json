@@ -1,0 +1,19 @@
+{
+  "name": "voxel-helper-kit",
+  "version": "0.1.0",
+  "description": "Blocky voxel models for Roblox written as text: .bbt -> Blockbench -> checked recipe -> PNG previews -> GLB mesh. Plain Node, no dependencies.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "https://github.com/kxtfn/voxel-helper-kit.git" },
+  "scripts": {
+    "test": "node --test",
+    "bbgen": "node tools/bbgen.mjs",
+    "recipes": "node tools/bb2recipe.mjs",
+    "clips": "node tools/bb2anim.mjs",
+    "brief": "node tools/art_brief.mjs",
+    "preview": "node tools/art_preview.mjs",
+    "glb": "node tools/bb2glb.mjs",
+    "check": "node tools/bb2recipe.mjs --check && node tools/bb2anim.mjs --check && node tools/art_brief.mjs --check"
+  }
+}
