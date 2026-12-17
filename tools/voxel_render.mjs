@@ -190,7 +190,7 @@ export function renderRGBA(boxes, view, opts = {}) {
 
 export function renderTriangles(tris, view, opts = {}) {
   const polys = tris.map((t, i) => {
-    const poly = { world: t.p, n: normalize(t.n), rgb: t.color ? hexToRGB(t.color) : [255, 255, 255], neon: !!t.neon, transparency: 0, id: t.face ?? i };
+    const poly = { world: t.p, n: normalize(t.n), rgb: t.color ? hexToRGB(t.color) : [255, 255, 255], neon: !!t.neon, additive: t.additive, transparency: 0, id: t.face ?? i };
     if (t.texture && t.uv) {
       const { width: tw, height: th, rgba } = t.texture;
       poly.attrs = t.uv;
@@ -245,7 +245,7 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
   for (const poly of polys) {
     const { world, n, rgb, neon, id } = poly;
     const t = poly.transparency ?? 0;
-    if (dot(n, sub(cam.eye, world[0])) <= 1e-9) continue; // turned away
+    if (!poly.additive && dot(n, sub(cam.eye, world[0])) <= 1e-9) continue; // turned away
     const p = world.map((q) => cam.project(q));
     if (p.some((q) => q[2] <= 1e-3)) continue; // behind the eye
     const light = neon ? 1.15 : AMBIENT + DIFFUSE * Math.max(0, dot(n, LIGHT));
@@ -255,7 +255,7 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
     });
     const shade = poly.shade ? (attr) => poly.shade(attr, fc, light) : null;
     const a = poly.attrs;
-    for (let k = 1; k + 1 < p.length; k++) fillTriangle(p[0], p[k], p[k + 1], fc, id, W, H, color, depth, ids, shade, shade && [a[0], a[k], a[k + 1]]);
+    for (let k = 1; k + 1 < p.length; k++) fillTriangle(p[0], p[k], p[k + 1], fc, id, W, H, color, depth, ids, shade, shade && [a[0], a[k], a[k + 1]], poly.additive);
   }
 
   // edges: neighbouring pixels of different faces both take the darkened colour of the nearer one
@@ -344,7 +344,7 @@ function faceShader(box, localNormal) {
 }
 
 // shade(attr) -> [r,g,b]: attr = the perspective-correct mix of the three vertex values in wv
-function fillTriangle(a, b, c, rgb, id, W, H, color, depth, ids, shade, wv) {
+function fillTriangle(a, b, c, rgb, id, W, H, color, depth, ids, shade, wv, additive) {
   const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   if (Math.abs(area) < 1e-12) return;
   const minX = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), maxX = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
@@ -362,6 +362,12 @@ function fillTriangle(a, b, c, rgb, id, W, H, color, depth, ids, shade, wv) {
       const z = w0 * ia + w1 * ib + w2 * ic;
       const i = y * W + x;
       if (z <= depth[i]) continue;
+      // Additive particles are submitted after solid geometry and do not write depth.
+      if (additive) {
+        for (let k=0; k<3; k++) color[3*i+k] = Math.min(255,color[3*i+k]+rgb[k]*additive);
+        ids[i] = id;
+        continue;
+      }
       depth[i] = z;
       ids[i] = id;
       if (shade) {

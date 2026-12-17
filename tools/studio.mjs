@@ -9,5 +9,6 @@ export function studioFrame(mesh, rest, posed, camera, opts) {
     const p = start === end ? face.world : face.local.map(v => rotate(v).map((x,i) => x+end[i]));
     return { p, n: start === end ? face.n : rotate(face.localN), uv: face.uv, texture, neon: face.mat === "neon" };
   });
+  if (opts.effects) polygons.push(...opts.effects);
   return renderTriangles(polygons, camera, { bloom: true, ...opts });
 }

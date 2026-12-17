@@ -13,8 +13,8 @@ function noise(x, y, seed) {
 // leave a baked shadow on a stationary surface.
 function motionKey(recipe) {
   const tracks = new Map();
-  for (const { group, deltas, degrees, direction } of recipe.motion ?? [])
-    tracks.set(group, (tracks.get(group) ?? "") + JSON.stringify([deltas,degrees,direction]));
+  for (const { group, deltas, degrees, direction } of recipe.clips?.flatMap(c => c.motion) ?? recipe.motion ?? [])
+    tracks.set(group, (tracks.get(group) ?? "") + JSON.stringify([recipe.clips ? group : null,deltas,degrees,direction]));
   const cache = new Map();
   return group => {
     if (!cache.has(group)) {

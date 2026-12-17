@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 namespace VoxelHelper.Editor
 {
-    [ScriptedImporter(4, "vhkscene")]
+    [ScriptedImporter(5, "vhkscene")]
     public sealed class VoxelSceneImporter : ScriptedImporter
     {
         // Field names mirror the versioned JSON emitted by bb2unity.
@@ -18,6 +18,13 @@ namespace VoxelHelper.Editor
             public string id, png, clipName;
             public string orm, normal, mask, emission;
             public Joint[] nodes;
+            public Motion[] clips;
+        }
+        [Serializable] sealed class Motion
+        {
+            public string name;
+            public bool loop;
+            public Joint[] tracks;
         }
         [Serializable] sealed class Joint
         {
@@ -69,7 +76,7 @@ namespace VoxelHelper.Editor
         public override void OnImportAsset(AssetImportContext ctx)
         {
             var data = JsonUtility.FromJson<SceneData>(File.ReadAllText(ctx.assetPath));
-            if (data == null || data.schema != 1 || data.nodes == null)
+            if (data == null || (data.schema != 1 && data.schema != 2) || data.nodes == null)
                 throw new InvalidDataException(ctx.assetPath + ": expected VHK scene v1");
 
             bool srp = GraphicsSettings.currentRenderPipeline != null;
@@ -159,44 +166,56 @@ namespace VoxelHelper.Editor
                     child.AddComponent<MeshRenderer>().sharedMaterial = mat;
                 }
             }
-            AnimationClip clip = null;
-            foreach (var node in data.nodes)
+            var motions = data.schema == 1 ? new[] { new Motion {
+                name = string.IsNullOrEmpty(data.clipName) ? "Orbit" : data.clipName,
+                loop = true, tracks = data.nodes
+            } } : data.clips;
+            if (motions == null || motions.Length == 0)
+                throw new InvalidDataException(ctx.assetPath + ": missing clips");
+            Animation player = null;
+            foreach (var motion in motions)
             {
-                if ((node.times == null || node.times.Length == 0) &&
-                    (node.rotationTimes == null || node.rotationTimes.Length == 0)) continue;
-                if (!clip) clip = new AnimationClip {
-                    name = string.IsNullOrEmpty(data.clipName) ? "Orbit" : data.clipName,
-                    legacy = true, wrapMode = WrapMode.Loop
-                };
-                string path = UnityEditor.AnimationUtility.CalculateTransformPath(joints[node.name], root.transform);
-                void Bind(string property, int size, float[] times, float[] values)
+                if (motion == null || motion.tracks == null || string.IsNullOrEmpty(motion.name))
+                    throw new InvalidDataException(ctx.assetPath + ": invalid animation");
+                AnimationClip clip = null;
+                foreach (var node in motion.tracks)
                 {
-                    if (times == null || times.Length == 0) return;
-                    if (values == null || values.Length != size * times.Length)
-                        throw new InvalidDataException(ctx.assetPath + ": invalid animation for " + node.name);
-                    for (int axis = 0; axis < size; axis++)
+                    if ((node.times == null || node.times.Length == 0) &&
+                        (node.rotationTimes == null || node.rotationTimes.Length == 0)) continue;
+                    if (!joints.ContainsKey(node.name))
+                        throw new InvalidDataException(ctx.assetPath + ": unknown joint " + node.name);
+                    if (!clip) clip = new AnimationClip {
+                        name = motion.name, legacy = true,
+                        wrapMode = motion.loop ? WrapMode.Loop : WrapMode.Once
+                    };
+                    string path = UnityEditor.AnimationUtility.CalculateTransformPath(joints[node.name], root.transform);
+                    void Bind(string property, int size, float[] times, float[] values)
                     {
-                        var curve = new AnimationCurve();
-                        for (int i = 0; i < times.Length; i++)
-                            curve.AddKey(times[i], values[size*i + axis]);
-                        for (int i = 0; i < curve.length; i++)
+                        if (times == null || times.Length == 0) return;
+                        if (values == null || values.Length != size * times.Length)
+                            throw new InvalidDataException(ctx.assetPath + ": invalid animation for " + node.name);
+                        for (int axis = 0; axis < size; axis++)
                         {
-                            UnityEditor.AnimationUtility.SetKeyLeftTangentMode(curve, i, UnityEditor.AnimationUtility.TangentMode.Linear);
-                            UnityEditor.AnimationUtility.SetKeyRightTangentMode(curve, i, UnityEditor.AnimationUtility.TangentMode.Linear);
+                            var curve = new AnimationCurve();
+                            for (int i = 0; i < times.Length; i++)
+                                curve.AddKey(times[i], values[size*i + axis]);
+                            for (int i = 0; i < curve.length; i++)
+                            {
+                                UnityEditor.AnimationUtility.SetKeyLeftTangentMode(curve, i, UnityEditor.AnimationUtility.TangentMode.Linear);
+                                UnityEditor.AnimationUtility.SetKeyRightTangentMode(curve, i, UnityEditor.AnimationUtility.TangentMode.Linear);
+                            }
+                            clip.SetCurve(path, typeof(Transform), property + "." + "xyzw"[axis], curve);
                         }
-                        clip.SetCurve(path, typeof(Transform), property + "." + "xyzw"[axis], curve);
                     }
+                    Bind("localPosition", 3, node.times, node.positions);
+                    Bind("localRotation", 4, node.rotationTimes, node.rotations);
                 }
-                Bind("localPosition", 3, node.times, node.positions);
-                Bind("localRotation", 4, node.rotationTimes, node.rotations);
-            }
-            if (clip)
-            {
+                if (!clip) continue;
                 clip.EnsureQuaternionContinuity();
-                ctx.AddObjectToAsset("orbit", clip);
-                var player = root.AddComponent<Animation>();
+                ctx.AddObjectToAsset(data.schema == 1 ? "orbit" : "clip/" + clip.name, clip);
+                if (!player) player = root.AddComponent<Animation>();
                 player.AddClip(clip, clip.name);
-                player.clip = clip;
+                if (!player.clip) player.clip = clip;
                 player.playAutomatically = true;
             }
         }

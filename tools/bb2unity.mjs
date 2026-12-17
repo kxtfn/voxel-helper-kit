@@ -25,24 +25,34 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
       return { material: material ?? "base", positions, uv, indices };
     }),
   }));
-  for (const track of recipe.motion ?? []) {
-    const { group, times, deltas, degrees } = track;
-    const node = nodes.find(n => n.name === group);
-    if (deltas) {
-      node.times = times;
-      node.positions = deltas.flatMap(d => point(d).map((v, k) => v + node.offset[k]));
-    }
-    if (degrees) {
-      node.rotationTimes = times;
-      node.rotations = quaternionKeys(track, ([x,y,z]) => [-x,-y,z]);
+  function bind(motion, targets) {
+    const byName = new Map(targets.map(n => [n.name, n]));
+    for (const track of motion) {
+      const { group, times, deltas, degrees } = track;
+      const node = byName.get(group);
+      if (deltas) {
+        const offset = nodes.find(n => n.name === group).offset;
+        node.times = times;
+        node.positions = deltas.flatMap(d => point(d).map((v, k) => v + offset[k]));
+      }
+      if (degrees) {
+        node.rotationTimes = times;
+        node.rotations = quaternionKeys(track, ([x,y,z]) => [-x,-y,z]);
+      }
     }
   }
+  const clips = recipe.clips?.map(({name,loop,motion}) => {
+    const tracks = [...new Set(motion.map(t => t.group))].map(name => ({name}));
+    bind(motion,tracks);
+    return { name, loop, tracks };
+  });
+  if (!clips) bind(recipe.motion ?? [],nodes);
   const layers = {};
   if (maps) {
     for (const name of ["orm", "normal", "emission", "mask"])
       layers[name] = encodePNG(atlas.width, atlas.height, maps[name]).toString("base64");
   }
-  return { schema: 1, id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
+  return { schema: clips ? 2 : 1, clips, id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
     png: encodePNG(atlas.width, atlas.height, atlas.rgba).toString("base64") };
 }
 

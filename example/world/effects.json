@@ -1,0 +1,22 @@
+{
+  "astral": {
+    "kind":"aura", "seconds":3, "fps":32, "radius":19, "height":39, "seed":23,
+    "colors":["#36D9FF","#A6FFFC","#FFB94E"],
+    "rings":2, "sparks":50, "shards":8,
+    "cue":{"scene":"champion","clip":"Idle","phase":0,"group":"hero.Legs","offset":[0,0,0]}
+  },
+  "frostpulse": {
+    "seconds": 0.75, "fps": 32, "radius": 31, "seed": 37,
+    "colors": ["#30DFFF","#BCFFFF","#FFC15C"],
+    "trail":{"start":0.26,"end":0.55,"width":3.5,"seconds":0.21},
+    "rings": 3, "sparks": 44, "shards": 15,
+    "cue": {"scene":"champion","clip":"Pulse","phase":0.5,"group":"hero.HandR","offset":[0,-6,0]}
+  },
+  "emberfall": {
+    "seconds": 1, "fps": 32, "radius": 35, "seed": 17,
+    "colors": ["#FE481C","#FFCE58","#FFF6BC"],
+    "trail":{"start":0.23,"end":0.53,"width":4,"seconds":0.18},
+    "rings": 2, "sparks": 58, "shards": 21,
+    "cue": {"scene":"champion","clip":"Pulse","phase":0.5,"group":"hero.HandR","offset":[0,-6,0]}
+  }
+}

@@ -217,22 +217,27 @@ export function toGLB(recipe, opts = {}) {
   const layers = mesh.maps ? ["orm", "normal", "emission"].map(name => ({
     name, mimeType: "image/png", bufferView: view(encodePNG(mesh.atlas.width, mesh.atlas.height, mesh.maps[name])),
   })) : [];
-  const loop = { name: recipe.clipName ?? "Orbit", channels: [], samplers: [] };
-  for (const track of recipe.motion ?? []) {
-    const { group, times, deltas, degrees } = track;
-    const node = index.get(group);
-    const start = nodes[node].translation;
-    const input = accessor(new Float32Array(times), "SCALAR", FLOAT);
-    accessors[input].min = [0];
-    accessors[input].max = [Math.fround(times.at(-1))];
-    const channel = (path, values, type = "VEC3") => {
-      const output = accessor(new Float32Array(values), type, FLOAT);
-      loop.channels.push({ sampler: loop.samplers.length, target: { node, path } });
-      loop.samplers.push({ input, output, interpolation: "LINEAR" });
-    };
-    if (deltas) channel("translation", deltas.flatMap(d => add(start, turnY(d))));
-    if (degrees) channel("rotation", quaternionKeys(track, turnY), "VEC4");
-  }
+  const clips = recipe.clips ?? [{ name: recipe.clipName ?? "Orbit", motion: recipe.motion ?? [] }];
+  const animations = clips.filter(c => c.motion.length).map(({name, motion, loop: repeat}) => {
+    const loop = { name: name, channels: [], samplers: [] };
+    for (const track of motion) {
+      const { group, times, deltas, degrees } = track;
+      const node = index.get(group);
+      const start = nodes[node].translation;
+      const input = accessor(new Float32Array(times), "SCALAR", FLOAT);
+      accessors[input].min = [0];
+      accessors[input].max = [Math.fround(times.at(-1))];
+      const channel = (path, values, type = "VEC3") => {
+        const output = accessor(new Float32Array(values), type, FLOAT);
+        loop.channels.push({ sampler: loop.samplers.length, target: { node, path } });
+        loop.samplers.push({ input, output, interpolation: "LINEAR" });
+      };
+      if (deltas) channel("translation", deltas.flatMap(d => add(start, turnY(d))));
+      if (degrees) channel("rotation", quaternionKeys(track, turnY), "VEC4");
+    }
+    if (repeat !== undefined) loop.extras = { loop: repeat };
+    return loop;
+  });
   const pad = (4 - (length % 4)) % 4;
   if (pad) { chunks.push(Buffer.alloc(pad)); length += pad; }
 
@@ -241,7 +246,7 @@ export function toGLB(recipe, opts = {}) {
     asset: { version: "2.0", generator: "voxel-helper-kit bb2glb.mjs" },
     scene: 0,
     scenes: [{ name: id, nodes: [0] }],
-    ...(loop.channels.length ? { animations: [loop] } : {}),
+    ...(animations.length ? { animations } : {}),
     nodes,
     meshes,
     materials: [

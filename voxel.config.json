@@ -1,6 +1,7 @@
 {
   "paths": {
     "catalog": "example/world/catalog.json",
+    "effects": "example/world/effects.json",
     "roster": "example/roster.json",
     "artJson": "example/art/helpers/art.json",
     "helpers": "example/art/helpers",

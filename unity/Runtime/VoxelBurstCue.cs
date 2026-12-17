@@ -1,0 +1,116 @@
+using UnityEngine;
+
+namespace VoxelHelper
+{
+    [RequireComponent(typeof(Animation))]
+    public sealed class VoxelBurstCue : MonoBehaviour
+    {
+        public VoxelBurst effect;
+        public Transform joint;
+        Animation player;
+        VoxelBurst bound;
+        float last = -1f;
+        TrailRenderer ribbon;
+
+        void ClearTrail()
+        {
+            if (!ribbon) return;
+            ribbon.emitting = false;
+            ribbon.Clear();
+        }
+
+        void OnDisable() => ClearTrail();
+
+        void OnDestroy()
+        {
+            if (ribbon) Destroy(ribbon.gameObject);
+        }
+
+        void TrackHand(float phase)
+        {
+            if (effect.trailWidth <= 0) return;
+            if (!ribbon)
+            {
+                var anchor = new GameObject("Voxel trail");
+                anchor.transform.SetParent(transform, false);
+                ribbon = anchor.AddComponent<TrailRenderer>();
+                ribbon.emitting = false;
+                ribbon.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                ribbon.receiveShadows = false;
+            }
+            ribbon.transform.position = joint.TransformPoint(effect.offset);
+            bool active = phase >= effect.trailStart && phase < effect.trailEnd;
+            if (active && !ribbon.emitting)
+            {
+                ribbon.Clear();
+                ribbon.sharedMaterial = effect.GetComponent<MeshRenderer>().sharedMaterial;
+                ribbon.time = effect.trailSeconds;
+                ribbon.startWidth = effect.trailWidth * Mathf.Abs(transform.lossyScale.x);
+                ribbon.endWidth = 0;
+                ribbon.minVertexDistance = ribbon.startWidth * 0.05f;
+                var color = effect.trailColor * effect.tint;
+                ribbon.startColor = color;
+                color.a = 0;
+                ribbon.endColor = color;
+            }
+            ribbon.emitting = active;
+        }
+
+        void OnEnable()
+        {
+            player = GetComponent<Animation>();
+            last = -1f;
+            bound = null;
+        }
+
+        [ContextMenu("Play burst clip")]
+        public void PlayBurst()
+        {
+            if (!Application.isPlaying || !player || !effect || effect.loop || string.IsNullOrEmpty(effect.clipName)) return;
+            last = -1f;
+            ClearTrail();
+            player.Stop();
+            if (player.Play(effect.clipName) && player.clip && player.clip.name != effect.clipName)
+                player.PlayQueued(player.clip.name, QueueMode.CompleteOthers);
+        }
+
+        void LateUpdate()
+        {
+            if (!effect || effect.loop || string.IsNullOrEmpty(effect.clipName))
+            {
+                if (bound) ClearTrail();
+                bound = null;
+                return;
+            }
+            if (bound != effect)
+            {
+                ClearTrail();
+                bound = effect;
+                last = -1f;
+                if (!joint || joint.name != effect.jointName)
+                {
+                    joint = null;
+                    foreach (var t in GetComponentsInChildren<Transform>(true))
+                        if (t.name == effect.jointName) { joint = t; break; }
+                }
+                if (!joint || !player[effect.clipName])
+                    Debug.LogError("Missing VFX joint or clip: " + effect.jointName + " / " + effect.clipName, this);
+            }
+            if (!joint || !player.IsPlaying(effect.clipName))
+            {
+                if (ribbon) ribbon.emitting = false;
+                last = -1f;
+                return;
+            }
+            float tNow = player[effect.clipName].normalizedTime;
+            if (tNow < last) { last = -1f; ClearTrail(); }
+            TrackHand(Mathf.Repeat(tNow,1f));
+            if (Mathf.FloorToInt(tNow - effect.phase) > Mathf.FloorToInt(last - effect.phase) && tNow >= effect.phase)
+            {
+                var spawned = Instantiate(effect, joint.TransformPoint(effect.offset), transform.rotation);
+                spawned.transform.localScale = Vector3.Scale(transform.lossyScale, effect.transform.localScale);
+            }
+            last = tNow;
+        }
+    }
+}

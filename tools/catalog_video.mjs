@@ -11,12 +11,17 @@ import { movingBoxes } from "./orbit.mjs";
 import { buildMesh } from "./scene.mjs";
 import { studioFrame } from "./studio.mjs";
 
-export async function video(id, cfgOrPath) {
+export async function video(id, cfgOrPath, clipName) {
   const cfg = configOf(cfgOrPath);
   const scene = loadCatalog(cfg).build(id);
+  if (clipName) {
+    const clip = scene.clips?.find(c => c.name === clipName);
+    if (!clip) throw new Error(cfg.paths.catalog + ": " + id + " has no clip " + clipName);
+    scene.motion = clip.motion;
+  }
   if (!scene.motion?.length) throw new Error(cfg.paths.catalog + ": " + id + " has no motion");
   const seconds = scene.motion[0].times.at(-1);
-  const output = cfg.paths.export + "/catalog/" + id + ".mp4";
+  const output = cfg.paths.export + "/catalog/" + id + (clipName ? "-" + clipName : "") + ".mp4";
   const fps = 24, size = 720;
   const count = Math.max(1, Math.round(seconds * fps));
   const bounds = [...scene.restBoxes];
@@ -54,5 +59,5 @@ export async function video(id, cfgOrPath) {
   return output;
 }
 if (process.argv[1]?.endsWith("catalog_video.mjs")) {
-  video(process.argv[2]).then(console.log).catch(e => { console.error(e.message); process.exitCode = 1; });
+  video(process.argv[2], undefined, process.argv[3]).then(console.log).catch(e => { console.error(e.message); process.exitCode = 1; });
 }

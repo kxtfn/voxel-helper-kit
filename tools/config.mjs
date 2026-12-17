@@ -14,6 +14,7 @@ export const CONFIG_NAME = "voxel.config.json";
 
 const DEFAULT_PATHS = {
   catalog: "art/catalog.json",
+  effects: "art/effects.json",
   roster: "roster.json",
   artJson: "art/helpers/art.json",
   helpers: "art/helpers",

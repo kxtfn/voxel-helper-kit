@@ -11,7 +11,7 @@ import { toGLB } from "./bb2glb.mjs";
 import { unityScene } from "./bb2unity.mjs";
 import { viewFor } from "./art_preview.mjs";
 import { render } from "./voxel_render.mjs";
-import { orbitKeys, jointKeys, movingBoxes } from "./orbit.mjs";
+import { groundTrack, orbitKeys, jointKeys, movingBoxes } from "./orbit.mjs";
 import { buildMesh } from "./scene.mjs";
 import { studioFrame } from "./studio.mjs";
 import { encodePNG } from "./png.mjs";
@@ -29,7 +29,8 @@ export function loadCatalog(cfgOrPath) {
   const { models, layouts = {} } = data ?? {};
   if (!models || typeof models !== "object" || Array.isArray(models) || !layouts || typeof layouts !== "object" || Array.isArray(layouts))
     fail("expected models and layouts dictionaries");
-  const ids = [...Object.keys(models), ...Object.keys(layouts)];
+  const sets = data.animationSets ?? {};
+  const ids = [...Object.keys(models), ...Object.keys(layouts), ...Object.keys(sets)];
   const seen = new Set(), cache = new Map();
   for (const id of ids) {
     if (!valid(id) || seen.has(id.toLowerCase())) fail("invalid or duplicate id " + id);
@@ -67,7 +68,41 @@ export function loadCatalog(cfgOrPath) {
     return cache.get(id);
   }
 
-  function build(id) {
+  function build(id, overrides) {
+    if (Object.hasOwn(sets, id)) {
+      const { layout, clips } = sets[id] ?? {};
+      if (!Object.hasOwn(layouts, layout) || !Array.isArray(clips) || !clips.length)
+        fail(id + ": expected layout and clips");
+      const names = new Set();
+      const scene = build(layout);
+      scene.id = id;
+      scene.clips = clips.map(spec => {
+        const { name, poses, loop = true, ground } = spec ?? {};
+        if (!valid(name) || names.has(name) || typeof loop !== "boolean")
+          fail(id + ": invalid or duplicate clip " + name);
+        names.add(name);
+        if (poses !== undefined && (!poses || typeof poses !== "object" || Array.isArray(poses) ||
+            Object.keys(poses).some(k => !layouts[layout].some(e => e.name === k))))
+          fail(id + "/" + name + ": invalid pose targets");
+        const frame = build(layout, poses);
+        if (!frame.motion.length) fail(id + "/" + name + ": no motion");
+        if (ground) groundTrack(frame, ground, msg => fail(id + "/" + name + ": " + msg));
+        return { name, loop, motion: frame.motion };
+      });
+      // Reset unused joints when switching clips, including after a one-shot.
+      const defaults = new Map();
+      for (const clip of scene.clips) for (const t of clip.motion)
+        defaults.set(t.group + (t.degrees ? "/r" : "/t"), t);
+      for (const clip of scene.clips) for (const t of defaults.values()) {
+        if (clip.motion.some(a => a.group === t.group && !!a.degrees === !!t.degrees)) continue;
+        const times = [0, clip.motion[0].times.at(-1)];
+        clip.motion.push({ group:t.group, times, ...(t.degrees ?
+          { direction:t.direction, degrees:[0,0] } : { deltas:[origin,origin] }) });
+      }
+      scene.motion = scene.clips[0].motion;
+      scene.clipName = scene.clips[0].name;
+      return scene;
+    }
     if (Object.hasOwn(models, id)) return { ...model(id).recipe, restBoxes: model(id).boxes };
     if (!Object.hasOwn(layouts, id) || !Array.isArray(layouts[id]) || !layouts[id].length)
       fail(id + ": expected a nonempty layout or known model");
@@ -106,8 +141,9 @@ export function loadCatalog(cfgOrPath) {
       }
       if (attach !== undefined) matrix = mulCF(matrix, shift((def.anchor ?? origin).map(n => -n * step)));
       placed.set(name, { matrix, def, step });
-      if (entry.pose !== undefined) {
-        const tracks = jointKeys(entry.pose, recipe.groups, matrix, msg => fail(label + msg));
+      const pose = overrides ? overrides[name] : entry.pose;
+      if (pose !== undefined) {
+        const tracks = jointKeys(pose, recipe.groups, matrix, msg => fail(label + msg));
         for (const t of tracks) {
           if ((motion.length && motion[0].times.at(-1) !== t.times.at(-1)) ||
               (track && track.times.at(-1) !== t.times.at(-1))) fail(label + "loop durations must match");

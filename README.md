@@ -1,5 +1,9 @@
 # voxel-helper-kit
 
+**Всплески для Unity.** [Сборка, настройка и привязка к Pulse](docs/effects.md). Команда `node tools/effects.mjs --all` создаёт ауру и два всплеска со шлейфами.
+
+**Четыре клипа на одной модели.** Соберите `node tools/catalog.mjs champion`. [Как настроить анимации](docs/joints.md#набор-клипов).
+
 **Страж в дозоре.** [Суставы, экипировка и цикл ожидания](docs/joints.md).
 Команда `node tools/catalog.mjs vigil` собирает персонажа с анимацией для GLB и Unity.
 

@@ -6,7 +6,7 @@ import { movingBoxes } from "../tools/orbit.mjs";
 import { fromGLB, toGLB } from "../tools/bb2glb.mjs";
 import { unityScene } from "../tools/bb2unity.mjs";
 
-function rig(t, axis = "x", scale = 0.5, angles = [0,90], extra = {}) {
+function rig(t, axis = "x", scale = 0.5, angles = [0,90], extra = {}, clips) {
   const models = {
     rig: { kind:"prop", file:"rig.bbt", sockets:{ end:{ group:"ForearmR", slot:"pin", at:[1,0,0] } } },
     pin: { kind:"equipment", file:"pin.bbt", slot:"pin", anchor:[0,0,0] },
@@ -17,7 +17,7 @@ function rig(t, axis = "x", scale = 0.5, angles = [0,90], extra = {}) {
     { name:"tip", asset:"pin", attach:"host.end", scale },
   ] };
   const root = tempProject("joints", {
-    "art/catalog.json": JSON.stringify({ models, layouts }),
+    "art/catalog.json": JSON.stringify({ models, layouts, animationSets: clips && { actor:{ layout:"demo", clips } } }),
     "art/rig.bbt": `model rig
 palette primary #8181CC
 group Body 0 0 0
@@ -33,7 +33,7 @@ box Body part -1 -1 -1 2 2 2 primary
 `,
   });
   t.after(() => removeProject(root));
-  return { root, scene:loadCatalog(root).build("demo") };
+  return { root, scene:loadCatalog(root).build(clips ? "actor" : "demo") };
 }
 
 test("Scaled attachment follows both hinges and returns to rest", t => {
@@ -66,4 +66,50 @@ test("Catalog rejects invalid hinge data and conflicting loop lengths", t => {
   assert.throws(() => rig(t,"x",0), /scale/);
   assert.throws(() => rig(t,"x",1,[0,181]), /ForearmR/);
   assert.throws(() => rig(t,"x",1,[0,1],{orbit:{seconds:4,radius:1}}), /durations/);
+});
+
+function actor(t, overrides = {}) {
+  const shot = {
+    name:"Cast", loop:false,
+    poses:{ host:{ seconds:1, smooth:true, joints:{ArmR:{axis:"x",angles:[0,45,90,45]}} } },
+    ground:{ root:"host.Body", feet:["host.ForearmR"] },
+    ...overrides,
+  };
+  return rig(t,"x",0.5,[0,90],{at:[1,3,2]},[{name:"Idle"},shot]);
+}
+
+test("Clip sets share geometry and restore unused channels in both exports", t => {
+  const {root,scene} = actor(t);
+  const bytes = toGLB(scene);
+  assert.deepEqual(bytes,toGLB(scene));
+  const {json} = fromGLB(bytes);
+  const u = unityScene(scene,root);
+  assert.equal(u.schema,2);
+  assert.deepEqual(u.clips.map(c => [c.name,c.loop]),[["Idle",true],["Cast",false]]);
+  assert.deepEqual(json.animations.map(c => [c.name,c.extras.loop]),[["Idle",true],["Cast",false]]);
+  for (const clip of json.animations) assert.equal(clip.channels.length,3);
+  const base = u.nodes.find(n => n.name === "host.Body").offset;
+  nearList(u.clips[0].tracks.find(n => n.name === "host.Body").positions,[...base,...base]);
+  const cast = u.clips[1].tracks;
+  const body = cast.find(n => n.name === "host.Body");
+  nearList(body.positions,base);
+  assert.ok(body.positions[3*24+1] < base[1]);
+  nearList(cast.find(n => n.name === "host.ForearmR").rotations,[0,0,0,1,0,0,0,1]);
+});
+
+test("Foot height stays constant while the joint rotates through intermediate keys", t => {
+  const {scene} = actor(t);
+  const motion = scene.clips[1].motion;
+  const arm = motion.find(a => a.group === "host.ArmR");
+  assert.ok(arm.degrees[13]-arm.degrees[12] > 3);
+  for (const time of arm.times) {
+    const {cf,size} = movingBoxes({...scene,motion},time).find(b => b.group === "host.ForearmR");
+    nearList([cf[1] - size.reduce((v,s,i) => v+s*Math.abs(cf[6+i])/2,0)],[3*scene.grid]);
+  }
+});
+
+test("Invalid animation set names, targets and foot groups report the source", t => {
+  assert.throws(() => actor(t,{name:"Idle"}), /catalog.json.*duplicate clip/);
+  assert.throws(() => actor(t,{poses:{typo:{}}}), /catalog.json.*invalid pose/);
+  assert.throws(() => actor(t,{ground:{root:"host.Body",feet:["missing"]}}), /catalog.json.*feet/);
 });

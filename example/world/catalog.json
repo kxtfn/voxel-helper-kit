@@ -14,6 +14,53 @@
     "warden": {"kind":"character","file":"warden.bbt","finish":"armor","subdivision":2,"sockets":{"head":{"slot":"head","group":"Head","at":[0,52,0]},"back":{"slot":"back","group":"Body","at":[0,48,7]}}},
     "mantle": {"kind":"equipment","file":"mantle.bbt","finish":"armor","slot":"back","subdivision":2}
   },
+  "animationSets": {
+    "champion": {"layout":"vigil","clips":[
+      {"name":"Idle"},
+      {"name":"Walk","poses":{"hero":{"smooth":true,"seconds":1,"joints":{
+          "Body":{"axis":"x","angles":[-4,-6,-5,-3]},
+          "Head":{"axis":"y","angles":[-4,0,4,0]},
+          "ThighR":{"axis":"x","angles":[24,17,5,-8,-16,-6,16,27]},
+          "ShinR":{"axis":"x","angles":[-7,-15,-9,-5,-17,-45,-42,-23]},
+          "FootR":{"axis":"x","angles":[-8,-2,4,13,11,22,14,0]},
+          "ArmR":{"axis":"x","angles":[-23,-17,-4,11,22,17,1,-17]},
+          "ForearmR":{"axis":"x","angles":[19,17,20,25,32,28,24,20]},
+          "ThighL":{"axis":"x","angles":[-16,-6,16,27,24,17,5,-8]},
+          "ShinL":{"axis":"x","angles":[-17,-45,-42,-23,-7,-15,-9,-5]},
+          "FootL":{"axis":"x","angles":[11,22,14,0,-8,-2,4,13]},
+          "ArmL":{"axis":"x","angles":[22,17,1,-17,-23,-17,-4,11]},
+          "ForearmL":{"axis":"x","angles":[32,28,24,20,19,17,20,25]}}},"cape":{"smooth":true,"seconds":1,"joints":{
+          "Body":{"axis":"x","angles":[-9,-15,-11,-7]}}}},"ground":{"root":"hero.Legs","feet":["hero.FootL","hero.FootR"]}},
+      {"name":"Run","poses":{"hero":{"smooth":true,"seconds":0.6666666666666666,"joints":{
+          "Body":{"axis":"x","angles":[-14,-18,-16,-13]},
+          "Head":{"axis":"y","angles":[-4,0,4,0]},
+          "ThighR":{"axis":"x","angles":[44,32,5,-25,-31,2,47,63]},
+          "ShinR":{"axis":"x","angles":[-22,-47,-26,-20,-62,-99,-83,-50]},
+          "FootR":{"axis":"x","angles":[-16,15,21,17,27,43,15,-7]},
+          "ArmR":{"axis":"x","angles":[-42,-33,-8,26,47,35,3,-30]},
+          "ForearmR":{"axis":"x","angles":[62,57,63,74,85,87,79,67]},
+          "ThighL":{"axis":"x","angles":[-31,2,47,63,44,32,5,-25]},
+          "ShinL":{"axis":"x","angles":[-62,-99,-83,-50,-22,-47,-26,-20]},
+          "FootL":{"axis":"x","angles":[27,43,15,-7,-16,15,21,17]},
+          "ArmL":{"axis":"x","angles":[47,35,3,-30,-42,-33,-8,26]},
+          "ForearmL":{"axis":"x","angles":[85,87,79,67,62,57,63,74]}}},"cape":{"smooth":true,"seconds":0.6666666666666666,"joints":{
+          "Body":{"axis":"x","angles":[-30,-41,-35,-28]}}}},"ground":{"root":"hero.Legs","feet":["hero.FootL","hero.FootR"],"lift":[0,0,0,3,0,0,0,3]}},
+      {"name":"Pulse","loop":false,"poses":{"hero":{"smooth":true,"seconds":0.8333333333333334,"joints":{
+          "Body":{"axis":"x","angles":[-3,5,12,10,-22,-19,-12,-6]},
+          "Head":{"axis":"y","angles":[-7,8,17,10,-9,-8,-7,-7]},
+          "ArmR":{"axis":"x","angles":[-5,-24,-48,-32,114,106,65,21]},
+          "ForearmR":{"axis":"x","angles":[13,49,94,105,4,9,24,31]},
+          "ArmL":{"axis":"x","angles":[-12,9,32,41,-40,-33,-26,-18]},
+          "ForearmL":{"axis":"x","angles":[33,46,54,51,26,22,23,28]},
+          "ThighR":{"axis":"x","angles":[0,8,19,21,11,12,8,3]},
+          "ShinR":{"axis":"x","angles":[0,-16,-38,-42,-22,-24,-16,-6]},
+          "FootR":{"axis":"x","angles":[0,8,19,21,11,12,8,3]},
+          "ThighL":{"axis":"x","angles":[0,8,19,21,11,12,8,3]},
+          "ShinL":{"axis":"x","angles":[0,-16,-38,-42,-22,-24,-16,-6]},
+          "FootL":{"axis":"x","angles":[0,8,19,21,11,12,8,3]}}},"cape":{"smooth":true,"seconds":0.8333333333333334,"joints":{
+          "Body":{"axis":"x","angles":[-9,-17,-20,-24,-41,-48,-28,-15]}}}},"ground":{"root":"hero.Legs","feet":["hero.FootL","hero.FootR"]}}
+    ]}
+  },
   "layouts": {
     "vigil": [
       {"name":"hero","asset":"sentinel","pose":{"seconds":4,"joints":{
