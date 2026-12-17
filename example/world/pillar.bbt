@@ -1,0 +1,16 @@
+model pillar
+palette primary #424A68 secondary #7885A0 accent #E3AC55 dark #212336 prop #963569 glow #41F5DF light #FFE4A0
+group Body 0 0 0
+box Body base -5 0 -5 10 2 10 dark
+box Body step -4 2 -4 8 2 8 secondary
+box Body trim -4 4 -4 8 1 8 accent
+box Body shaft -3 5 -3 6 19 6 primary
+boxm Body rib 2 5 -4 1 19 1 secondary
+box Body recess -1 8 -4 2 12 1 dark
+box Body rune -1 12 -5 2 5 1 glow neon
+box Body crown -4 24 -4 8 2 8 secondary
+box Body band -4 26 -4 8 1 8 accent
+box Body cap -5 27 -5 10 2 10 dark
+box Body cap_top -4 29 -4 8 1 8 primary
+boxm Body peak 2 30 -1 1 4 2 accent
+box Body flame -1 30 -1 2 6 2 glow neon

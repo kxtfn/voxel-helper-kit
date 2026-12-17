@@ -1,0 +1,15 @@
+model arch
+palette primary #424A68 secondary #7885A0 accent #E3AC55 dark #212336 prop #963569 glow #41F5DF
+group Body 0 0 0
+box Body lintel -12 0 -3 24 3 6 primary
+box Body crown -12 3 -3 24 1 6 secondary
+box Body edging -12 0 -4 24 1 1 accent
+boxm Body left 8 -3 -2 5 3 4 dark
+boxm Body inner 5 -1 -2 3 1 4 secondary
+box Body gem -2 -2 -6 4 7 2 accent
+box Body glyph -1 -1 -7 2 5 1 glow neon
+box Body mantle -10 4 -2 20 1 4 dark
+box Body crest -5 5 -1 10 1 2 accent
+boxm Body ends 12 0 -3 2 3 6 primary
+boxm Body tassel 8 -6 -3 2 6 1 prop
+boxm Body trim 8 -7 -3 2 1 1 accent

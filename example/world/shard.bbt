@@ -1,0 +1,11 @@
+model shard
+palette primary #344062 secondary #596F93 dark #161C34 light #FFF2A8 accent #E3A344 glow #51FFE8 prop #AD2856
+group Body 0 0 0
+box Body tip -1 -4 -1 2 2 2 glow#30CFDF neon
+box Body core -2 -2 -2 4 4 3 glow#1CA8C8 neon
+box Body rear -2 -2 1 4 4 1 glow#158FBA neon
+box Body facet -1 -2 -3 2 4 1 glow neon
+box Body highlight 2 -1 -1 1 3 2 glow#ADFDF8 neon
+box Body belt -2 2 -2 4 1 4 accent
+box Body crown -1 3 -1 2 2 2 light
+box Body spark 2 6 1 1 1 1 glow neon

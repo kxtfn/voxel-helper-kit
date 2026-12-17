@@ -1,0 +1,100 @@
+model warden
+palette primary #394F76 secondary #769ABE dark #181C32 light #FFE6A3 accent #DB943D glow #51FFE8 prop #AB244B
+group Body 0 0 0
+box Body core -8 26 -5 16 10 10 dark
+box Body waist -9 27 -6 18 7 12 primary
+box Body chest -11 36 -6 22 12 12 primary
+box Body breast -9 38 -8 18 9 2 primary#253954
+box Body ridge -2 35 -9 4 11 1 primary#506886
+boxm Body gorget 4 44 -9 6 2 2 primary#577B9D
+boxm Body top_edge 5 45 -10 5 1 1 secondary#AED0DC
+boxm Body cuirass 4 40 -10 4 4 2 primary#436A90
+boxm Body cuirass_wrap 8 40 -9 3 4 3 primary#2D4D73
+boxm Body chevron 4 41 -11 2 1 1 accent#B7702F
+boxm Body chevron_high 6 42 -11 2 1 1 accent#F1BD61
+boxm Body chevron_end 8 43 -10 2 1 1 light
+boxm Body clasp 9 41 -10 1 1 1 accent
+boxm Body lower 4 38 -9 4 2 1 secondary#47658A
+boxm Body stud 5 39 -10 1 1 1 light
+boxm Body scale 2 35 -8 5 2 2 primary#223655
+boxm Body scale_tip 2 35 -9 3 1 1 secondary#759CC0
+box Body abdomen -8 33 -7 16 2 2 primary#344F70
+box Body lace -6 33 -8 12 1 1 dark
+boxm Body hook 5 33 -9 1 2 1 accent
+boxm Body flank 10 38 -5 2 6 10 primary#2C4062
+boxm Body side_plate 10 35 -4 2 2 8 secondary#6785A7
+box Body neck -5 48 -4 10 5 8 dark
+box Body collar -10 47 -7 20 3 14 prop-
+box Body collar_fold -8 49 -8 16 2 2 prop
+boxm Body scarf 6 47 -8 4 1 1 prop#D44060
+box Body knot -3 46 -9 6 3 2 prop-
+box Body sash -10 29 -7 20 3 14 accent
+box Body buckle -3 28 -8 6 5 1 dark
+box Body buckle_gem -2 29 -9 4 3 1 accent
+box Body tabard -4 13 -9 8 15 1 prop
+box Body tabard_tip -3 11 -9 6 2 1 prop-
+box Body motif -1 15 -10 2 8 1 accent
+box Body tabard_fold -2 23 -10 4 5 1 prop#791733
+boxm Body tabard_stitch 1 21 -10 1 2 1 light
+boxm Body hem 1 13 -10 2 1 1 accent#B67038
+boxm Body border 3 13 -10 1 15 1 accent
+boxm Body hip 9 23 -6 3 6 12 primary
+boxm Body skirt 9 21 -7 4 2 13 accent
+boxm Body layer 8 25 -7 4 1 1 secondary
+boxm Body rib 2 37 -9 5 1 2 accent
+boxm Body ribtip 7 38 -10 3 2 1 accent
+ring Body halo -4 38 -11 8 8 2 accent 1
+ring Body socket -3 39 -11 6 6 1 dark 1
+ellipsoid Body heart -2 40 -12 4 4 2 glow neon
+box Body core_glint -1 42 -13 1 1 1 glow#DAFFF8 neon
+box Body pendant -1 36 -10 2 2 1 accent
+group Head 0 52 0
+box Head hood -6 51 -4 12 11 8 dark
+box Head lining -5 53 -5 10 6 1 primary
+boxm Head eye 1 57 -6 3 1 1 glow neon
+group Legs 0 26 0
+boxm Legs thigh 2 15 -4 7 12 9 dark
+boxm Legs boot 2 0 -7 8 5 13 primary
+boxm Legs sole 2 0 -8 8 1 1 dark
+boxm Legs toe 2 1 -8 8 3 1 secondary
+boxm Legs toe_guard 3 3 -9 6 1 1 primary
+boxm Legs treads 3 0 -9 6 1 1 dark
+boxm Legs spur 10 4 -4 1 3 5 accent
+boxm Legs knee_cap 10 12 -5 1 4 7 primary
+boxm Legs knee_pin 11 13 -4 1 2 2 accent
+boxm Legs shin 2 5 -5 8 10 10 primary
+boxm Legs ankle 2 5 -6 8 2 1 accent
+boxm Legs shin_trim 5 7 -6 2 5 1 secondary
+boxm Legs knee 2 12 -7 8 5 2 secondary
+boxm Legs edge 2 16 -8 8 1 1 accent
+boxm Legs rivet 5 13 -8 2 2 1 light
+group ArmR 12 45 0
+box ArmR upper_r 12 34 -4 7 3 9 dark
+box ArmR fore_r 13 24 -6 7 10 10 primary
+box ArmR glove_r 13 18 -6 6 6 8 dark
+box ArmR fist_r 13 19 -7 6 4 1 secondary
+box ArmR thumb_r 12 21 -6 1 3 4 primary
+box ArmR strap_r 13 24 -7 7 2 1 accent
+box ArmR bracer_r 13 32 -7 7 2 1 accent
+box ArmR inset_r 15 26 -7 3 6 1 secondary
+box ArmR cuff_r 20 24 -6 1 2 10 accent
+box ArmR plate_r 20 26 -5 1 6 8 primary#52749A
+box ArmR lip_r 20 32 -6 1 2 10 accent
+box ArmR sidegem_r 21 28 -3 1 2 3 accent
+box ArmR sidemark_r 22 28 -2 1 2 1 glow neon
+box ArmR mark_r 16 27 -8 1 4 1 glow neon
+box ArmR couter_r 14 34 -5 6 3 10 secondary
+box ArmR shoulder_r 11 39 -7 11 6 14 primary
+box ArmR pad_r 12 37 -6 9 2 12 accent
+box ArmR piping_r 11 45 -8 11 2 16 accent
+dome ArmR pauldron_r 10 47 -7 13 5 14 primary
+box ArmR badge_r 15 40 -8 4 4 1 accent
+box ArmR seam_r 12 39 -8 2 6 1 primary#22344D
+box ArmR pin_r 12 42 -9 1 1 1 light
+box ArmR crest_r 22 40 -4 1 3 8 secondary#617FA0
+box ArmR sidepin_r 23 41 -1 1 1 2 accent
+box ArmR trim_r 12 38 -7 9 1 1 accent#B37235
+box ArmR sigil_r 16 41 -9 2 2 1 glow neon
+box ArmR tip_r 22 43 -5 1 4 10 accent
+box ArmR tip2_r 23 46 -3 1 5 6 light
+mirror ArmR ArmL

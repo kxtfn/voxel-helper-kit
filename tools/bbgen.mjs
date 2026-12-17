@@ -22,6 +22,7 @@ import { encodePNG } from "./png.mjs";
 import { SLOTS, TOP_GROUPS, EXTRA_GROUPS, MATERIALS, SHAPES, FLAT_FACES, TEX_KINDS, COLOUR_FORMS, parseBB, parseColour, colourField } from "./bbmodel.mjs";
 import { toneHex } from "./colors.mjs";
 import { configOf, command } from "./config.mjs";
+import { FORMS, expandForm } from "./geometry.mjs";
 
 // Where a main group hangs when the .bbt doesn't say: the joint table of the rig (pose.mjs uses the same one).
 // "Root" means the top level. If the model has no such parent, the group hangs on Body (or on nothing).
@@ -39,7 +40,7 @@ export function defaultParent(name, has) {
 const ID_RE = /^[A-Za-z0-9_.-]+$/;
 const INT_RE = /^-?\d+$/;
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
-const KEYWORDS = ["model", "palette", "group", "box", "boxm", "mirror"];
+const KEYWORDS = ["model", "palette", "group", "box", "boxm", "mirror", ...FORMS];
 
 // ---- reading .bbt ----------------------------------------------------------------------------
 // A comment is a '#' that starts the line or is followed by a space / the end of the line.
@@ -82,6 +83,7 @@ export function parseBBT(text, file = "<bbt>") {
   const byName = new Map();
   const lines = text.replace(/\r\n/g, "\n").split("\n");
 
+  const blockNames = new Map();
   lines.forEach((rawLine, i) => {
     const words = stripComment(rawLine).trim().split(/\s+/).filter(Boolean);
     if (!words.length) return;
@@ -112,7 +114,10 @@ export function parseBBT(text, file = "<bbt>") {
       return g;
     };
     const addBlock = (g, block) => {
-      if (g.blocks.some((b) => b.name === block.name)) fail(`block name "${block.name}" is used twice in group ${g.name}`);
+      if (!blockNames.has(g)) blockNames.set(g, new Set());
+      const names = blockNames.get(g);
+      if (names.has(block.name)) fail(`block name "${block.name}" is used twice in group ${g.name}`);
+      names.add(block.name);
       g.blocks.push(block);
     };
     const readBox = () => {
@@ -128,6 +133,14 @@ export function parseBBT(text, file = "<bbt>") {
       return { name, at, size, ...colour, tags: parseTags(args.slice(9), fail) };
     };
 
+    if (FORMS.includes(kw)) {
+      const hollow = kw === "arch" || kw === "ring";
+      need(hollow ? 10 : 9, hollow ? 12 : 11, "<Group> <name> x y z sx sy sz <slot>" + (hollow ? " <wall>" : "") + " [tags]");
+      const g = groupOf(args[0]);
+      const wall = hollow ? int(args.splice(9, 1)[0], "wall") : undefined;
+      for (const part of expandForm(kw, readBox(), wall, fail)) addBlock(g, part);
+      return;
+    }
     switch (kw) {
       case "model":
         need(1, 1, "model <id>");

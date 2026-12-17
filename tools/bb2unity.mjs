@@ -1,0 +1,69 @@
+import { configOf, shown } from "./config.mjs";
+import { loadHelpers } from "./art_preview.mjs";
+import { buildMesh } from "./scene.mjs";
+import { encodePNG } from "./png.mjs";
+import { writeOrCheck } from "./files.mjs";
+import { quaternionKeys } from "./orbit.mjs";
+
+// Reflect Z to face Unity's +Z, reverse winding and flip the texture origin.
+export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
+  const scale = configOf(cfgOrPath).unityUnitsPerStud;
+  const point = ([x, y, z]) => [x * scale, y * scale, -z * scale];
+  const { groups, atlas, triangles, maps } = mesh;
+  const nodes = groups.map(({ name, parent, translation, pivot, meshes }) => ({
+    name, parent: parent ?? "", offset: point(translation),
+    parts: meshes.map(({ material, faces }) => {
+      const positions = [], uv = [], indices = [];
+      for (const f of faces) {
+        const first = positions.length / 3;
+        f.world.forEach((v, i) => {
+          positions.push(...point(v.map((a, j) => a - pivot[j])));
+          uv.push(f.uv[i][0], 1 - f.uv[i][1]);
+        });
+        for (let i = 1; i + 1 < f.world.length; i++) indices.push(first, first + i + 1, first + i);
+      }
+      return { material: material ?? "base", positions, uv, indices };
+    }),
+  }));
+  for (const track of recipe.motion ?? []) {
+    const { group, times, deltas, degrees } = track;
+    const node = nodes.find(n => n.name === group);
+    if (deltas) {
+      node.times = times;
+      node.positions = deltas.flatMap(d => point(d).map((v, k) => v + node.offset[k]));
+    }
+    if (degrees) {
+      node.rotationTimes = times;
+      node.rotations = quaternionKeys(track, ([x,y,z]) => [-x,-y,z]);
+    }
+  }
+  const layers = {};
+  if (maps) {
+    for (const name of ["orm", "normal", "emission", "mask"])
+      layers[name] = encodePNG(atlas.width, atlas.height, maps[name]).toString("base64");
+  }
+  return { schema: 1, id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
+    png: encodePNG(atlas.width, atlas.height, atlas.rgba).toString("base64") };
+}
+
+export function main(argv, cfgOrPath) {
+  const cfg = configOf(cfgOrPath);
+  const ids = argv.filter(a => a !== "--check");
+  if (!ids.length || ids.some(id => !/^[a-zA-Z0-9_][a-zA-Z0-9_-]*$/.test(id)))
+    throw new Error("Usage: node tools/bb2unity.mjs <id> ... [--check]");
+  const files = {};
+  for (const [id, { recipe, warnings }] of loadHelpers(ids, cfg)) {
+    for (const w of warnings) console.warn(id + ": " + w);
+    const path = cfg.paths.export + "/" + id + ".vhkscene";
+    const scene = unityScene(recipe, cfg);
+    files[path] = JSON.stringify(scene) + "\n";
+    console.log(shown(path) + ": " + scene.nodes.length + " joints, " + scene.triangles + " triangles");
+  }
+  const check = argv.includes("--check");
+  const changed = writeOrCheck(files, check);
+  if (check && changed.length) throw new Error("Out of date: " + changed.join(", "));
+}
+if (process.argv[1]?.endsWith("bb2unity.mjs")) {
+  try { main(process.argv.slice(2)); }
+  catch (e) { console.error(e.message); process.exitCode = 1; }
+}

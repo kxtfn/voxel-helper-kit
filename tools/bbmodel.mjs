@@ -14,7 +14,11 @@ import { inflateSync } from "node:zlib";
 import { TEX_KINDS } from "./textures.mjs";
 
 export const SLOTS = ["primary", "secondary", "accent", "skin", "dark", "light", "prop", "glow"];
-export const TOP_GROUPS = ["Legs", "Body", "Head", "Hat", "ArmL", "ArmR", "Prop", "Extra"];
+export const TOP_GROUPS = [
+  "Legs", "Body", "Head", "Hat", "ArmL", "ArmR", "Prop", "Extra",
+  "ForearmL", "ForearmR", "HandL", "HandR", "ThighL", "ThighR",
+  "ShinL", "ShinR", "FootL", "FootR",
+];
 export const EXTRA_GROUPS = ["LegFL", "LegFR", "LegBL", "LegBR", "Tail", "Wings", "Orbit1", "Orbit2", "Orbit3"];
 export const MATERIALS = ["neon", "ice", "metal"];
 export const SHAPES = ["wedge", "corner", "cylinder"];

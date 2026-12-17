@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 export const CONFIG_NAME = "voxel.config.json";
 
 const DEFAULT_PATHS = {
+  catalog: "art/catalog.json",
   roster: "roster.json",
   artJson: "art/helpers/art.json",
   helpers: "art/helpers",
@@ -88,9 +89,25 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
   const defaultGrid = raw.defaultGrid ?? grids[0];
   if (!budgets[defaultGrid]) fail(file, `defaultGrid ${defaultGrid} has no budget table`);
   const clipFormat = raw.clipFormat ?? "luau";
+  const unityUnitsPerStud = raw.targets?.unity?.unitsPerStud ?? 1;
+  if (!Number.isFinite(unityUnitsPerStud) || unityUnitsPerStud <= 0)
+    fail(file, "targets.unity.unitsPerStud must be a positive number");
   if (!["luau", "json"].includes(clipFormat)) fail(file, `clipFormat must be "luau" or "json"`);
 
+  const finishes = raw.finishes ?? {};
+  for (const [id, slots] of Object.entries(finishes)) {
+    if (!slots || typeof slots !== "object" || Array.isArray(slots)) fail(file, "bad finish " + id);
+    for (const [slot, settings] of Object.entries(slots)) {
+      for (const key of ["metal", "rough", "wear"]) {
+        const n = settings?.[key];
+        if (!Number.isFinite(n) || n < 0 || n > 1) fail(file, `finishes.${id}.${slot}.${key} must be in [0,1]`);
+      }
+      if (settings.mask !== undefined && !["r", "g", "b"].includes(settings.mask))
+        fail(file, `finishes.${id}.${slot}.mask must be r, g or b`);
+    }
+  }
   return Object.freeze({
+    finishes,
     root: rootPath,
     file: slash(file),
     paths: Object.freeze(paths),
@@ -103,6 +120,7 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
     mannequinGrid,
     defaultGrid,
     clipFormat,
+    unityUnitsPerStud,
     workClips: raw.workClips ?? null,
     asymmetricGroups: raw.asymmetricGroups ?? ["Prop", "Hat"],
     uncountedSlots: raw.uncountedSlots ?? ["skin", "dark", "light"],

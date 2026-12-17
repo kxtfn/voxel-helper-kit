@@ -1,5 +1,6 @@
 {
   "paths": {
+    "catalog": "example/world/catalog.json",
     "roster": "example/roster.json",
     "artJson": "example/art/helpers/art.json",
     "helpers": "example/art/helpers",
@@ -13,6 +14,17 @@
     "preview": "out/preview"
   },
   "clipFormat": "luau",
+  "targets": { "unity": { "unitsPerStud": 0.4 } },
+  "finishes": {
+    "armor": {
+      "primary":   { "metal": 0.68, "rough": 0.39, "wear": 0.52, "mask": "r" },
+      "secondary": { "metal": 0.76, "rough": 0.31, "wear": 0.62, "mask": "r" },
+      "accent":    { "metal": 0.83, "rough": 0.29, "wear": 0.43, "mask": "g" },
+      "light":     { "metal": 0.71, "rough": 0.24, "wear": 0.32, "mask": "g" },
+      "dark":      { "metal": 0.13, "rough": 0.71, "wear": 0.19 },
+      "prop":      { "metal": 0, "rough": 0.91, "wear": 0.12, "mask": "b" }
+    }
+  },
   "defaultGrid": 0.125,
   "mannequinGrid": 0.25,
   "mannequinRarity": "common",

@@ -1,0 +1,11 @@
+model elixir
+palette primary #424A68 secondary #7885A0 accent #E3AC55 dark #212336 prop #963569 glow #41F5DF light #FFE4A0
+group Body 0 0 0
+box Body foot -2 0 -2 4 1 4 accent
+box Body flask -3 1 -3 6 4 6 prop
+box Body shoulder -2 5 -2 4 1 4 secondary
+box Body spout -1 6 -1 2 2 2 light
+box Body ring -2 8 -2 4 1 4 accent
+box Body cork -1 9 -1 2 1 2 dark
+box Body shine -2 2 -4 1 2 1 glow neon
+box Body band -3 1 -4 6 1 1 accent

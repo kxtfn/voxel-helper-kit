@@ -1,0 +1,12 @@
+model tile
+palette primary #424A68 secondary #7885A0 accent #E3AC55 dark #212336 prop #963569 glow #41F5DF light #FFE4A0
+group Body 0 0 0
+box Body base -8 0 -8 16 2 16 dark
+boxm Body edge 7 2 -8 1 1 16 secondary
+box Body rim -7 2 -8 14 1 1 secondary
+box Body back -7 2 7 14 1 1 secondary
+box Body field -7 2 -6 14 1 12 primary
+boxm Body gild 5 2 -7 2 1 1 accent
+boxm Body gild_back 5 2 6 2 1 1 accent
+box Body strip -5 2 -7 10 1 1 primary
+box Body strip_back -5 2 6 10 1 1 primary

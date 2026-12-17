@@ -1,0 +1,44 @@
+model regalia
+palette primary #344062 secondary #596F93 dark #161C34 light #FFF2A8 accent #E3A344 glow #51FFE8 prop #AD2856
+group Body 0 0 0
+box Body rear -8 2 4 16 11 5 primary
+box Body nape -6 0 6 12 2 4 secondary
+boxm Body sides 7 3 -6 3 10 11 primary
+boxm Body ear 10 6 -4 1 7 8 secondary
+boxm Body trim 10 5 -4 1 1 8 accent
+box Body mask -7 2 -7 14 10 4 dark
+box Body browbase -9 12 -9 18 2 6 primary
+cylinder Body rim -11 14 -11 22 2 22 accent
+dome Body cap -10 16 -10 20 7 20 primary
+box Body stripe -1 16 -11 2 3 1 accent
+box Body stripe2 -1 19 -10 2 2 2 accent
+box Body stripe3 -1 21 -8 2 2 3 accent
+box Body crestbase -2 23 -4 4 1 10 accent
+ellipsoid Body plume -2 24 -5 4 5 15 prop
+box Body tuft -2 22 8 4 3 4 prop
+box Body tuft2 -1 18 11 2 5 3 prop-
+box Body tuft3 -1 15 13 2 4 2 prop-
+boxm Body rimface 1 11 -10 4 2 3 accent
+boxm Body brow 5 12 -10 4 2 1 light
+boxm Body pupil 2 9 -9 3 1 2 glow neon
+boxm Body eye 5 10 -9 2 1 2 glow neon
+boxm Body jaw 5 1 -9 4 8 3 secondary
+boxm Body cheek 3 0 -10 2 8 3 primary
+boxm Body line 4 0 -11 1 8 1 accent
+boxm Body cheekline 5 8 -10 3 1 1 accent
+boxm Body guard 8 2 -8 2 9 2 primary
+boxm Body stud 8 9 -9 1 1 1 light
+box Body nose -1 4 -11 2 9 4 accent
+box Body bridge -2 12 -12 4 4 2 accent
+box Body stone -1 12 -13 2 4 1 glow neon
+box Body mouth -3 1 -8 6 6 1 primary
+boxm Body vent 1 2 -9 1 4 1 dark
+box Body chin -3 0 -9 6 1 2 accent
+boxm Body wing 11 8 -3 2 8 6 accent
+boxm Body wingcut 13 11 -2 1 6 5 light
+boxm Body wingmid 14 14 -1 2 6 5 accent
+boxm Body wingtip 16 17 1 1 6 4 light
+boxm Body wingend 17 21 3 1 4 3 accent
+boxm Body feather 13 10 3 2 3 4 accent
+boxm Body feather2 15 12 5 2 3 4 light
+boxm Body detail 11 10 -4 2 2 1 glow neon

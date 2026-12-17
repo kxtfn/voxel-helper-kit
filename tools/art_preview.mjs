@@ -94,8 +94,14 @@ export function viewFor(boxes, name, aspect = 1) {
   if (!VIEWS.includes(name)) throw new Error(`unknown view "${name}" (views: ${VIEWS.join(", ")})`);
   const corners = visibleBoxes(boxes).flatMap(boxCorners);
   if (!corners.length) corners.push([0, 0, 0], [0, 1, 0]);
-  const lo = [0, 1, 2].map((i) => Math.min(...corners.map((c) => c[i])));
-  const hi = [0, 1, 2].map((i) => Math.max(...corners.map((c) => c[i])));
+  // Animated scenes can exceed the JS argument limit when spread into Math.min/max.
+  const lo = [...corners[0]], hi = [...corners[0]];
+  for (const point of corners) {
+    for (let i = 0; i < 3; i++) {
+      lo[i] = Math.min(lo[i], point[i]);
+      hi[i] = Math.max(hi[i], point[i]);
+    }
+  }
   const target = lo.map((v, i) => (v + hi[i]) / 2);
   const el = (ELEVATION[name] * Math.PI) / 180, az = (AZIMUTH[name] * Math.PI) / 180;
   const dir = [Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)]; // from the target to the eye

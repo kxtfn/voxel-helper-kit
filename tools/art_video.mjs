@@ -200,7 +200,7 @@ export function hasFfmpeg(bin = "ffmpeg") {
   return !r.error && r.status === 0;
 }
 
-function ffmpegArgs(outPath, width, height, fps) {
+export function ffmpegArgs(outPath, width, height, fps) {
   const base = ["-y", "-f", "rawvideo", "-pixel_format", "rgba", "-video_size", `${width}x${height}`, "-framerate", String(fps), "-i", "-"];
   if (/\.gif$/i.test(outPath)) {
     return [...base, "-vf", "split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", outPath];

@@ -1,0 +1,178 @@
+model sentinel
+palette primary #394F76 secondary #769ABE dark #181C32 light #FFE6A3 accent #DB943D glow #51FFE8 prop #AB244B
+group Body 0 42 0 Legs
+box Body core -7 40 -5 14 11 10 dark
+box Body waist -9 42 -6 18 7 12 primary
+box Body chest -11 51 -6 22 12 12 primary
+box Body breast -9 53 -8 18 9 2 primary#253954
+box Body ridge -2 50 -9 4 11 1 primary#506886
+boxm Body gorget 4 59 -9 6 2 2 primary#577B9D
+boxm Body top_edge 5 60 -10 5 1 1 secondary#AED0DC
+boxm Body cuirass 4 55 -10 4 4 2 primary#436A90
+boxm Body cuirass_wrap 8 55 -9 3 4 3 primary#2D4D73
+boxm Body chevron 4 56 -11 2 1 1 accent#B7702F
+boxm Body chevron_high 6 57 -11 2 1 1 accent#F1BD61
+boxm Body chevron_end 8 58 -10 2 1 1 light
+boxm Body clasp 9 56 -10 1 1 1 accent
+boxm Body lower 4 53 -9 4 2 1 secondary#47658A
+boxm Body stud 5 54 -10 1 1 1 light
+boxm Body scale 2 50 -8 5 2 2 primary#223655
+boxm Body scale_tip 2 50 -9 3 1 1 secondary#759CC0
+box Body abdomen -8 48 -7 16 2 2 primary#344F70
+box Body lace -6 48 -8 12 1 1 dark
+boxm Body hook 5 48 -9 1 2 1 accent
+boxm Body flank 10 53 -5 2 6 10 primary#2C4062
+boxm Body side_plate 10 50 -4 2 2 8 secondary#6785A7
+box Body neck -4 63 -4 8 7 8 dark
+box Body collar -10 63 -7 20 3 14 prop-
+box Body collar_fold -8 65 -8 16 2 2 prop
+boxm Body scarf 6 63 -8 4 1 1 prop#D44060
+box Body knot -3 62 -9 6 3 2 prop-
+box Body sash -10 44 -7 20 3 14 accent
+box Body buckle -3 43 -8 6 5 1 dark
+box Body buckle_gem -2 44 -9 4 3 1 accent
+box Body tabard -4 28 -9 8 15 1 prop
+box Body tabard_tip -3 26 -9 6 2 1 prop-
+box Body motif -1 30 -10 2 8 1 accent
+box Body tabard_fold -2 38 -10 4 5 1 prop#791733
+boxm Body tabard_stitch 1 36 -10 1 2 1 light
+boxm Body hem 1 28 -10 2 1 1 accent#B67038
+boxm Body border 3 28 -10 1 15 1 accent
+boxm Body hip 9 38 -6 3 6 12 primary
+boxm Body skirt 9 36 -7 4 2 13 accent
+boxm Body layer 8 40 -7 4 1 1 secondary
+boxm Body rib 2 52 -9 5 1 2 accent
+boxm Body ribtip 7 53 -10 3 2 1 accent
+ring Body halo -4 53 -11 8 8 2 accent 1
+ring Body socket -3 54 -11 6 6 1 dark 1
+ellipsoid Body heart -2 55 -12 4 4 2 glow neon
+box Body core_glint -1 57 -13 1 1 1 glow#DAFFF8 neon
+box Body pendant -1 51 -10 2 2 1 accent
+box Body throat -8 63 -6 16 1 12 dark
+box Body band -8 64 -8 16 1 2 prop
+box Body trail -3 24 -9 6 2 1 prop-
+box Body tab_tip -2 22 -9 4 2 1 accent
+group Head 0 68 0 Body
+box Head hood -4 67 -3 8 8 6 dark
+box Head face -3 69 -4 6 5 1 primary
+boxm Head pupil 1 72 -5 2 1 1 glow neon
+group Legs 0 41 0 Root
+box Legs pelvis -8 39 -5 16 4 10 dark
+group ThighR 5 40 2 Legs
+box ThighR thigh_R 2 27 -2 7 14 8 dark
+box ThighR outer_R 8 28 -2 2 9 8 primary
+box ThighR strap_R 2 27 -3 8 2 10 accent-
+box ThighR lower_R 3 21 -2 7 6 8 primary-
+box ThighR inlay_R 5 23 -3 4 4 1 secondary
+box ThighR flex_R 4 18 -1 6 4 6 dark
+group ShinR 7 20 2 ThighR
+box ShinR calf_R 3 13 -2 8 7 9 primary
+box ShinR ankle_R 4 4 -1 7 9 7 primary-
+box ShinR crest_R 3 18 -4 8 5 3 secondary
+box ShinR knee_R 4 17 -5 6 5 1 primary
+box ShinR rim_R 4 22 -5 6 1 1 accent
+box ShinR clasp_R 6 19 -6 2 2 1 light
+box ShinR knee_side_R 11 18 -2 1 4 6 accent
+box ShinR shield_R 4 9 -3 6 8 2 primary
+box ShinR ridge_R 6 10 -4 2 7 1 secondary
+box ShinR trim_R 4 8 -3 6 1 2 accent
+box ShinR band_R 4 6 -2 7 2 8 dark
+group FootR 7 5 2 ShinR
+box FootR heel_R 4 1 -3 7 5 10 primary
+box FootR sole_R 4 0 -8 7 1 15 dark
+box FootR toe_R 4 1 -7 7 3 4 secondary
+box FootR edge_R 4 1 -8 7 1 1 accent
+box FootR latch_R 4 4 -5 7 1 2 accent-
+group ThighL -5 40 -2 Legs
+box ThighL thigh_L -9 27 -6 7 14 8 dark
+box ThighL outer_L -10 28 -6 2 9 8 primary
+box ThighL strap_L -10 27 -7 8 2 10 accent-
+box ThighL lower_L -10 21 -6 7 6 8 primary-
+box ThighL inlay_L -9 23 -7 4 4 1 secondary
+box ThighL flex_L -10 18 -5 6 4 6 dark
+group ShinL -7 20 -2 ThighL
+box ShinL calf_L -11 13 -6 8 7 9 primary
+box ShinL ankle_L -11 4 -5 7 9 7 primary-
+box ShinL crest_L -11 18 -8 8 5 3 secondary
+box ShinL knee_L -10 17 -9 6 5 1 primary
+box ShinL rim_L -10 22 -9 6 1 1 accent
+box ShinL clasp_L -8 19 -10 2 2 1 light
+box ShinL knee_side_L -12 18 -6 1 4 6 accent
+box ShinL shield_L -10 9 -7 6 8 2 primary
+box ShinL ridge_L -8 10 -8 2 7 1 secondary
+box ShinL trim_L -10 8 -7 6 1 2 accent
+box ShinL band_L -11 6 -6 7 2 8 dark
+group FootL -7 5 -2 ShinL
+box FootL heel_L -11 1 -7 7 5 10 primary
+box FootL sole_L -11 0 -12 7 1 15 dark
+box FootL toe_L -11 1 -11 7 3 4 secondary
+box FootL edge_L -11 1 -12 7 1 1 accent
+box FootL latch_L -11 4 -9 7 1 2 accent-
+group ArmR 13 60 0 Body
+box ArmR bicep_R 12 46 -3 6 11 7 dark
+box ArmR upperplate_R 17 48 -4 2 6 8 primary
+box ArmR edge_R 12 48 -4 7 1 8 accent-
+box ArmR shoulder_R 11 54 -7 11 6 14 primary
+box ArmR pad_R 12 52 -6 9 2 12 accent
+box ArmR piping_R 11 60 -8 11 2 16 accent
+dome ArmR pauldron_R 10 62 -7 13 5 14 primary
+box ArmR badge_R 15 55 -8 4 4 1 accent
+box ArmR seam_R 12 54 -8 2 6 1 primary#22344D
+box ArmR pin_R 12 57 -9 1 1 1 light
+box ArmR crest_R 22 55 -4 1 3 8 secondary#617FA0
+box ArmR sidepin_R 23 56 -1 1 1 2 accent
+box ArmR trim_R 12 53 -7 9 1 1 accent#B37235
+box ArmR sigil_R 16 56 -9 2 2 1 glow neon
+box ArmR tip_R 22 58 -5 1 4 10 accent
+box ArmR tip2_R 23 61 -3 1 5 6 light
+group ForearmR 15 46 0 ArmR
+box ForearmR elbow_R 12 44 -4 7 4 8 primary-
+box ForearmR couter_R 18 44 -3 2 4 7 secondary
+box ForearmR stud_R 20 45 -1 1 2 2 accent
+box ForearmR sleeve_R 12 34 -4 7 10 8 primary
+box ForearmR bracer_R 12 42 -5 8 2 10 accent
+box ForearmR brace_R 13 36 -5 5 6 1 secondary
+box ForearmR rune_R 15 37 -6 1 4 1 glow neon
+box ForearmR facet_R 19 37 -4 1 5 7 primary+
+box ForearmR frame_R 20 38 -3 1 3 4 accent
+box ForearmR gem_R 21 39 -2 1 1 2 glow neon
+box ForearmR cuff_R 12 34 -5 7 2 9 accent
+group HandR 15 34 0 ForearmR
+box HandR hand_R 12 29 -4 6 5 7 dark
+box HandR thumb_R 11 30 -4 1 3 3 primary
+box HandR glove_R 13 30 -5 5 3 1 primary
+box HandR knuckle_R 14 29 -5 4 1 1 secondary
+group ArmL -13 60 0 Body
+box ArmL bicep_L -18 46 -3 6 11 7 dark
+box ArmL upperplate_L -19 48 -4 2 6 8 primary
+box ArmL edge_L -19 48 -4 7 1 8 accent-
+box ArmL shoulder_L -22 54 -7 11 6 14 primary
+box ArmL pad_L -21 52 -6 9 2 12 accent
+box ArmL piping_L -22 60 -8 11 2 16 accent
+dome ArmL pauldron_L -23 62 -7 13 5 14 primary
+box ArmL badge_L -19 55 -8 4 4 1 accent
+box ArmL seam_L -14 54 -8 2 6 1 primary#22344D
+box ArmL pin_L -13 57 -9 1 1 1 light
+box ArmL crest_L -23 55 -4 1 3 8 secondary#617FA0
+box ArmL sidepin_L -24 56 -1 1 1 2 accent
+box ArmL trim_L -21 53 -7 9 1 1 accent#B37235
+box ArmL sigil_L -18 56 -9 2 2 1 glow neon
+box ArmL tip_L -23 58 -5 1 4 10 accent
+box ArmL tip2_L -24 61 -3 1 5 6 light
+group ForearmL -15 46 0 ArmL
+box ForearmL elbow_L -19 44 -4 7 4 8 primary-
+box ForearmL couter_L -20 44 -3 2 4 7 secondary
+box ForearmL stud_L -21 45 -1 1 2 2 accent
+box ForearmL sleeve_L -19 34 -4 7 10 8 primary
+box ForearmL bracer_L -20 42 -5 8 2 10 accent
+box ForearmL brace_L -18 36 -5 5 6 1 secondary
+box ForearmL rune_L -16 37 -6 1 4 1 glow neon
+box ForearmL facet_L -20 37 -4 1 5 7 primary+
+box ForearmL frame_L -21 38 -3 1 3 4 accent
+box ForearmL gem_L -22 39 -2 1 1 2 glow neon
+box ForearmL cuff_L -19 34 -5 7 2 9 accent
+group HandL -15 34 0 ForearmL
+box HandL hand_L -18 29 -4 6 5 7 dark
+box HandL thumb_L -12 30 -4 1 3 3 primary
+box HandL glove_L -18 30 -5 5 3 1 primary
+box HandL knuckle_L -18 29 -5 4 1 1 secondary

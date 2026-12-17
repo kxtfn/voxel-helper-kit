@@ -1,0 +1,13 @@
+model mantle
+palette primary #344062 secondary #596F93 dark #161C34 light #FFF2A8 accent #E3A344 glow #51FFE8 prop #AD2856
+group Body 0 0 0
+box Body fold -10 -10 0 20 10 2 prop
+box Body fall -11 -21 2 22 12 2 prop
+box Body hem -12 -32 4 24 12 2 prop
+boxm Body trim 10 -21 1 1 11 1 accent
+boxm Body seam 11 -32 3 1 11 1 accent
+boxm Body stripe 7 -31 6 2 11 1 prop-
+boxm Body tail 7 -37 5 5 5 2 prop-
+boxm Body thread 8 -38 5 3 1 2 accent
+box Body crest -5 -33 5 10 1 1 accent
+box Body line -1 -26 6 2 6 1 accent

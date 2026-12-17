@@ -1,0 +1,10 @@
+model stand
+palette primary #424A68 secondary #7885A0 accent #E3AC55 dark #212336 prop #963569 glow #41F5DF light #FFE4A0
+group Body 0 0 0
+box Body base -6 0 -5 12 2 10 dark
+box Body trim -5 2 -4 10 1 8 accent
+box Body neck -3 3 -3 6 6 6 primary
+box Body mark -1 4 -4 2 4 1 glow neon
+box Body cap -5 9 -4 10 1 8 accent
+box Body velvet -6 10 -5 12 2 10 prop
+box Body rest -2 12 -2 4 3 4 dark

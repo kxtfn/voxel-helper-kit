@@ -1,0 +1,17 @@
+model vault
+palette primary #344062 secondary #596F93 dark #161C34 light #FFF2A8 accent #E3A344 glow #51FFE8 prop #AD2856
+group Body 0 0 0
+arch Body stone -14 -12 -3 28 16 6 primary 4
+arch Body rim -14 -12 -4 28 16 1 accent 1
+arch Body seam -13 -12 -4 26 15 1 secondary 2
+arch Body inner -11 -12 -4 22 13 1 glow 1 neon
+arch Body rear -14 -12 3 28 16 1 secondary 3
+boxm Body foot 10 -14 -5 4 2 10 accent
+boxm Body cap 10 -15 -4 4 1 8 secondary
+boxm Body flag 11 -20 -5 2 6 1 prop
+boxm Body tassel 11 -21 -5 2 1 1 accent
+ring Body halo -5 1 -6 10 10 2 accent 1
+ring Body innerhalo -4 2 -6 8 8 1 glow 1 neon
+ellipsoid Body gem -2 3 -7 4 6 3 prop
+taper Body tip -2 11 -6 4 5 2 accent
+

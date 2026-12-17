@@ -195,6 +195,7 @@ export function renderTriangles(tris, view, opts = {}) {
       const { width: tw, height: th, rgba } = t.texture;
       poly.attrs = t.uv;
       poly.shade = (uv, fc, light) => {
+        if (t.texture.lit) light = 1;
         const px = Math.min(tw - 1, Math.max(0, Math.floor(uv[0] * tw))), py = Math.min(th - 1, Math.max(0, Math.floor(uv[1] * th)));
         const o = (py * tw + px) * 4;
         return [Math.min(255, rgba[o] * light), Math.min(255, rgba[o + 1] * light), Math.min(255, rgba[o + 2] * light)];
@@ -208,7 +209,7 @@ export function renderTriangles(tris, view, opts = {}) {
 // poly = { world: convex polygon [[x,y,z]…], n: outward normal, rgb, neon, transparency, id: face id,
 //          shade?(attr, litColour, light) -> [r,g,b] with attrs: one value per vertex (interpolated per pixel) }
 // footprint: world points whose bounding rectangle on the ground gets the shadow
-function rasterize(polys, footprint, view, { width, height, background = DEFAULT_BACKGROUND, shadow = true, edges = true } = {}) {
+function rasterize(polys, footprint, view, { width, height, background = DEFAULT_BACKGROUND, shadow = true, edges = true, bloom = false } = {}) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) throw new Error(`render: bad size ${width}x${height}`);
   const W = width * SS, H = height * SS, N = W * H;
   const cam = camera(view, W, H);
@@ -283,16 +284,49 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
 
   // 2x2 average
   const rgba = new Uint8Array(width * height * 4);
+  const emitters = bloom ? new Set(polys.filter(p => p.neon).map(p => p.id)) : null;
+  const glow = emitters?.size ? new Float32Array(width * height * 3) : null;
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     let r = 0, g = 0, b = 0;
     for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
       const i = ((y * SS + sy) * W + x * SS + sx) * 3;
+      if (glow && emitters.has(ids[i/3])) {
+        const pixel = (y*width+x)*3;
+        for (let c=0; c<3; c++) glow[pixel+c] += color[i+c]/(SS*SS);
+      }
       r += color[i]; g += color[i + 1]; b += color[i + 2];
     }
     const o = (y * width + x) * 4, k = SS * SS;
     rgba[o] = Math.round(r / k); rgba[o + 1] = Math.round(g / k); rgba[o + 2] = Math.round(b / k); rgba[o + 3] = 255;
   }
+  if (glow) addGlow(rgba, glow, width, height);
   return { width, height, rgba };
+}
+
+// Two separable box passes approximate a soft halo from visible emissive pixels only.
+function addGlow(rgba, glow, width, height) {
+  const tmp = new Float32Array(glow.length);
+  const radius = Math.max(1, Math.round(Math.min(width, height)/70));
+  function pass(src, dst, lines, count, lineStride, step) {
+    for (let l=0; l<lines; l++) for (let channel=0; channel<3; channel++) {
+      const base = l*lineStride+channel;
+      let sum = 0;
+      for (let s=-radius; s<count; s++) {
+        if (s+radius<count) sum += src[base+(s+radius)*step];
+        if (s>radius) sum -= src[base+(s-radius-1)*step];
+        if (s>=0) dst[base+s*step] = sum/(2*radius+1);
+      }
+    }
+  }
+  for (let k=0; k<2; k++) {
+    pass(glow,tmp,height,width,width*3,3);
+    pass(tmp,glow,width,height,3,width*3);
+  }
+  for (let i=0; i<width*height; i++) for (let c=0; c<3; c++) {
+    const o = 4*i+c;
+    const headroom = 1 - rgba[o]/255;
+    rgba[o] = Math.min(255, Math.round(rgba[o]+Math.max(0,glow[3*i+c])*0.58*headroom));
+  }
 }
 
 // world point on a face of the box -> brightness of its texel
