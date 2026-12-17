@@ -1,0 +1,4 @@
+model cinder
+palette primary #606175 secondary #8F8992 dark #292736 light #EBC586 accent #BC7C39 glow #FFBB51 prop #7D4635
+group Body 0 0 0
+box Body spark0 0 0 0 1 1 1 glow neon

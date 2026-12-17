@@ -1,0 +1,9 @@
+model beacon
+palette primary #576781 secondary #A7B3B7 dark #38445B light #FFE4A5 accent #B08143 glow #65FADB prop #97294D
+group Body 0 0 0
+box Body plinth -5 0 -5 10 3 10 dark
+box Body stem -3 3 -3 6 13 6 primary
+box Body rim -4 14 -4 8 2 8 accent
+box Body bowl -5 16 -5 10 2 10 secondary
+box Body light -3 18 -3 6 7 6 glow neon
+taper Body tip -3 25 -3 6 6 6 glow neon

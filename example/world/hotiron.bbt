@@ -1,0 +1,14 @@
+model hotiron
+palette primary #606175 secondary #8F8992 dark #292736 light #EBC586 accent #BC7C39 glow #FFBB51 prop #7D4635
+group Body 0 0 0
+cylinder Body stump0 -6 0 -6 12 6 12 prop
+cylinder Body band1 -6 1 -6 12 1 12 dark
+cylinder Body band2 -6 5 -6 12 1 12 dark
+box Body base3 -6 6 -4 12 2 8 primary
+box Body waist4 -4 8 -3 8 4 6 dark
+box Body anvil5 -8 12 -4 15 4 8 primary
+box Body face6 -8 16 -4 15 1 8 secondary
+box Body horn7 7 13 -3 2 4 6 secondary
+box Body horn8 9 14 -2 2 3 4 secondary
+box Body horn9 11 15 -1 2 2 2 secondary
+box Body iron10 -5 17 -1 12 1 2 light neon

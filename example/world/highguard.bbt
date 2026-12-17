@@ -1,0 +1,7 @@
+model highguard
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body shin -4 -14 -5 8 13 10 primary
+box Body knee -5 -4 -7 10 8 8 secondary
+box Body crest -3 -3 -8 6 5 2 primary
+box Body rim -5 -12 -6 10 1 12 accent

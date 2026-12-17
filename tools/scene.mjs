@@ -48,6 +48,25 @@ function rectOf(face) {
   return { axis, side: Math.sign(face.n[axis]), plane: face.world[0][axis], lo, hi };
 }
 
+// Same-facing rectangles on one plane can flicker. Restrict comparisons to one joint.
+export function coplanarPairs(mesh) {
+  const planes = new Map(), pairs = [];
+  for (const face of mesh.faces) {
+    const rect = rectOf(face);
+    if (!rect) continue;
+    const {axis, side, plane, lo, hi} = rect;
+    const key = [face.group,axis,side,Math.round(plane/EPS)].join("|");
+    if (!planes.has(key)) planes.set(key,[]);
+    const rows = planes.get(key);
+    for (const other of rows) {
+      if (other.box !== face.box && lo.every((v,k) => Math.min(hi[k],other.hi[k])-Math.max(v,other.lo[k])>EPS))
+        pairs.push({group:face.group,axis,boxes:[other.box,face.box]});
+    }
+    rows.push({lo,hi,box:face.box});
+  }
+  return pairs;
+}
+
 // faces covered whole by the opposite face of one touching block of the same mesh (group + material)
 function hiddenSet(faces) {
   const rects = faces.map(rectOf);

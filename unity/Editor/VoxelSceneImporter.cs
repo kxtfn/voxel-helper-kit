@@ -1,13 +1,14 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace VoxelHelper.Editor
 {
-    [ScriptedImporter(5, "vhkscene")]
+    [ScriptedImporter(6, "vhkscene")]
     public sealed class VoxelSceneImporter : ScriptedImporter
     {
         // Field names mirror the versioned JSON emitted by bb2unity.
@@ -16,6 +17,7 @@ namespace VoxelHelper.Editor
         {
             public int schema;
             public string id, png, clipName;
+            public bool satin;
             public string orm, normal, mask, emission;
             public Joint[] nodes;
             public Motion[] clips;
@@ -83,6 +85,19 @@ namespace VoxelHelper.Editor
             var shader = Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard");
             if (!shader) throw new InvalidDataException(ctx.assetPath + ": missing URP Lit or Standard shader");
 
+            // Keep the pipeline's lit shader for SRP and manual installs without the optional shader.
+            bool satin = false;
+            if (data.satin && !srp && !string.IsNullOrEmpty(data.orm))
+            {
+                string path = AssetDatabase.GUIDToAssetPath("d70f130ad41c41ba80a7af420bc3b2b6");
+                if (!string.IsNullOrEmpty(path))
+                {
+                    ctx.DependsOnArtifact(path);
+                    var custom = AssetDatabase.LoadAssetAtPath<Shader>(path);
+                    if (custom && custom.isSupported) { shader = custom; satin = true; }
+                }
+            }
+
             var atlas = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!atlas.LoadImage(Convert.FromBase64String(data.png)))
                 throw new InvalidDataException(ctx.assetPath + ": invalid PNG atlas");
@@ -141,8 +156,8 @@ namespace VoxelHelper.Editor
                         if (surface)
                         {
                             mat.SetTexture("_MetallicGlossMap", surface);
-                            mat.SetTexture("_OcclusionMap", surface);
-                            mat.SetFloat(srp ? "_Smoothness" : "_GlossMapScale", 1f);
+                            if (!satin) mat.SetTexture("_OcclusionMap", surface);
+                            if (!satin) mat.SetFloat(srp ? "_Smoothness" : "_GlossMapScale", 1f);
                             mat.EnableKeyword(srp ? "_METALLICSPECGLOSSMAP" : "_METALLICGLOSSMAP");
                             mat.EnableKeyword("_OCCLUSIONMAP");
                         }

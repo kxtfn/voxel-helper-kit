@@ -1,0 +1,10 @@
+model jadepine
+palette primary #1F564E secondary #40866A dark #172D38 light #9BDF94 accent #CF9345 glow #5FEFDD prop #45333C
+group Body 0 0 0
+box Body bark0 -2 0 -2 4 16 4 prop
+box Body crown1 -8 16 -7 14 6 14 primary
+box Body crown2 -6 22 -6 12 10 12 secondary
+box Body crown3 -4 30 -4 8 7 9 secondary+
+box Body crown4 1 11 0 9 10 8 primary+
+box Body crown5 -7 26 2 6 5 6 secondary+
+box Body crown6 -2 36 -2 4 5 5 light

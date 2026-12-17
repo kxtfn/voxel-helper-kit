@@ -1,0 +1,11 @@
+model cuirass
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body breast -12 0 -8 24 13 15 secondary
+box Body chest -10 2 -10 20 9 6 primary
+box Body keel -1 0 -11 2 12 2 accent
+boxm Body star 2 7 -12 2 2 2 accent
+box Body heart -2 6 -12 4 4 2 light
+box Body stone -1 7 -13 2 2 1 glow neon
+box Body belly -9 -4 -7 18 4 14 primary
+box Body lip -10 -3 -8 20 1 2 accent

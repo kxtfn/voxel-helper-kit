@@ -1,5 +1,9 @@
 # voxel-helper-kit
 
+**Sharp.** Острые грани включены по умолчанию. [Настройка фасок, цитадель и сборка интерактивного плана](docs/daybreak.md#sharp). Готовая страница в сборке — `out/export/Roadmap.html`.
+
+**Daybreak.** [Новые модели, сборка, возможности и оставшиеся этапы](docs/daybreak.md).
+
 **Примерочная.** Смена шлема и предмета в руке с экспортом GLB и Unity описана в [руководстве по сборке](docs/generation.md). Запуск через `node tools/wardrobe.mjs`.
 
 **Подземелья и противники.** [План этажа, бестиарий и детализация](docs/generation.md). После сборки каталога выполните `node tools/dungeon_editor.mjs catacombs` и откройте `out/export/DungeonEditor.html`.

@@ -59,7 +59,7 @@ export function surfaceAtlas(boxes, width, height, recipe) {
 
   function paint(face, box, frame, rgba) {
     const { x, y, w, h } = face.rect;
-    const { metal, rough, wear, mask } = box.finish ?? { metal: face.mat === "metal" ? 1 : 0, rough: 0.65, wear: 0 };
+    const { metal, rough, wear, mask, detail = 1 } = box.finish ?? { metal: face.mat === "metal" ? 1 : 0, rough: 0.65, wear: 0 };
     const neon = face.mat === "neon";
     const n = face.n;
     const axis = n.findIndex(v => Math.abs(v) > 0.99999);
@@ -112,12 +112,12 @@ export function surfaceAtlas(boxes, width, height, recipe) {
       const lip = edge === 0 && alloy && Math.min(w,h)>=4;
       const chip = lip && fleck < wear*0.42;
       const relief = (scratch ? -0.32 : 0) + (lip ? -0.29 : 0) + (chip ? -0.41 : 0);
-      heights[j*w+i] = (relief + (grain-0.5)*0.065)*wear;
+      heights[j*w+i] = (relief + (grain-0.5)*0.065)*wear*detail;
       const weave = !alloy && (i+j)%4 === 0 ? -0.07 : 0;
       const patina = (fleck-0.5)*0.13 + (grain-0.5)*0.09 + weave;
       const grade = (coord(1)-box.cf[1])/box.size[1];
-      const factor = box.finish ? 1 + grade*0.25 + patina + (lip ? 0.12 : 0) + (chip ? 0.24 : 0) + (scratch ? 0.2 : 0) : 1;
-      const r = sat(rough + wear*(grain-0.5)*0.2 + (chip ? 0.18 : 0));
+      const factor = box.finish ? 1 + grade*0.25 + patina*detail + (lip ? 0.12*detail : 0) + (chip ? 0.24*detail : 0) + (scratch ? 0.2*detail : 0) : 1;
+      const r = sat(rough + wear*(grain-0.5)*0.2*detail + (chip ? 0.18*detail : 0));
       maps.orm.set([byte(ao),byte(r),byte(metal),255],off);
       maps.mask.set([mask==="r"?255:0, mask==="g"?255:0, mask==="b"?255:0,255],off);
       let visibility = 1;
@@ -129,11 +129,11 @@ export function surfaceAtlas(boxes, width, height, recipe) {
       }
       const light = 0.54 + 0.74*diffuse*visibility;
       for (let c=0; c<3; c++) {
-        const glint = alloy && (chip || scratch) ? [26,32,39][c]*wear : 0;
+        const glint = alloy && (chip || scratch) ? [26,32,39][c]*wear*detail : 0;
         const color = byte((rgba[off+c]*factor + glint)/255);
         rgba[off+c] = color;
         maps.emission[off+c] = neon ? color : 0;
-        maps.studio[off+c] = byte(color/255 * (neon ? 1 : light*ao) + (lip ? 0.055*ao : 0));
+        maps.studio[off+c] = byte(color/255 * (neon ? 1 : light*ao) + (lip ? 0.055*ao*detail : 0));
       }
       maps.studio[off+3] = maps.emission[off+3] = 255;
     }

@@ -1,0 +1,7 @@
+model sunstep
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body boot -5 1 -11 10 5 16 primary
+box Body tip -4 1 -14 8 4 6 accent
+box Body sole -5 0 -13 10 1 18 dark
+box Body lace -5 6 -6 10 2 11 accent

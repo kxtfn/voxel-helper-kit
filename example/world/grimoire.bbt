@@ -1,0 +1,13 @@
+model grimoire
+palette primary #59567A secondary #9491AB dark #282440 light #F3CF89 accent #BC8643 glow #78DEFC prop #6B3842
+group Body 0 0 0
+box Body cover0 -6 0 -4 12 1 8 prop
+box Body page1 -6 1 -4 6 1 8 light
+box Body page2 0 1 -4 6 1 8 light
+box Body ink3 -5 2 -3 4 1 1 accent
+box Body ink4 -5 2 -1 4 1 1 accent
+box Body ink5 -5 2 1 4 1 1 accent
+box Body ink6 1 2 -3 4 1 1 accent
+box Body ink7 1 2 -1 4 1 1 accent
+box Body ink8 1 2 1 4 1 1 accent
+box Body spine9 -1 0 -5 2 1 10 accent

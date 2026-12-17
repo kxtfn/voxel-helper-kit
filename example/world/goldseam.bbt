@@ -1,0 +1,7 @@
+model goldseam
+palette primary #1F564E secondary #40866A dark #172D38 light #9BDF94 accent #CF9345 glow #5FEFDD prop #45333C
+group Body 0 0 0
+box Body base0 -6 0 -5 12 7 11 primary#384859
+box Body slab1 -5 5 -4 8 8 7 secondary#607180
+box Body vein2 -5 9 -5 7 1 2 accent
+box Body nugget3 1 5 -6 5 4 4 accent

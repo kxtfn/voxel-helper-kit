@@ -1,0 +1,6 @@
+model sabatons
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body toe -4 1 -12 8 4 10 primary
+box Body lip -4 0 -12 8 1 9 dark
+box Body ankle -5 4 -6 10 3 10 primary

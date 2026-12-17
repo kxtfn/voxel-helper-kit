@@ -7,7 +7,8 @@ import { quaternionKeys } from "./orbit.mjs";
 
 // Reflect Z to face Unity's +Z, reverse winding and flip the texture origin.
 export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
-  const scale = configOf(cfgOrPath).unityUnitsPerStud;
+  const cfg = configOf(cfgOrPath), scale = cfg.unityUnitsPerStud;
+  const satin = cfg.generation?.jobs?.[recipe.id]?.satin === true || undefined;
   const point = ([x, y, z]) => [x * scale, y * scale, -z * scale];
   const { groups, atlas, triangles, maps } = mesh;
   const nodes = groups.map(({ name, parent, translation, pivot, meshes }) => ({
@@ -52,7 +53,7 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
     for (const name of ["orm", "normal", "emission", "mask"])
       layers[name] = encodePNG(atlas.width, atlas.height, maps[name]).toString("base64");
   }
-  return { schema: clips ? 2 : 1, clips, id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
+  return { schema: clips ? 2 : 1, satin, clips, id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
     png: encodePNG(atlas.width, atlas.height, atlas.rgba).toString("base64") };
 }
 

@@ -1,0 +1,15 @@
+model bladeRack
+palette primary #606175 secondary #8F8992 dark #292736 light #EBC586 accent #BC7C39 glow #FFBB51 prop #7D4635
+group Body 0 0 0
+box Body blade0 -7 2 0 2 11 1 secondary
+box Body hilt1 -8 12 -1 4 1 2 accent
+box Body grip2 -7 13 0 2 3 1 prop
+box Body blade3 -3 2 0 2 15 1 secondary
+box Body hilt4 -4 16 -1 4 1 2 accent
+box Body grip5 -3 17 0 2 3 1 prop
+box Body blade6 1 2 0 2 11 1 secondary
+box Body hilt7 0 12 -1 4 1 2 accent
+box Body grip8 1 13 0 2 3 1 prop
+box Body blade9 5 2 0 2 15 1 secondary
+box Body hilt10 4 16 -1 4 1 2 accent
+box Body grip11 5 17 0 2 3 1 prop

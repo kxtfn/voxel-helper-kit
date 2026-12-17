@@ -1,3 +1,4 @@
+import { terraceEntries } from "./terraces.mjs";
 import { dungeonEntries } from "./dungeon.mjs";
 import { configOf } from "./config.mjs";
 import { fnv1a32 } from "./colors.mjs";
@@ -29,8 +30,21 @@ export function generateLayouts(data,cfgOrPath) {
       reserved.add(key.toLowerCase());
     };
     reserve(id);
-    if(job.kind==="dungeon") {
-      const room=dungeonEntries(job,models,next,fail);
+    if(job.kind==="assembly"){
+      if(!Array.isArray(job.parts)||!job.parts.length)fail("expected assembly parts");
+      const entries=job.parts.map(part=>{
+        if(!dict(part))fail("invalid assembly part");
+        const {choices,...entry}=part;
+        const asset=pick(choices,entry.name);
+        if(choices.some(key=>!has(models,key)))fail("unknown asset for "+entry.name);
+        return {...entry,asset};
+      });
+      layouts[id]=entries;
+      records[id]={kind:job.kind,seed:job.seed,entries};
+      continue;
+    }
+    if(job.kind==="dungeon"||job.kind==="terraces") {
+      const room=(job.kind==="terraces"?terraceEntries:dungeonEntries)(job,models,next,fail);
       if (job.batch!==undefined && typeof job.batch!=="boolean") fail("batch must be boolean");
       layouts[id]=room.entries;
       records[id]={kind:job.kind,batch:job.batch,seed:job.seed,...room};

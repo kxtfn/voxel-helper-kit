@@ -1,3 +1,4 @@
+import { review } from "../tools/quality.mjs";
 import { outfits } from "../tools/wardrobe.mjs";
 import { configOf } from "../tools/config.mjs";
 import test from "node:test";
@@ -142,4 +143,37 @@ test("Wardrobe switches the active model, thumbnail and Unity download while kee
   URL.revokeObjectURL(elements["#save"].href);
   cfg.generation.wardrobe.slots.crest.items.gem.scale=0;
   assert.throws(()=>outfits(cfg),/crest.*gem/);
+});
+
+test("An assembly preserves orbit clips and detects damaged Unity indices",t=>{
+  const job={kind:"assembly",seed:2,satin:true,parts:[
+    {name:"stone",choices:["cube"]},
+    {name:"spark",choices:["gem"],orbit:{radius:3,bob:1,seconds:2}}
+  ]};
+  const root=setup(t,{hall:job});
+  main(["hall"],root);
+  const catalog=loadCatalog(root);
+  assert.deepEqual(review("hall",catalog,root).exports[0].clips,["hall"]);
+  const path=root+"/out/export/catalog/hall.vhkscene";
+  const data=JSON.parse(readFileSync(path,"utf8"));
+  assert.equal(data.satin,true);
+  data.nodes.find(n=>n.parts.length).parts[0].indices[0]=-1;
+  writeFileSync(path,JSON.stringify(data));
+  assert.throws(()=>review("hall",catalog,root),/invalid geometry/);
+  job.parts[1].choices=["unknown"];
+  assert.throws(()=>loadCatalog(setup(t,{hall:job})),/unknown asset for spark/);
+});
+
+test("Named fittings swap both sides and bind the chosen action",t=>{
+  const parts=["left","right"].map(name=>({name,attach:"host.top",choices:["gem"]}));
+  const root=setup(t,{actor:{...kit,parts},swing:{...kit,extra:[{name:"Strike"}]}});
+  const cfg=configOf(root);
+  cfg.generation.fittings={armor:{heroes:["actor"],slots:{left:{targets:["left","right"],
+    items:{blade:{title:"Blade",scale:.9,action:"swing"}}}}}};
+  const job=outfits(cfg,"armor").generation.jobs["actor-blade"];
+  assert.deepEqual(job.parts.map(p=>p.choices),[["blade"],["blade"]]);
+  assert.equal(job.extra[0].name,"Strike");
+  assert.throws(()=>outfits(cfg,"../escape"),/invalid wardrobe/);
+  cfg.generation.fittings.armor.slots.left.items.blade.action="missing";
+  assert.throws(()=>outfits(cfg,"armor"),/unknown action/);
 });

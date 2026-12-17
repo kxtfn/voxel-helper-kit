@@ -22,7 +22,10 @@ footer{padding:18px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center
 <main><aside><nav></nav><section></section></aside>
 <article><div id="outfit" hidden></div><div id="space"><canvas></canvas><img id="still" hidden alt="Предпросмотр">
 <div id="info"><h1></h1><small id="meta"></small></div><div id="hint">Потяните для поворота · Колесо для масштаба</div></div>
-<footer><button id="detail" hidden></button><button id="home">Сбросить вид</button><select id="clips" aria-label="Анимация"></select><button id="pause">Пауза</button><input id="time" aria-label="Позиция" type="range" min="0" max="1" step=".001" value="0"><a id="save">Скачать GLB ↓</a></footer>
+<footer><select id="lighting" aria-label="Освещение" hidden>
+<option value="0">Студия</option><option value="1">Факел</option><option value="2">Лунный свет</option>
+<option value="3">Без света</option><option value="4">Силуэт</option></select>
+<button id="arpg" hidden>Вид ARPG</button><button id="detail" hidden></button><button id="home">Сбросить вид</button><select id="clips" aria-label="Анимация"></select><button id="pause">Пауза</button><input id="time" aria-label="Позиция" type="range" min="0" max="1" step=".001" value="0"><a id="save">Скачать GLB ↓</a></footer>
 </article></main>
 <script>
 "use strict";
@@ -33,6 +36,8 @@ const clips=$("#clips"), pause=$("#pause"), timeline=$("#time");
 let az=-28,el=15,zoom=1,selected,draw,running=true,last=0,position=0,url,version=0,clean=()=>{};
 function reset(){az=-28;el=selected.type==="Локации"?42:15;zoom=1}
 $("#home").onclick=reset;
+$("#arpg").onclick=()=>{az=-45;el=43;zoom=1};
+const lighting=$("#lighting");
 canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){az+=e.movementX*.5;el=Math.max(-85,Math.min(85,el+e.movementY*.5))}};
 canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(4,zoom*Math.exp(-e.deltaY*.001)))};
@@ -90,9 +95,16 @@ function init(){
  uniform mat4 model,cam;out vec2 v;out vec3 normal;
  void main(){gl_Position=cam*model*vec4(p,1.);normal=mat3(model)*n;v=uv;}`));
  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
- precision highp float;uniform sampler2D atlas;uniform float glow;in vec2 v;in vec3 normal;out vec4 outColor;
+ precision highp float;uniform sampler2D atlas;uniform float glow;uniform int mode;in vec2 v;in vec3 normal;out vec4 outColor;
  void main(){vec3 N=normalize(normal);float k=.68+.41*max(0.,dot(N,normalize(vec3(.4,.9,.55))))+.12*max(0.,-N.x);
- outColor=vec4(texture(atlas,v).rgb*mix(k,1.4,glow),1.);}`));
+ vec3 light=vec3(k);
+ if(mode==1)light=vec3(.31,.28,.35)+vec3(1.,.61,.26)*max(0.,dot(N,normalize(vec3(.8,.3,.5))));
+ if(mode==2)light=vec3(.19,.24,.36)+vec3(.51,.68,.94)*max(0.,dot(N,normalize(vec3(-.6,.9,.4))));
+ vec3 base=texture(atlas,v).rgb;
+ vec3 result=base*mix(light,vec3(1.4),glow);
+ if(mode==3)result=base;
+ if(mode==4)result=vec3(.07,.1,.16);
+ outColor=vec4(result,1.);}`));
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
 }
@@ -159,10 +171,14 @@ async function show(item,row,low=false,keep=false){
   clips.replaceChildren();
   for(const c of data.animations??[])clips.add(new Option(c.name));
   for(const e of [clips,pause,timeline])e.hidden=!animations.length;
-  if(keep && previousClip)clips.value=previousClip;
+  if(keep && previousClip){
+   if(data.animations?.some(c=>c.name===previousClip))clips.value=previousClip;
+   else if(animations.length)clips.selectedIndex=animations.length-1;
+  }
   if(!keep){position=0;play(true)}
-  const loc=n=>gl.getUniformLocation(program,n),cam=loc("cam"),model=loc("model"),glow=loc("glow");
+  const loc=n=>gl.getUniformLocation(program,n),cam=loc("cam"),model=loc("model"),glow=loc("glow"),mode=loc("mode");
   draw=dt=>{
+   gl.uniform1i(mode,Number(lighting.value));
    const tracks=animations[clips.selectedIndex]??[];
    if(tracks.length && running)position=(position+dt/tracks[0].times.at(-1))%1;
    timeline.value=position;
@@ -187,9 +203,9 @@ async function show(item,row,low=false,keep=false){
    }
    visit(0,new DOMMatrix());
   };
-  canvas.hidden=false;still.hidden=true;$("#hint").textContent="Потяните для поворота · Колесо для масштаба";
+  lighting.hidden=$("#arpg").hidden=false;canvas.hidden=false;still.hidden=true;$("#hint").textContent="Потяните для поворота · Колесо для масштаба";
   draw(0);document.body.dataset.ready=item.id+(low?".lod1":"");
- }catch(error){draw=null;console.error(error);canvas.hidden=true;still.hidden=false;$("#hint").textContent="Статичный кадр · Для 3D нужен WebGL 2"}
+ }catch(error){lighting.hidden=$("#arpg").hidden=true;draw=null;console.error(error);canvas.hidden=true;still.hidden=false;$("#hint").textContent="Статичный кадр · Для 3D нужен WebGL 2"}
 }
 function tick(t){if(draw)draw(Math.min(.1,(t-last)/1000));last=t;requestAnimationFrame(tick)}
 $("nav").firstChild.click();requestAnimationFrame(tick);

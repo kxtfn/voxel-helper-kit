@@ -31,6 +31,9 @@ export function loadCatalog(cfgOrPath) {
   const { models, layouts = {} } = data ?? {};
   if (!models || typeof models !== "object" || Array.isArray(models) || !layouts || typeof layouts !== "object" || Array.isArray(layouts))
     fail("expected models and layouts dictionaries");
+  const {mode="sharp",assets={},micro,custom}=cfg.edges??{};
+  for(const id of Object.keys(assets))
+    if(!Object.hasOwn(models,id))throw Error(cfg.file+": edges.assets."+id+": unknown asset");
   const sets = data.animationSets ?? {};
   const records = generateLayouts({models,layouts,animationSets:sets},cfg);
   const ids = [...Object.keys(models), ...Object.keys(layouts), ...Object.keys(sets)];
@@ -57,7 +60,11 @@ export function loadCatalog(cfgOrPath) {
       if (!Object.hasOwn(cfg.finishes, def.finish)) fail(id + ": unknown finish " + def.finish);
       for (const box of boxes) {
         const settings = cfg.finishes[def.finish][box.slot];
-        if (settings && box.material !== "neon") box.finish = settings;
+        if (settings && box.material !== "neon") {
+          const bevel=mode==="soft" ? settings.bevel : mode==="micro" ? micro :
+            mode==="custom" ? (assets[id]??custom) : 0;
+          box.finish={...settings,bevel};
+        }
       }
     }
     if (!boxes.length) fail(id + ": empty model");
@@ -181,14 +188,24 @@ export function loadCatalog(cfgOrPath) {
       for (const box of restBoxes) box.group = "Body";
       return {id,kind:"layout",grid,restBoxes,motion,groups:{Body:{pivot:origin,parent:"Root",blocks:[]}}};
     }
-    const clipName = motion.some(t => t.degrees) ? id : undefined;
+    const clipName = motion.some(t => t.degrees) || (records[id]?.kind==="assembly" && motion.length) ? id : undefined;
     return { id, kind: "layout", grid, groups, restBoxes, motion, clipName };
   }
   return { ids, build, records };
 }
 
 export function main(argv, cfgOrPath) {
-  const cfg = configOf(cfgOrPath), catalog = loadCatalog(cfg);
+  let cfg = configOf(cfgOrPath);
+  const index=argv.indexOf("--edges");
+  if(index>=0){
+    const mode=argv[index+1];
+    if(!["sharp","micro","soft","custom"].includes(mode) ||
+        (["micro","custom"].includes(mode)&&cfg.edges?.[mode]===undefined))
+      throw Error(cfg.file+": --edges expects sharp, soft or a configured micro/custom mode");
+    cfg={...cfg,edges:{...cfg.edges,mode},paths:{...cfg.paths,export:cfg.paths.export+"/edges/"+mode}};
+    argv=argv.filter((_,i)=>i!==index&&i!==index+1);
+  }
+  const catalog=loadCatalog(cfg);
   const check = argv.includes("--check"), args = argv.filter(a => a !== "--check");
   const ids = args.length === 1 && args[0] === "--all" ? catalog.ids : args;
   if (!ids.length) throw new Error("Usage: node tools/catalog.mjs <id ... | --all> [--check]");
@@ -222,7 +239,8 @@ export function main(argv, cfgOrPath) {
       const job = cfg.generation.jobs[id];
       const unit = cfg.defaultGrid * cfg.unityUnitsPerStud;
       const unity = ([x,y,z])=>[x,y,-z].map(v=>Number((v*unit).toFixed(7)));
-      const directions = record.route.map(([x,z])=>unity([x*job.step,job.height,z*job.step]));
+      const directions = record.kind==="terraces" ? record.route.map(unity) :
+        record.route.map(([x,z])=>unity([x*job.step,job.height,z*job.step]));
       const spawns = record.spawns.map(s=>({asset:s.asset,position:unity(s.at)}));
       const sceneFile = JSON.parse(files[base+".vhkscene"].toString());
       sceneFile.spawns=spawns;

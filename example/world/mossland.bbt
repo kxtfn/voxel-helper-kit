@@ -1,0 +1,10 @@
+model mossland
+palette primary #1F564E secondary #40866A dark #172D38 light #9BDF94 accent #CF9345 glow #5FEFDD prop #45333C
+group Body 0 0 0
+box Body rock0 -8 -4 -8 16 4 16 dark
+box Body moss1 -8 0 -8 16 1 16 primary
+box Body leaf2 -7 1 -7 2 1 2 primary+
+box Body leaf3 -4 1 -2 2 1 2 secondary
+box Body leaf4 -1 1 3 2 1 2 primary+
+box Body leaf5 2 1 -5 2 1 2 secondary
+box Body leaf6 5 1 0 2 1 2 primary+

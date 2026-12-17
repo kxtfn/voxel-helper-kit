@@ -1,0 +1,44 @@
+model kilnstone
+palette primary #606175 secondary #8F8992 dark #292736 light #EBC586 accent #BC7C39 glow #FFBB51 prop #7D4635
+group Body 0 0 0
+box Body stack0 -7 13 1 14 58 10 primary
+box Body rim1 -9 67 0 18 2 13 secondary
+box Body rim2 -9 71 0 18 2 13 secondary
+box Body soot3 -6 73 2 12 1 9 dark
+box Body base4 -14 0 -9 28 4 22 secondary
+box Body black5 -11 4 1 22 17 6 dark
+box Body pillar6 -13 4 -6 5 3 10 secondary
+box Body pillar7 -13 7 -6 5 3 10 primary
+box Body pillar8 -13 10 -6 5 3 10 secondary
+box Body pillar9 -13 13 -6 5 3 10 primary
+box Body pillar10 8 4 -6 5 3 10 secondary
+box Body pillar11 8 7 -6 5 3 10 primary
+box Body pillar12 8 10 -6 5 3 10 secondary
+box Body pillar13 8 13 -6 5 3 10 primary
+arch Body arch14 -13 16 -6 26 10 9 secondary 5
+box Body key15 -2 21 -7 4 6 3 light
+box Body ember16 -8 4 -6 16 1 7 accent#E0541D neon
+box Body fire17 -7 5 -4 2 5 4 accent#FF692B neon
+box Body heart18 -7 5 -5 2 3 2 glow neon
+box Body bar19 -7 4 -7 1 3 1 dark
+box Body fire20 -5 5 -4 2 6 4 accent#FF692B neon
+box Body heart21 -5 5 -5 2 3 2 glow neon
+box Body bar22 -5 4 -7 1 3 1 dark
+box Body fire23 -3 5 -4 2 7 4 accent#FF692B neon
+box Body heart24 -3 5 -5 2 4 2 glow neon
+box Body bar25 -3 4 -7 1 3 1 dark
+box Body fire26 -1 5 -4 2 8 4 accent#FF692B neon
+box Body heart27 -1 5 -5 2 5 2 glow neon
+box Body bar28 -1 4 -7 1 3 1 dark
+box Body fire29 1 5 -4 2 9 4 accent#FF692B neon
+box Body heart30 1 5 -5 2 5 2 glow neon
+box Body bar31 1 4 -7 1 3 1 dark
+box Body fire32 3 5 -4 2 10 4 accent#FF692B neon
+box Body heart33 3 5 -5 2 6 2 glow neon
+box Body bar34 3 4 -7 1 3 1 dark
+box Body fire35 5 5 -4 2 11 4 accent#FF692B neon
+box Body heart36 5 5 -5 2 7 2 glow neon
+box Body bar37 5 4 -7 1 3 1 dark
+box Body fire38 7 5 -4 2 12 4 accent#FF692B neon
+box Body heart39 7 5 -5 2 7 2 glow neon
+box Body bar40 7 4 -7 1 3 1 dark

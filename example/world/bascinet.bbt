@@ -1,0 +1,16 @@
+model bascinet
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body visor -7 0 -7 14 14 14 primary
+box Body crest -6 12 -6 12 4 12 secondary
+box Body ridge -1 14 -7 2 3 14 accent
+box Body mask -6 -1 -9 12 8 4 secondary
+box Body slit -7 7 -8 14 3 1 dark
+boxm Body eyes 1 8 -9 4 1 1 glow neon
+box Body nose -1 1 -11 2 12 3 accent
+box Body brow -8 10 -9 16 2 3 accent
+boxm Body vent 3 1 -10 1 4 1 dark
+boxm Body grate 5 2 -10 1 3 1 dark
+box Body plume -2 16 -1 4 5 8 prop
+box Body tail -2 13 7 4 7 6 prop
+box Body fall -2 5 11 4 8 4 prop

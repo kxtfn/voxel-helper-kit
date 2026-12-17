@@ -1,0 +1,5 @@
+model steelhand
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body glove -4 -2 -5 8 5 4 secondary
+box Body knuckles -4 -3 -5 8 1 3 primary

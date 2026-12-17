@@ -1,4 +1,15 @@
 {
+  "edges": {
+    "mode": "sharp",
+    "micro": 0.04,
+    "custom": 0.12,
+    "assets": {
+      "dawnblade": 0,
+      "viridian": 0,
+      "cuirass": 0.05,
+      "goldseam": 0.35
+    }
+  },
   "generation": {
     "wardrobe": {
       "heroes": [
@@ -29,15 +40,18 @@
           "items": {
             "aegis": {
               "title": "Щит",
-              "scale": 0.92
+              "scale": 0.92,
+              "action": "bastion"
             },
             "focus": {
               "title": "Магический фокус",
-              "scale": 0.86
+              "scale": 0.86,
+              "action": "mystic"
             },
             "longbow": {
               "title": "Длинный лук",
-              "scale": 0.88
+              "scale": 0.88,
+              "action": "bow"
             }
           }
         }
@@ -137,37 +151,76 @@
             "choices": [
               "sentinel"
             ],
-            "fit": [1.18,1,1.08],
+            "fit": [
+              1.18,
+              1,
+              1.08
+            ],
             "pose": {
               "seconds": 4,
               "joints": {
                 "Body": {
                   "axis": "x",
-                  "angles": [-5,-2,-4,-1]
+                  "angles": [
+                    -5,
+                    -2,
+                    -4,
+                    -1
+                  ]
                 },
                 "Head": {
                   "axis": "y",
-                  "angles": [-12,0,6,0]
+                  "angles": [
+                    -12,
+                    0,
+                    6,
+                    0
+                  ]
                 },
                 "ArmL": {
                   "axis": "x",
-                  "angles": [7,10,6,9]
+                  "angles": [
+                    7,
+                    10,
+                    6,
+                    9
+                  ]
                 },
                 "ForearmL": {
                   "axis": "x",
-                  "angles": [28,33,30,27]
+                  "angles": [
+                    28,
+                    33,
+                    30,
+                    27
+                  ]
                 },
                 "HandL": {
                   "axis": "x",
-                  "angles": [-35,-39,-34,-32]
+                  "angles": [
+                    -35,
+                    -39,
+                    -34,
+                    -32
+                  ]
                 },
                 "ArmR": {
                   "axis": "x",
-                  "angles": [-8,-12,-6,-10]
+                  "angles": [
+                    -8,
+                    -12,
+                    -6,
+                    -10
+                  ]
                 },
                 "ForearmR": {
                   "axis": "x",
-                  "angles": [30,22,25,32]
+                  "angles": [
+                    30,
+                    22,
+                    25,
+                    32
+                  ]
                 }
               },
               "smooth": true
@@ -191,14 +244,23 @@
               "joints": {
                 "Body": {
                   "axis": "x",
-                  "angles": [-9,-14,-8,-12]
+                  "angles": [
+                    -9,
+                    -14,
+                    -8,
+                    -12
+                  ]
                 }
               }
             },
             "choices": [
               "mantle"
             ],
-            "fit": [1.18,1,1],
+            "fit": [
+              1.18,
+              1,
+              1
+            ],
             "dyed": true
           },
           {
@@ -221,31 +283,66 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-5,-16,-19,-16]
+                    "angles": [
+                      -5,
+                      -16,
+                      -19,
+                      -16
+                    ]
                   },
                   "Head": {
                     "axis": "y",
-                    "angles": [-12,2,4,2]
+                    "angles": [
+                      -12,
+                      2,
+                      4,
+                      2
+                    ]
                   },
                   "ArmL": {
                     "axis": "x",
-                    "angles": [6,55,60,54]
+                    "angles": [
+                      6,
+                      55,
+                      60,
+                      54
+                    ]
                   },
                   "ForearmL": {
                     "axis": "x",
-                    "angles": [9,22,23,20]
+                    "angles": [
+                      9,
+                      22,
+                      23,
+                      20
+                    ]
                   },
                   "HandL": {
                     "axis": "x",
-                    "angles": [-12,-58,-65,-56]
+                    "angles": [
+                      -12,
+                      -58,
+                      -65,
+                      -56
+                    ]
                   },
                   "ArmR": {
                     "axis": "x",
-                    "angles": [-8,-32,-40,-23]
+                    "angles": [
+                      -8,
+                      -32,
+                      -40,
+                      -23
+                    ]
                   },
                   "ForearmR": {
                     "axis": "x",
-                    "angles": [30,65,70,53]
+                    "angles": [
+                      30,
+                      65,
+                      70,
+                      53
+                    ]
                   }
                 },
                 "smooth": true
@@ -255,7 +352,12 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-9,-17,-27,-14]
+                    "angles": [
+                      -9,
+                      -17,
+                      -27,
+                      -14
+                    ]
                   }
                 },
                 "smooth": true
@@ -268,15 +370,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [38,41,37,43]
+                "angles": [
+                  38,
+                  41,
+                  37,
+                  43
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-35,-47,-40,-36]
+                "angles": [
+                  -35,
+                  -47,
+                  -40,
+                  -36
+                ]
               }
             }
           },
@@ -284,15 +401,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [38,41,37,43]
+                "angles": [
+                  38,
+                  41,
+                  37,
+                  43
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-35,-47,-40,-36]
+                "angles": [
+                  -35,
+                  -47,
+                  -40,
+                  -36
+                ]
               }
             }
           },
@@ -300,15 +432,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [38,41,37,43]
+                "angles": [
+                  38,
+                  41,
+                  37,
+                  43
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-35,-47,-40,-36]
+                "angles": [
+                  -35,
+                  -47,
+                  -40,
+                  -36
+                ]
               }
             }
           }
@@ -331,37 +478,76 @@
             "choices": [
               "oracle"
             ],
-            "fit": [0.91,1.04,0.94],
+            "fit": [
+              0.91,
+              1.04,
+              0.94
+            ],
             "pose": {
               "seconds": 4,
               "joints": {
                 "Body": {
                   "axis": "x",
-                  "angles": [1,4,0,2]
+                  "angles": [
+                    1,
+                    4,
+                    0,
+                    2
+                  ]
                 },
                 "Head": {
                   "axis": "y",
-                  "angles": [12,0,-13,4]
+                  "angles": [
+                    12,
+                    0,
+                    -13,
+                    4
+                  ]
                 },
                 "ArmL": {
                   "axis": "x",
-                  "angles": [7,10,6,9]
+                  "angles": [
+                    7,
+                    10,
+                    6,
+                    9
+                  ]
                 },
                 "ForearmL": {
                   "axis": "x",
-                  "angles": [57,63,59,61]
+                  "angles": [
+                    57,
+                    63,
+                    59,
+                    61
+                  ]
                 },
                 "HandL": {
                   "axis": "x",
-                  "angles": [-68,-69,-67,-68]
+                  "angles": [
+                    -68,
+                    -69,
+                    -67,
+                    -68
+                  ]
                 },
                 "ArmR": {
                   "axis": "x",
-                  "angles": [9,20,13,5]
+                  "angles": [
+                    9,
+                    20,
+                    13,
+                    5
+                  ]
                 },
                 "ForearmR": {
                   "axis": "x",
-                  "angles": [59,72,65,57]
+                  "angles": [
+                    59,
+                    72,
+                    65,
+                    57
+                  ]
                 }
               },
               "smooth": true
@@ -385,14 +571,23 @@
               "joints": {
                 "Body": {
                   "axis": "x",
-                  "angles": [-9,-14,-8,-12]
+                  "angles": [
+                    -9,
+                    -14,
+                    -8,
+                    -12
+                  ]
                 }
               }
             },
             "choices": [
               "mantle"
             ],
-            "fit": [0.91,1.04,1],
+            "fit": [
+              0.91,
+              1.04,
+              1
+            ],
             "dyed": true
           },
           {
@@ -415,31 +610,73 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [1,8,12,-11,-6]
+                    "angles": [
+                      1,
+                      8,
+                      12,
+                      -11,
+                      -6
+                    ]
                   },
                   "Head": {
                     "axis": "y",
-                    "angles": [12,23,12,-13,-4]
+                    "angles": [
+                      12,
+                      23,
+                      12,
+                      -13,
+                      -4
+                    ]
                   },
                   "ArmL": {
                     "axis": "x",
-                    "angles": [22,59,86,71,35]
+                    "angles": [
+                      22,
+                      59,
+                      86,
+                      71,
+                      35
+                    ]
                   },
                   "ForearmL": {
                     "axis": "x",
-                    "angles": [9,15,22,12,8]
+                    "angles": [
+                      9,
+                      15,
+                      22,
+                      12,
+                      8
+                    ]
                   },
                   "HandL": {
                     "axis": "x",
-                    "angles": [-32,-73,-94,-82,-43]
+                    "angles": [
+                      -32,
+                      -73,
+                      -94,
+                      -82,
+                      -43
+                    ]
                   },
                   "ArmR": {
                     "axis": "x",
-                    "angles": [9,52,111,98,37]
+                    "angles": [
+                      9,
+                      52,
+                      111,
+                      98,
+                      37
+                    ]
                   },
                   "ForearmR": {
                     "axis": "x",
-                    "angles": [59,35,17,5,32]
+                    "angles": [
+                      59,
+                      35,
+                      17,
+                      5,
+                      32
+                    ]
                   }
                 },
                 "smooth": true
@@ -449,7 +686,12 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-9,-17,-27,-14]
+                    "angles": [
+                      -9,
+                      -17,
+                      -27,
+                      -14
+                    ]
                   }
                 },
                 "smooth": true
@@ -462,15 +704,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [63,69,66,71]
+                "angles": [
+                  63,
+                  69,
+                  66,
+                  71
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-68,-74,-67,-66]
+                "angles": [
+                  -68,
+                  -74,
+                  -67,
+                  -66
+                ]
               }
             }
           },
@@ -478,15 +735,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [63,69,66,71]
+                "angles": [
+                  63,
+                  69,
+                  66,
+                  71
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-68,-74,-67,-66]
+                "angles": [
+                  -68,
+                  -74,
+                  -67,
+                  -66
+                ]
               }
             }
           },
@@ -494,15 +766,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [63,69,66,71]
+                "angles": [
+                  63,
+                  69,
+                  66,
+                  71
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-68,-74,-67,-66]
+                "angles": [
+                  -68,
+                  -74,
+                  -67,
+                  -66
+                ]
               }
             }
           }
@@ -525,37 +812,76 @@
             "choices": [
               "ranger"
             ],
-            "fit": [0.9,0.91,0.9],
+            "fit": [
+              0.9,
+              0.91,
+              0.9
+            ],
             "pose": {
               "seconds": 4,
               "joints": {
                 "Body": {
                   "axis": "x",
-                  "angles": [-11,-6,-12,-8]
+                  "angles": [
+                    -11,
+                    -6,
+                    -12,
+                    -8
+                  ]
                 },
                 "Head": {
                   "axis": "y",
-                  "angles": [-19,15,20,-12]
+                  "angles": [
+                    -19,
+                    15,
+                    20,
+                    -12
+                  ]
                 },
                 "ArmL": {
                   "axis": "x",
-                  "angles": [7,10,6,9]
+                  "angles": [
+                    7,
+                    10,
+                    6,
+                    9
+                  ]
                 },
                 "ForearmL": {
                   "axis": "x",
-                  "angles": [57,63,59,61]
+                  "angles": [
+                    57,
+                    63,
+                    59,
+                    61
+                  ]
                 },
                 "HandL": {
                   "axis": "x",
-                  "angles": [-68,-69,-67,-68]
+                  "angles": [
+                    -68,
+                    -69,
+                    -67,
+                    -68
+                  ]
                 },
                 "ArmR": {
                   "axis": "x",
-                  "angles": [-8,-12,-6,-10]
+                  "angles": [
+                    -8,
+                    -12,
+                    -6,
+                    -10
+                  ]
                 },
                 "ForearmR": {
                   "axis": "x",
-                  "angles": [30,22,25,32]
+                  "angles": [
+                    30,
+                    22,
+                    25,
+                    32
+                  ]
                 }
               },
               "smooth": true
@@ -579,14 +905,23 @@
               "joints": {
                 "Body": {
                   "axis": "x",
-                  "angles": [-9,-14,-8,-12]
+                  "angles": [
+                    -9,
+                    -14,
+                    -8,
+                    -12
+                  ]
                 }
               }
             },
             "choices": [
               "mantle"
             ],
-            "fit": [0.9,0.91,1],
+            "fit": [
+              0.9,
+              0.91,
+              1
+            ],
             "dyed": true
           },
           {
@@ -609,31 +944,73 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-11,-6,-4,-9,-8]
+                    "angles": [
+                      -11,
+                      -6,
+                      -4,
+                      -9,
+                      -8
+                    ]
                   },
                   "Head": {
                     "axis": "y",
-                    "angles": [-19,-32,-5,37,8]
+                    "angles": [
+                      -19,
+                      -32,
+                      -5,
+                      37,
+                      8
+                    ]
                   },
                   "ArmL": {
                     "axis": "x",
-                    "angles": [8,17,20,18,11]
+                    "angles": [
+                      8,
+                      17,
+                      20,
+                      18,
+                      11
+                    ]
                   },
                   "ForearmL": {
                     "axis": "x",
-                    "angles": [9,12,14,13,10]
+                    "angles": [
+                      9,
+                      12,
+                      14,
+                      13,
+                      10
+                    ]
                   },
                   "HandL": {
                     "axis": "x",
-                    "angles": [-12,-25,-30,-28,-17]
+                    "angles": [
+                      -12,
+                      -25,
+                      -30,
+                      -28,
+                      -17
+                    ]
                   },
                   "ArmR": {
                     "axis": "x",
-                    "angles": [-8,49,56,48,8]
+                    "angles": [
+                      -8,
+                      49,
+                      56,
+                      48,
+                      8
+                    ]
                   },
                   "ForearmR": {
                     "axis": "x",
-                    "angles": [30,83,84,86,52]
+                    "angles": [
+                      30,
+                      83,
+                      84,
+                      86,
+                      52
+                    ]
                   }
                 },
                 "smooth": true
@@ -643,7 +1020,12 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-9,-17,-27,-14]
+                    "angles": [
+                      -9,
+                      -17,
+                      -27,
+                      -14
+                    ]
                   }
                 },
                 "smooth": true
@@ -656,15 +1038,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [63,69,66,71]
+                "angles": [
+                  63,
+                  69,
+                  66,
+                  71
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-68,-74,-67,-66]
+                "angles": [
+                  -68,
+                  -74,
+                  -67,
+                  -66
+                ]
               }
             }
           },
@@ -672,15 +1069,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [63,69,66,71]
+                "angles": [
+                  63,
+                  69,
+                  66,
+                  71
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-68,-74,-67,-66]
+                "angles": [
+                  -68,
+                  -74,
+                  -67,
+                  -66
+                ]
               }
             }
           },
@@ -688,15 +1100,30 @@
             "hero": {
               "ArmL": {
                 "axis": "x",
-                "angles": [4,13,9,2]
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
               },
               "ForearmL": {
                 "axis": "x",
-                "angles": [63,69,66,71]
+                "angles": [
+                  63,
+                  69,
+                  66,
+                  71
+                ]
               },
               "HandL": {
                 "axis": "x",
-                "angles": [-68,-74,-67,-66]
+                "angles": [
+                  -68,
+                  -74,
+                  -67,
+                  -66
+                ]
               }
             }
           }
@@ -828,19 +1255,39 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [2,-6,2,-6]
+                    "angles": [
+                      2,
+                      -6,
+                      2,
+                      -6
+                    ]
                   },
                   "Head": {
                     "axis": "y",
-                    "angles": [-22,4,19,3]
+                    "angles": [
+                      -22,
+                      4,
+                      19,
+                      3
+                    ]
                   },
                   "ArmR": {
                     "axis": "z",
-                    "angles": [12,-42,12,-42]
+                    "angles": [
+                      12,
+                      -42,
+                      12,
+                      -42
+                    ]
                   },
                   "ArmL": {
                     "axis": "z",
-                    "angles": [-12,42,-12,42]
+                    "angles": [
+                      -12,
+                      42,
+                      -12,
+                      42
+                    ]
                   }
                 }
               }
@@ -856,19 +1303,39 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [2,22,-24,-8]
+                    "angles": [
+                      2,
+                      22,
+                      -24,
+                      -8
+                    ]
                   },
                   "Head": {
                     "axis": "y",
-                    "angles": [-22,0,0,-12]
+                    "angles": [
+                      -22,
+                      0,
+                      0,
+                      -12
+                    ]
                   },
                   "ArmR": {
                     "axis": "z",
-                    "angles": [12,-72,23,-32]
+                    "angles": [
+                      12,
+                      -72,
+                      23,
+                      -32
+                    ]
                   },
                   "ArmL": {
                     "axis": "z",
-                    "angles": [-12,72,-23,32]
+                    "angles": [
+                      -12,
+                      72,
+                      -23,
+                      32
+                    ]
                   }
                 }
               }
@@ -907,7 +1374,12 @@
                 "joints": {
                   "Head": {
                     "axis": "y",
-                    "angles": [-17,15,12,-8]
+                    "angles": [
+                      -17,
+                      15,
+                      12,
+                      -8
+                    ]
                   }
                 }
               }
@@ -923,23 +1395,48 @@
                 "joints": {
                   "Head": {
                     "axis": "x",
-                    "angles": [3,-7,3,-7]
+                    "angles": [
+                      3,
+                      -7,
+                      3,
+                      -7
+                    ]
                   },
                   "ArmR": {
                     "axis": "x",
-                    "angles": [21,0,-21,0]
+                    "angles": [
+                      21,
+                      0,
+                      -21,
+                      0
+                    ]
                   },
                   "ThighL": {
                     "axis": "x",
-                    "angles": [21,0,-21,0]
+                    "angles": [
+                      21,
+                      0,
+                      -21,
+                      0
+                    ]
                   },
                   "ArmL": {
                     "axis": "x",
-                    "angles": [-21,0,21,0]
+                    "angles": [
+                      -21,
+                      0,
+                      21,
+                      0
+                    ]
                   },
                   "ThighR": {
                     "axis": "x",
-                    "angles": [-21,0,21,0]
+                    "angles": [
+                      -21,
+                      0,
+                      21,
+                      0
+                    ]
                   }
                 }
               }
@@ -964,15 +1461,30 @@
                 "joints": {
                   "Head": {
                     "axis": "x",
-                    "angles": [0,31,-13,4]
+                    "angles": [
+                      0,
+                      31,
+                      -13,
+                      4
+                    ]
                   },
                   "ArmR": {
                     "axis": "x",
-                    "angles": [0,37,4,0]
+                    "angles": [
+                      0,
+                      37,
+                      4,
+                      0
+                    ]
                   },
                   "ArmL": {
                     "axis": "x",
-                    "angles": [0,37,4,0]
+                    "angles": [
+                      0,
+                      37,
+                      4,
+                      0
+                    ]
                   }
                 }
               }
@@ -1011,19 +1523,39 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-7,-2,-6,-2]
+                    "angles": [
+                      -7,
+                      -2,
+                      -6,
+                      -2
+                    ]
                   },
                   "Head": {
                     "axis": "y",
-                    "angles": [-19,11,18,0]
+                    "angles": [
+                      -19,
+                      11,
+                      18,
+                      0
+                    ]
                   },
                   "ForearmL": {
                     "axis": "x",
-                    "angles": [24,37,27,34]
+                    "angles": [
+                      24,
+                      37,
+                      27,
+                      34
+                    ]
                   },
                   "ForearmR": {
                     "axis": "x",
-                    "angles": [36,19,33,26]
+                    "angles": [
+                      36,
+                      19,
+                      33,
+                      26
+                    ]
                   }
                 }
               }
@@ -1039,23 +1571,68 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-7,8,14,9,-38,-33,-17,-10]
+                    "angles": [
+                      -7,
+                      8,
+                      14,
+                      9,
+                      -38,
+                      -33,
+                      -17,
+                      -10
+                    ]
                   },
                   "ArmR": {
                     "axis": "x",
-                    "angles": [0,68,124,134,48,42,18,0]
+                    "angles": [
+                      0,
+                      68,
+                      124,
+                      134,
+                      48,
+                      42,
+                      18,
+                      0
+                    ]
                   },
                   "ArmL": {
                     "axis": "x",
-                    "angles": [0,68,124,134,48,42,18,0]
+                    "angles": [
+                      0,
+                      68,
+                      124,
+                      134,
+                      48,
+                      42,
+                      18,
+                      0
+                    ]
                   },
                   "ForearmR": {
                     "axis": "x",
-                    "angles": [36,50,40,36,6,6,24,30]
+                    "angles": [
+                      36,
+                      50,
+                      40,
+                      36,
+                      6,
+                      6,
+                      24,
+                      30
+                    ]
                   },
                   "ForearmL": {
                     "axis": "x",
-                    "angles": [24,46,43,33,7,5,21,24]
+                    "angles": [
+                      24,
+                      46,
+                      43,
+                      33,
+                      7,
+                      5,
+                      21,
+                      24
+                    ]
                   }
                 }
               }
@@ -1071,27 +1648,63 @@
                 "joints": {
                   "Body": {
                     "axis": "x",
-                    "angles": [-7,6,14,6,-5]
+                    "angles": [
+                      -7,
+                      6,
+                      14,
+                      6,
+                      -5
+                    ]
                   },
                   "Head": {
                     "axis": "x",
-                    "angles": [0,16,30,17,0]
+                    "angles": [
+                      0,
+                      16,
+                      30,
+                      17,
+                      0
+                    ]
                   },
                   "ArmR": {
                     "axis": "z",
-                    "angles": [0,45,63,51,12]
+                    "angles": [
+                      0,
+                      45,
+                      63,
+                      51,
+                      12
+                    ]
                   },
                   "ArmL": {
                     "axis": "z",
-                    "angles": [0,-45,-63,-51,-12]
+                    "angles": [
+                      0,
+                      -45,
+                      -63,
+                      -51,
+                      -12
+                    ]
                   },
                   "ForearmR": {
                     "axis": "x",
-                    "angles": [36,50,40,55,33]
+                    "angles": [
+                      36,
+                      50,
+                      40,
+                      55,
+                      33
+                    ]
                   },
                   "ForearmL": {
                     "axis": "x",
-                    "angles": [24,39,47,37,26]
+                    "angles": [
+                      24,
+                      39,
+                      47,
+                      37,
+                      26
+                    ]
                   }
                 }
               }
@@ -1128,7 +1741,1061 @@
         ],
         "boss": "foundry",
         "batch": true
+      },
+      "dawn": {
+        "kind": "loadout",
+        "seed": 8,
+        "rarity": "legendary",
+        "base": "champion",
+        "parts": [
+          {
+            "name": "hero",
+            "choices": [
+              "oathbound"
+            ],
+            "fit": [
+              1,
+              1,
+              1
+            ],
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [
+                    -5,
+                    -2,
+                    -4,
+                    -1
+                  ]
+                },
+                "Head": {
+                  "axis": "y",
+                  "angles": [
+                    -12,
+                    0,
+                    6,
+                    0
+                  ]
+                },
+                "ArmL": {
+                  "axis": "x",
+                  "angles": [
+                    7,
+                    10,
+                    6,
+                    9
+                  ]
+                },
+                "ForearmL": {
+                  "axis": "x",
+                  "angles": [
+                    28,
+                    33,
+                    30,
+                    27
+                  ]
+                },
+                "HandL": {
+                  "axis": "x",
+                  "angles": [
+                    -35,
+                    -39,
+                    -34,
+                    -32
+                  ]
+                },
+                "ArmR": {
+                  "axis": "x",
+                  "angles": [
+                    3,
+                    5,
+                    4,
+                    0
+                  ]
+                },
+                "ForearmR": {
+                  "axis": "x",
+                  "angles": [
+                    -20,
+                    -18,
+                    -17,
+                    -19
+                  ]
+                }
+              },
+              "smooth": true
+            }
+          },
+          {
+            "name": "helm",
+            "choices": [
+              "bascinet"
+            ],
+            "scale": 1,
+            "attach": "hero.head"
+          },
+          {
+            "name": "cape",
+            "attach": "hero.back",
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [
+                    -9,
+                    -14,
+                    -8,
+                    -12
+                  ]
+                }
+              }
+            },
+            "choices": [
+              "mantle"
+            ],
+            "fit": [
+              1.18,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "chest",
+            "choices": [
+              "cuirass"
+            ],
+            "attach": "hero.chest"
+          },
+          {
+            "name": "blade",
+            "choices": [
+              "dawnblade"
+            ],
+            "attach": "hero.blade"
+          },
+          {
+            "name": "pauldronL",
+            "choices": [
+              "lion"
+            ],
+            "attach": "hero.pauldronL"
+          },
+          {
+            "name": "pauldronR",
+            "choices": [
+              "lion"
+            ],
+            "attach": "hero.pauldronR"
+          },
+          {
+            "name": "gloveL",
+            "choices": [
+              "steelhand"
+            ],
+            "attach": "hero.gloveL"
+          },
+          {
+            "name": "gloveR",
+            "choices": [
+              "steelhand"
+            ],
+            "attach": "hero.gloveR"
+          },
+          {
+            "name": "bootL",
+            "choices": [
+              "sabatons"
+            ],
+            "attach": "hero.bootL"
+          },
+          {
+            "name": "bootR",
+            "choices": [
+              "sabatons"
+            ],
+            "attach": "hero.bootR"
+          },
+          {
+            "name": "greaveL",
+            "choices": [
+              "highguard"
+            ],
+            "attach": "hero.greaveL"
+          },
+          {
+            "name": "greaveR",
+            "choices": [
+              "highguard"
+            ],
+            "attach": "hero.greaveR"
+          }
+        ],
+        "extra": [
+          {
+            "name": "Cleave",
+            "loop": false,
+            "poses": {
+              "hero": {
+                "seconds": 1.15,
+                "smooth": true,
+                "joints": {
+                  "Body": {
+                    "axis": "y",
+                    "angles": [
+                      0,
+                      22,
+                      44,
+                      52,
+                      -26,
+                      -35,
+                      -16,
+                      0
+                    ]
+                  },
+                  "ArmR": {
+                    "axis": "x",
+                    "angles": [
+                      -8,
+                      20,
+                      78,
+                      96,
+                      -16,
+                      -24,
+                      -13,
+                      -8
+                    ]
+                  },
+                  "ForearmR": {
+                    "axis": "x",
+                    "angles": [
+                      -12,
+                      7,
+                      10,
+                      14,
+                      2,
+                      -3,
+                      -9,
+                      -12
+                    ]
+                  },
+                  "ArmL": {
+                    "axis": "x",
+                    "angles": [
+                      8,
+                      2,
+                      -32,
+                      -42,
+                      27,
+                      30,
+                      16,
+                      8
+                    ]
+                  }
+                }
+              },
+              "cape": {
+                "seconds": 1.15,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [
+                      -10,
+                      -24,
+                      -12,
+                      -39,
+                      -18
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "overrides": {
+          "Walk": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [
+                  38,
+                  41,
+                  37,
+                  43
+                ]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [
+                  -35,
+                  -47,
+                  -40,
+                  -36
+                ]
+              }
+            }
+          },
+          "Run": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [
+                  38,
+                  41,
+                  37,
+                  43
+                ]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [
+                  -35,
+                  -47,
+                  -40,
+                  -36
+                ]
+              }
+            }
+          },
+          "Pulse": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [
+                  4,
+                  13,
+                  9,
+                  2
+                ]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [
+                  38,
+                  41,
+                  37,
+                  43
+                ]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [
+                  -35,
+                  -47,
+                  -40,
+                  -36
+                ]
+              }
+            }
+          }
+        },
+        "title": "Хранитель зари",
+        "lod": {
+          "fill": 0.72,
+          "minVolume": 0.65,
+          "screen": 0.16
+        },
+        "satin": true
+      },
+      "ironworks": {
+        "kind": "assembly",
+        "seed": 36,
+        "title": "Кузница углей",
+        "category": "Локации",
+        "parts": [
+          {
+            "name": "smithy0",
+            "choices": [
+              "smithy"
+            ],
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "kilnstone1",
+            "choices": [
+              "kilnstone"
+            ],
+            "at": [
+              3,
+              0,
+              4
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "hotiron2",
+            "choices": [
+              "hotiron"
+            ],
+            "at": [
+              -3,
+              0,
+              -20
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "bench3",
+            "choices": [
+              "bench"
+            ],
+            "at": [
+              -20,
+              0,
+              -15
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "cooper4",
+            "choices": [
+              "cooper"
+            ],
+            "at": [
+              21,
+              0,
+              -15
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "cooper5",
+            "choices": [
+              "cooper"
+            ],
+            "at": [
+              28,
+              0,
+              -4
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "bladeRack6",
+            "choices": [
+              "bladeRack"
+            ],
+            "at": [
+              -17,
+              8,
+              17
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "ember0",
+            "choices": [
+              "cinder"
+            ],
+            "at": [
+              -2,
+              10,
+              -2
+            ],
+            "orbit": {
+              "radius": 1,
+              "seconds": 2,
+              "turns": 1,
+              "bob": 4,
+              "phase": 0
+            }
+          },
+          {
+            "name": "ember1",
+            "choices": [
+              "cinder"
+            ],
+            "at": [
+              0,
+              11,
+              -2
+            ],
+            "orbit": {
+              "radius": 1,
+              "seconds": 2,
+              "turns": 2,
+              "bob": 4,
+              "phase": 53
+            }
+          },
+          {
+            "name": "ember2",
+            "choices": [
+              "cinder"
+            ],
+            "at": [
+              2,
+              12,
+              -2
+            ],
+            "orbit": {
+              "radius": 1,
+              "seconds": 2,
+              "turns": 1,
+              "bob": 4,
+              "phase": 106
+            }
+          },
+          {
+            "name": "ember3",
+            "choices": [
+              "cinder"
+            ],
+            "at": [
+              4,
+              10,
+              -2
+            ],
+            "orbit": {
+              "radius": 1,
+              "seconds": 2,
+              "turns": 2,
+              "bob": 4,
+              "phase": 159
+            }
+          },
+          {
+            "name": "ember4",
+            "choices": [
+              "cinder"
+            ],
+            "at": [
+              6,
+              11,
+              -2
+            ],
+            "orbit": {
+              "radius": 1,
+              "seconds": 2,
+              "turns": 1,
+              "bob": 4,
+              "phase": 212
+            }
+          },
+          {
+            "name": "ember5",
+            "choices": [
+              "cinder"
+            ],
+            "at": [
+              8,
+              12,
+              -2
+            ],
+            "orbit": {
+              "radius": 1,
+              "seconds": 2,
+              "turns": 2,
+              "bob": 4,
+              "phase": 265
+            }
+          }
+        ],
+        "satin": true
+      },
+      "athenaeum": {
+        "kind": "assembly",
+        "seed": 36,
+        "title": "Библиотека созвездий",
+        "category": "Локации",
+        "parts": [
+          {
+            "name": "cloister0",
+            "choices": [
+              "cloister"
+            ],
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "bookcase1",
+            "choices": [
+              "bookcase"
+            ],
+            "at": [
+              -21,
+              0,
+              29
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "bookcase2",
+            "choices": [
+              "bookcase"
+            ],
+            "at": [
+              25,
+              0,
+              29
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "bookcase3",
+            "choices": [
+              "bookcase"
+            ],
+            "at": [
+              -32,
+              0,
+              -22
+            ],
+            "yaw": 270
+          },
+          {
+            "name": "bookcase4",
+            "choices": [
+              "bookcase"
+            ],
+            "at": [
+              -32,
+              0,
+              0
+            ],
+            "yaw": 270
+          },
+          {
+            "name": "bookcase5",
+            "choices": [
+              "bookcase"
+            ],
+            "at": [
+              -32,
+              0,
+              20
+            ],
+            "yaw": 270
+          },
+          {
+            "name": "celestial6",
+            "choices": [
+              "celestial"
+            ],
+            "at": [
+              2,
+              0,
+              31
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "scriptorium7",
+            "choices": [
+              "scriptorium"
+            ],
+            "at": [
+              25,
+              0,
+              -13
+            ],
+            "yaw": 90
+          },
+          {
+            "name": "scriptorium8",
+            "choices": [
+              "scriptorium"
+            ],
+            "at": [
+              -18,
+              0,
+              9
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "ritual9",
+            "choices": [
+              "ritual"
+            ],
+            "at": [
+              0,
+              1,
+              -8
+            ],
+            "yaw": 0
+          },
+          {
+            "name": "grimoire10",
+            "choices": [
+              "grimoire"
+            ],
+            "at": [
+              0,
+              11,
+              -8
+            ],
+            "yaw": 0,
+            "orbit": {
+              "seconds": 6,
+              "radius": 8,
+              "bob": 2,
+              "phase": 0
+            },
+            "pose": {
+              "seconds": 6,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [
+                    -18,
+                    -7,
+                    -24,
+                    -10
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "grimoire11",
+            "choices": [
+              "grimoire"
+            ],
+            "at": [
+              0,
+              15,
+              -8
+            ],
+            "yaw": 90,
+            "orbit": {
+              "seconds": 6,
+              "radius": 8,
+              "bob": 2,
+              "phase": 120
+            },
+            "pose": {
+              "seconds": 6,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [
+                    -18,
+                    -7,
+                    -24,
+                    -10
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "name": "grimoire12",
+            "choices": [
+              "grimoire"
+            ],
+            "at": [
+              0,
+              19,
+              -8
+            ],
+            "yaw": 180,
+            "orbit": {
+              "seconds": 6,
+              "radius": 8,
+              "bob": 2,
+              "phase": 240
+            },
+            "pose": {
+              "seconds": 6,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [
+                    -18,
+                    -7,
+                    -24,
+                    -10
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "satin": true
+      },
+      "emerald": {
+        "kind": "ruins",
+        "category": "Локации",
+        "title": "Изумрудная роща",
+        "seed": 172,
+        "cells": 43,
+        "step": 16,
+        "height": 1,
+        "floor": "mossland",
+        "decor": [
+          "jadepine",
+          "jadepine",
+          "jadepine",
+          "viridian",
+          "goldseam"
+        ],
+        "spacing": 1,
+        "batch": true,
+        "satin": true
+      },
+      "citadel": {
+        "kind": "terraces",
+        "title": "Багровая цитадель",
+        "category": "Локации",
+        "seed": 729,
+        "levels": 3,
+        "width": 7,
+        "depth": 4,
+        "run": 3,
+        "risers": 12,
+        "rise": 28,
+        "base": 4,
+        "step": 16,
+        "tile": "ashlar",
+        "stone": "vaultrock",
+        "tread": "stepstone",
+        "parapet": "battlement",
+        "decorations": [
+          "beacon",
+          "pillar",
+          "jadepine"
+        ],
+        "gate": "highgate",
+        "monsters": [
+          "scarab",
+          "watcher"
+        ],
+        "boss": "foundry",
+        "batch": true,
+        "satin": true,
+        "span": 3,
+        "sizes": {
+          "ashlar": [
+            16,
+            4,
+            16
+          ]
+        }
       }
+    },
+    "fittings": {
+      "armory": {
+        "heroes": [
+          "dawn"
+        ],
+        "slots": {
+          "chest": {
+            "title": "Нагрудник",
+            "targets": [
+              "chest"
+            ],
+            "items": {
+              "cuirass": {
+                "title": "Сталь",
+                "scale": 1
+              },
+              "sunplate": {
+                "title": "Солнце",
+                "scale": 1
+              }
+            }
+          },
+          "pauldronL": {
+            "title": "Наплечники",
+            "targets": [
+              "pauldronL",
+              "pauldronR"
+            ],
+            "items": {
+              "lion": {
+                "title": "Сталь",
+                "scale": 1
+              },
+              "sunwing": {
+                "title": "Солнце",
+                "scale": 1
+              }
+            }
+          },
+          "gloveL": {
+            "title": "Перчатки",
+            "targets": [
+              "gloveL",
+              "gloveR"
+            ],
+            "items": {
+              "steelhand": {
+                "title": "Сталь",
+                "scale": 1
+              },
+              "sunfist": {
+                "title": "Солнце",
+                "scale": 1
+              }
+            }
+          },
+          "bootL": {
+            "title": "Сапоги",
+            "targets": [
+              "bootL",
+              "bootR"
+            ],
+            "items": {
+              "sabatons": {
+                "title": "Сталь",
+                "scale": 1
+              },
+              "sunstep": {
+                "title": "Солнце",
+                "scale": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "bow": [
+        {
+          "name": "Draw",
+          "loop": false,
+          "poses": {
+            "hero": {
+              "seconds": 1.55,
+              "smooth": true,
+              "joints": {
+                "Body": {
+                  "axis": "y",
+                  "angles": [
+                    -6,
+                    -23,
+                    -39,
+                    -44,
+                    -46,
+                    -22,
+                    -9
+                  ]
+                },
+                "Head": {
+                  "axis": "y",
+                  "angles": [
+                    6,
+                    19,
+                    32,
+                    37,
+                    35,
+                    19,
+                    6
+                  ]
+                },
+                "ArmL": {
+                  "axis": "x",
+                  "angles": [
+                    9,
+                    56,
+                    84,
+                    86,
+                    86,
+                    60,
+                    10
+                  ]
+                },
+                "ForearmL": {
+                  "axis": "x",
+                  "angles": [
+                    18,
+                    12,
+                    4,
+                    4,
+                    6,
+                    6,
+                    16
+                  ]
+                },
+                "HandL": {
+                  "axis": "x",
+                  "angles": [
+                    -27,
+                    -68,
+                    -88,
+                    -90,
+                    -92,
+                    -66,
+                    -26
+                  ]
+                },
+                "ArmR": {
+                  "axis": "x",
+                  "angles": [
+                    -6,
+                    51,
+                    75,
+                    57,
+                    38,
+                    10,
+                    -8
+                  ]
+                },
+                "ForearmR": {
+                  "axis": "z",
+                  "angles": [
+                    2,
+                    -25,
+                    -72,
+                    -88,
+                    -83,
+                    -42,
+                    0
+                  ]
+                }
+              }
+            },
+            "cape": {
+              "seconds": 1.55,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [
+                    -8,
+                    -20,
+                    -16,
+                    -7
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "roadmap": {
+      "hero": "dawn",
+      "level": "citadel"
     }
   },
   "paths": {
@@ -1147,60 +2814,410 @@
     "preview": "out/preview"
   },
   "clipFormat": "luau",
-  "targets": { "unity": { "unitsPerStud": 0.4 } },
+  "targets": {
+    "unity": {
+      "unitsPerStud": 0.4
+    }
+  },
   "finishes": {
     "armor": {
-      "primary":   { "metal": 0.68, "rough": 0.39, "wear": 0.52, "mask": "r" },
-      "secondary": { "metal": 0.76, "rough": 0.31, "wear": 0.62, "mask": "r" },
-      "accent":    { "metal": 0.83, "rough": 0.29, "wear": 0.43, "mask": "g" },
-      "light":     { "metal": 0.71, "rough": 0.24, "wear": 0.32, "mask": "g" },
-      "dark":      { "metal": 0.13, "rough": 0.71, "wear": 0.19 },
-      "prop":      { "metal": 0, "rough": 0.91, "wear": 0.12, "mask": "b" }
+      "primary": {
+        "metal": 0.68,
+        "rough": 0.39,
+        "wear": 0.52,
+        "mask": "r"
+      },
+      "secondary": {
+        "metal": 0.76,
+        "rough": 0.31,
+        "wear": 0.62,
+        "mask": "r"
+      },
+      "accent": {
+        "metal": 0.83,
+        "rough": 0.29,
+        "wear": 0.43,
+        "mask": "g"
+      },
+      "light": {
+        "metal": 0.71,
+        "rough": 0.24,
+        "wear": 0.32,
+        "mask": "g"
+      },
+      "dark": {
+        "metal": 0.13,
+        "rough": 0.71,
+        "wear": 0.19
+      },
+      "prop": {
+        "metal": 0,
+        "rough": 0.91,
+        "wear": 0.12,
+        "mask": "b"
+      }
+    },
+    "satin": {
+      "primary": {
+        "metal": 0.68,
+        "rough": 0.39,
+        "wear": 0.05,
+        "mask": "r",
+        "detail": 0.04,
+        "bevel": 0.49
+      },
+      "secondary": {
+        "metal": 0.76,
+        "rough": 0.31,
+        "wear": 0.05,
+        "mask": "r",
+        "detail": 0.04,
+        "bevel": 0.36
+      },
+      "accent": {
+        "metal": 0.83,
+        "rough": 0.29,
+        "wear": 0.05,
+        "mask": "g",
+        "detail": 0.04,
+        "bevel": 0.18
+      },
+      "light": {
+        "metal": 0.71,
+        "rough": 0.24,
+        "wear": 0.05,
+        "mask": "g",
+        "detail": 0.04,
+        "bevel": 0.1
+      },
+      "dark": {
+        "metal": 0.13,
+        "rough": 0.71,
+        "wear": 0.05,
+        "detail": 0.04,
+        "bevel": 0.27
+      },
+      "prop": {
+        "metal": 0,
+        "rough": 0.91,
+        "wear": 0.05,
+        "mask": "b",
+        "detail": 0.04,
+        "bevel": 0.09
+      }
+    },
+    "hall": {
+      "primary": {
+        "metal": 0,
+        "rough": 0.76,
+        "wear": 0.05,
+        "mask": "r",
+        "detail": 0.08,
+        "bevel": 0.1
+      },
+      "secondary": {
+        "metal": 0,
+        "rough": 0.76,
+        "wear": 0.05,
+        "mask": "r",
+        "detail": 0.08,
+        "bevel": 0.1
+      },
+      "accent": {
+        "metal": 0.6,
+        "rough": 0.76,
+        "wear": 0.05,
+        "mask": "g",
+        "detail": 0.08,
+        "bevel": 0
+      },
+      "light": {
+        "metal": 0,
+        "rough": 0.76,
+        "wear": 0.05,
+        "mask": "g",
+        "detail": 0.08,
+        "bevel": 0
+      },
+      "dark": {
+        "metal": 0,
+        "rough": 0.76,
+        "wear": 0.05,
+        "detail": 0.08,
+        "bevel": 0
+      },
+      "prop": {
+        "metal": 0,
+        "rough": 0.76,
+        "wear": 0.05,
+        "mask": "b",
+        "detail": 0.08,
+        "bevel": 0
+      }
     }
   },
   "defaultGrid": 0.125,
   "mannequinGrid": 0.25,
   "mannequinRarity": "common",
   "archetypes": {
-    "biped": { "required": ["Legs", "Body", "Head", "Hat", "ArmL", "ArmR", "Prop"], "mannequinHeight": 20 },
-    "critter": { "required": ["Body", "Head", "Prop"], "mannequinHeight": 16 },
-    "object": { "required": ["Body", ["Prop", "Hat"]], "mannequinHeight": 17 },
-    "spirit": { "required": ["Body", "Head"] }
+    "biped": {
+      "required": [
+        "Legs",
+        "Body",
+        "Head",
+        "Hat",
+        "ArmL",
+        "ArmR",
+        "Prop"
+      ],
+      "mannequinHeight": 20
+    },
+    "critter": {
+      "required": [
+        "Body",
+        "Head",
+        "Prop"
+      ],
+      "mannequinHeight": 16
+    },
+    "object": {
+      "required": [
+        "Body",
+        [
+          "Prop",
+          "Hat"
+        ]
+      ],
+      "mannequinHeight": 17
+    },
+    "spirit": {
+      "required": [
+        "Body",
+        "Head"
+      ]
+    }
   },
-  "workClips": ["Stamp", "Bounce", "Spin", "Hammer", "Wrap", "Toss", "Magic", "Float"],
+  "workClips": [
+    "Stamp",
+    "Bounce",
+    "Spin",
+    "Hammer",
+    "Wrap",
+    "Toss",
+    "Magic",
+    "Float"
+  ],
   "budgets": {
     "0.125": [
-      { "blocks": [40, 80], "colors": [2, 3], "own": 4, "neon": 0 },
-      { "blocks": [60, 100], "colors": [3, 4], "own": 5, "neon": 2 },
-      { "blocks": [80, 130], "colors": [4, 4], "own": 6, "neon": 6 },
-      { "blocks": [100, 160], "colors": [4, 5], "own": 6, "neon": 8 },
-      { "blocks": [120, 200], "colors": [5, 5], "own": 8, "neon": 12 },
-      { "blocks": [150, 250], "colors": [5, 6], "own": 8, "neon": 12 }
+      {
+        "blocks": [
+          40,
+          80
+        ],
+        "colors": [
+          2,
+          3
+        ],
+        "own": 4,
+        "neon": 0
+      },
+      {
+        "blocks": [
+          60,
+          100
+        ],
+        "colors": [
+          3,
+          4
+        ],
+        "own": 5,
+        "neon": 2
+      },
+      {
+        "blocks": [
+          80,
+          130
+        ],
+        "colors": [
+          4,
+          4
+        ],
+        "own": 6,
+        "neon": 6
+      },
+      {
+        "blocks": [
+          100,
+          160
+        ],
+        "colors": [
+          4,
+          5
+        ],
+        "own": 6,
+        "neon": 8
+      },
+      {
+        "blocks": [
+          120,
+          200
+        ],
+        "colors": [
+          5,
+          5
+        ],
+        "own": 8,
+        "neon": 12
+      },
+      {
+        "blocks": [
+          150,
+          250
+        ],
+        "colors": [
+          5,
+          6
+        ],
+        "own": 8,
+        "neon": 12
+      }
     ],
     "0.25": [
-      { "blocks": [14, 24], "colors": [2, 3], "own": 4, "neon": 0 },
-      { "blocks": [20, 32], "colors": [3, 4], "own": 5, "neon": 1 },
-      { "blocks": [28, 44], "colors": [4, 4], "own": 6, "neon": 3 },
-      { "blocks": [36, 56], "colors": [4, 5], "own": 6, "neon": 4 },
-      { "blocks": [44, 70], "colors": [5, 5], "own": 8, "neon": 6 },
-      { "blocks": [56, 90], "colors": [5, 6], "own": 8, "neon": 6 }
+      {
+        "blocks": [
+          14,
+          24
+        ],
+        "colors": [
+          2,
+          3
+        ],
+        "own": 4,
+        "neon": 0
+      },
+      {
+        "blocks": [
+          20,
+          32
+        ],
+        "colors": [
+          3,
+          4
+        ],
+        "own": 5,
+        "neon": 1
+      },
+      {
+        "blocks": [
+          28,
+          44
+        ],
+        "colors": [
+          4,
+          4
+        ],
+        "own": 6,
+        "neon": 3
+      },
+      {
+        "blocks": [
+          36,
+          56
+        ],
+        "colors": [
+          4,
+          5
+        ],
+        "own": 6,
+        "neon": 4
+      },
+      {
+        "blocks": [
+          44,
+          70
+        ],
+        "colors": [
+          5,
+          5
+        ],
+        "own": 8,
+        "neon": 6
+      },
+      {
+        "blocks": [
+          56,
+          90
+        ],
+        "colors": [
+          5,
+          6
+        ],
+        "own": 8,
+        "neon": 6
+      }
     ]
   },
   "sizes": {
-    "small": { "maxHeight": 5, "minHeight": 4, "maxBase": 3 },
-    "wide": { "maxHeight": 5, "minHeight": 4, "maxBase": 4 },
-    "large": { "maxHeight": 7, "minHeight": null, "maxBase": 4 }
+    "small": {
+      "maxHeight": 5,
+      "minHeight": 4,
+      "maxBase": 3
+    },
+    "wide": {
+      "maxHeight": 5,
+      "minHeight": 4,
+      "maxBase": 4
+    },
+    "large": {
+      "maxHeight": 7,
+      "minHeight": null,
+      "maxBase": 4
+    }
   },
   "rarities": {
-    "common": { "tier": 0, "size": "small" },
-    "uncommon": { "tier": 1, "size": "small" },
-    "rare": { "tier": 2, "size": "small" },
-    "epic": { "tier": 3, "size": "small" },
-    "legendary": { "tier": 4, "size": "large" },
-    "mythic": { "tier": 5, "size": "large" },
-    "event": { "tier": 2, "size": "wide" },
-    "limited": { "tier": 5, "size": "large", "maxBlocks": { "0.125": 300 } }
+    "common": {
+      "tier": 0,
+      "size": "small"
+    },
+    "uncommon": {
+      "tier": 1,
+      "size": "small"
+    },
+    "rare": {
+      "tier": 2,
+      "size": "small"
+    },
+    "epic": {
+      "tier": 3,
+      "size": "small"
+    },
+    "legendary": {
+      "tier": 4,
+      "size": "large"
+    },
+    "mythic": {
+      "tier": 5,
+      "size": "large"
+    },
+    "event": {
+      "tier": 2,
+      "size": "wide"
+    },
+    "limited": {
+      "tier": 5,
+      "size": "large",
+      "maxBlocks": {
+        "0.125": 300
+      }
+    }
   },
-  "asymmetricGroups": ["Prop", "Hat"],
-  "uncountedSlots": ["skin", "dark", "light"]
+  "asymmetricGroups": [
+    "Prop",
+    "Hat"
+  ],
+  "uncountedSlots": [
+    "skin",
+    "dark",
+    "light"
+  ]
 }

@@ -49,7 +49,7 @@ export function distantScene(scene,cfgOrPath) {
   for(const parts of groups.values()){
     const largest=parts.reduce((a,b)=>a.mass>=b.mass?a:b);
     for(const p of parts)if(p===largest || p.box.material==="neon" || p.mass>=minVolume*scene.grid**3)
-      restBoxes.push(p.box);
+      restBoxes.push(p.box.finish?.bevel ? {...p.box,finish:{...p.box.finish,bevel:0}} : p.box);
   }
   return {...scene,restBoxes,screen};
 }

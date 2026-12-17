@@ -1,0 +1,17 @@
+model bench
+palette primary #606175 secondary #8F8992 dark #292736 light #EBC586 accent #BC7C39 glow #FFBB51 prop #7D4635
+group Body 0 0 0
+box Body plank0 -10 9 -5 20 2 10 prop
+box Body leg1 -9 0 -4 2 9 2 prop-
+box Body foot2 -9 1 -4 2 1 2 accent
+box Body leg3 -9 0 2 2 9 2 prop-
+box Body foot4 -9 1 2 2 1 2 accent
+box Body leg5 7 0 -4 2 9 2 prop-
+box Body foot6 7 1 -4 2 1 2 accent
+box Body leg7 7 0 2 2 9 2 prop-
+box Body foot8 7 1 2 2 1 2 accent
+box Body bar9 -8 11 -3 4 2 6 secondary
+box Body bar10 -3 11 -3 4 2 6 secondary
+box Body bar11 2 11 -3 4 2 6 secondary
+box Body hammer12 3 11 0 4 4 3 dark
+box Body handle13 4 12 -5 1 1 6 prop-

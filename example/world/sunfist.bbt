@@ -1,0 +1,6 @@
+model sunfist
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body palm -4 -3 -6 8 6 5 accent
+box Body plate -3 -2 -7 6 4 2 dark
+box Body stone -1 -1 -8 2 2 2 glow neon

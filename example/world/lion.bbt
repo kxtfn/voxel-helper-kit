@@ -1,0 +1,7 @@
+model lion
+palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
+group Body 0 0 0
+box Body guard -7 -6 -8 14 12 16 primary
+box Body crown -6 4 -7 12 5 14 secondary
+box Body hem -8 -4 -9 16 2 18 accent
+box Body lower -6 -10 -6 12 6 12 primary

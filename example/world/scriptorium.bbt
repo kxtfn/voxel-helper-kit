@@ -1,0 +1,20 @@
+model scriptorium
+palette primary #59567A secondary #9491AB dark #282440 light #F3CF89 accent #BC8643 glow #78DEFC prop #6B3842
+group Body 0 0 0
+box Body plank0 -12 9 -6 24 2 12 prop
+box Body leg1 -11 0 -5 2 9 2 prop-
+box Body foot2 -11 1 -5 2 1 2 accent
+box Body leg3 -11 0 3 2 9 2 prop-
+box Body foot4 -11 1 3 2 1 2 accent
+box Body leg5 9 0 -5 2 9 2 prop-
+box Body foot6 9 1 -5 2 1 2 accent
+box Body leg7 9 0 3 2 9 2 prop-
+box Body foot8 9 1 3 2 1 2 accent
+box Body wax9 -9 11 0 1 3 1 light
+box Body flame10 -9 14 0 1 2 1 glow neon
+box Body wax11 -7 11 1 1 3 1 light
+box Body flame12 -7 14 1 1 2 1 glow neon
+box Body book13 3 11 -2 7 2 5 secondary
+box Body book14 4 13 -2 7 2 5 prop
+box Body book15 3 15 -2 7 2 5 primary#345763
+box Body paper16 -5 11 -4 7 1 6 light

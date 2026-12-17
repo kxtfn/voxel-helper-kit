@@ -95,6 +95,17 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
     fail(file, "targets.unity.unitsPerStud must be a positive number");
   if (!["luau", "json"].includes(clipFormat)) fail(file, `clipFormat must be "luau" or "json"`);
 
+  const edges = raw.edges ?? {mode:"sharp"};
+  const modes = ["sharp","micro","soft","custom"];
+  if (!modes.includes(edges.mode)) fail(file,"edges.mode must be sharp, micro, soft or custom");
+  for (const [key,n] of Object.entries({micro:edges.micro,custom:edges.custom})) {
+    if (n===undefined && edges.mode!==key) continue;
+    if (!Number.isFinite(n)||n<0||n>=1) fail(file,"edges."+key+" must be in [0,1)");
+  }
+  if (edges.assets!==undefined && (!edges.assets || Array.isArray(edges.assets) || typeof edges.assets!=="object"))
+    fail(file,"edges.assets must be a dictionary");
+  for (const [id,n] of Object.entries(edges.assets??{}))
+    if (!Number.isFinite(n)||n<0||n>=1) fail(file,"edges.assets."+id+" must be in [0,1)");
   const finishes = raw.finishes ?? {};
   for (const [id, slots] of Object.entries(finishes)) {
     if (!slots || typeof slots !== "object" || Array.isArray(slots)) fail(file, "bad finish " + id);
@@ -103,12 +114,17 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
         const n = settings?.[key];
         if (!Number.isFinite(n) || n < 0 || n > 1) fail(file, `finishes.${id}.${slot}.${key} must be in [0,1]`);
       }
+      for (const key of ["detail", "bevel"]) {
+        const n=settings[key];
+        if (n!==undefined && (!Number.isFinite(n) || n<0 || n>1 || (key==="bevel" && n===1)))
+          fail(file, "finishes."+id+"."+slot+"."+key+" must be "+(key==="bevel"?"in [0,1)":"in [0,1]"));
+      }
       if (settings.mask !== undefined && !["r", "g", "b"].includes(settings.mask))
         fail(file, `finishes.${id}.${slot}.mask must be r, g or b`);
     }
   }
   return Object.freeze({
-    finishes,
+    edges, finishes,
     generation: raw.generation ?? {},
     root: rootPath,
     file: slash(file),

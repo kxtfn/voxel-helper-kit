@@ -1,0 +1,14 @@
+model viridian
+palette primary #1F564E secondary #40866A dark #172D38 light #9BDF94 accent #CF9345 glow #5FEFDD prop #45333C
+group Body 0 0 0
+box Body rock0 -6 0 -5 12 6 10 dark
+box Body stone1 -5 4 -3 8 6 7 primary#416075
+box Body facet2 -5 4 -5 3 8 4 primary#3DB69F
+taper Body point3 -5 12 -5 3 3 4 glow neon
+box Body line4 -5 6 -6 1 5 1 glow neon
+box Body facet5 -1 4 -5 3 14 4 primary#3DB69F
+taper Body point6 -1 18 -5 3 3 4 glow neon
+box Body line7 -1 6 -6 1 11 1 glow neon
+box Body facet8 3 4 -5 3 8 4 primary#3DB69F
+taper Body point9 3 12 -5 3 3 4 glow neon
+box Body line10 3 6 -6 1 5 1 glow neon

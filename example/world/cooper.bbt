@@ -1,0 +1,7 @@
+model cooper
+palette primary #606175 secondary #8F8992 dark #292736 light #EBC586 accent #BC7C39 glow #FFBB51 prop #7D4635
+group Body 0 0 0
+cylinder Body wood0 -5 0 -5 10 12 10 prop
+cylinder Body band1 -6 1 -6 12 2 12 dark
+cylinder Body band2 -6 9 -6 12 2 12 dark
+cylinder Body lid3 -4 12 -4 8 1 8 prop+

@@ -114,11 +114,34 @@ function cylinderShape(hx, hy, hz, sides = 16) {
   return { v, faces };
 }
 
+// Each corner contributes one vertex to each of its three adjacent faces.
+function bevelShape(h, fraction) {
+  const base = boxShape(...h);
+  const inset = Math.min(...h) * fraction;
+  const v = base.v.flatMap(p => h.map((_,axis) =>
+    p.map((c,k) => k === axis ? c : c - Math.sign(c)*inset)));
+  const faces = base.faces.map(({n,idx}) => ({
+    n, idx:idx.map(i => i*3+n.findIndex(Boolean))
+  }));
+  base.v.forEach((p,i) => {
+    const signs=p.map(Math.sign);
+    faces.push({idx:[3*i,3*i+1,3*i+2], n:normalize(signs)});
+    for(let k=0;k<3;k++){
+      if(p[k]>0) continue;
+      const j=i+(4>>k), a=(k+1)%3, b=(k+2)%3;
+      faces.push({idx:[3*i+a,3*j+a,3*j+b,3*i+b],
+        n:normalize(signs.map((c,m)=>k===m?0:c))});
+    }
+  });
+  return {v,faces};
+}
+
 export function shapeOf(box) {
   const [hx, hy, hz] = box.size.map((s) => s / 2);
   if (box.shape === "wedge") return wedgeShape(hx, hy, hz);
   if (box.shape === "corner") return cornerShape(hx, hy, hz);
   if (box.shape === "cylinder") return cylinderShape(hx, hy, hz);
+  if (box.finish?.bevel) return bevelShape([hx,hy,hz], box.finish.bevel);
   return boxShape(hx, hy, hz);
 }
 

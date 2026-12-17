@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Helper · План разработки</title>
+<style>
+*{box-sizing:border-box}body{--ink:#13263b;--green:#00695b;--line:#dce4e8;margin:0 auto;padding:0 4vw 60px;max-width:1260px;background:#fff;color:var(--ink);font:16px/1.53 "Segoe UI",sans-serif}header,nav,.line,.tabs,.tools,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{height:78px;border-bottom:1px solid var(--line);font-size:19px;font-weight:700}header svg{width:32px}nav{margin-left:auto;gap:24px}a{font-size:14px;color:var(--green);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,5vw,68px);letter-spacing:-.055em;line-height:1.04;margin:17px 0 22px}h2{font-size:clamp(27px,3vw,39px);line-height:1.16;letter-spacing:-.04em;margin:10px 0 15px}p{color:#516173;max-width:740px}small,.kicker{color:var(--green);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.hero,.place{display:grid;grid-template-columns:1.12fr 1fr;gap:4vw;align-items:center;padding:44px 0}
+figure{margin:0;position:relative;background:#e5e8ed;border-radius:20px;overflow:hidden}figure img{display:block;width:100%;aspect-ratio:1;object-fit:cover}figcaption{position:absolute;bottom:14px;left:14px;padding:7px 12px;border-radius:8px;background:#fffffff0;font-size:13px;font-weight:600}
+button,input,select,.file{border:1px solid #cdd8dd;border-radius:9px;padding:10px 14px;color:inherit;background:white;font:inherit;font-size:14px;cursor:pointer}button:hover,.file:hover{border-color:var(--green)}button[aria-pressed=true],.solid{background:var(--ink);border-color:var(--ink);color:white}button:disabled{opacity:.45;cursor:default}
+.tabs{margin:23px 0 12px;gap:6px}.tabs button{font-weight:600}#description{font-size:14px;min-height:45px}pre{background:#f4f7f8;padding:14px;font:13px/1.6 Consolas,monospace;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+details.settings{font-size:14px;border:1px solid var(--line);padding:12px 16px;border-radius:10px}summary{cursor:pointer;font-weight:600}summary::marker{color:var(--green)}.settings p{margin:10px 0}.settings label{display:block}.settings input[type=number]{width:90px}#status{display:block;margin-top:8px;color:var(--green)}
+.place{grid-template-columns:.88fr 1.15fr;border-block:1px solid var(--line)}.stats{display:flex;gap:30px;margin:22px 0}.stats b{font-size:32px;display:block;color:var(--ink)}.stats span{color:#53677a;font-size:14px}
+#plan{padding-top:48px}.tools{margin:23px 0 16px}.tools input{flex:1;min-width:170px}.tools select{max-width:100%}#count{font-size:14px;color:var(--green)}
+h3{font-size:22px;letter-spacing:-.025em;margin:34px 0 10px}.task{border-top:1px solid var(--line)}.task summary{display:grid;grid-template-columns:40px 1fr auto 18px;gap:12px;align-items:center;padding:18px 0}.task summary::after{content:"+";font-size:22px;text-align:center;color:#5a7487}.task[open] summary::after{content:"−"}.task summary::-webkit-details-marker{display:none}.id{font:14px Consolas,monospace;color:#718395}.badge{background:#edf4ff;color:#254f89;padding:5px 10px;border-radius:18px;font-size:12px;white-space:nowrap}.verify{background:#fff0d6;color:#885712}.later{background:#eef1f3;color:#526174}
+.content{padding:0 28px 22px 52px;display:grid;grid-template-columns:1fr 1.4fr;gap:18px 36px;font-size:15px}.content b{display:block;margin-bottom:6px}.content ul{margin:0;padding-left:19px}.content li{margin-bottom:5px}.accept{background:#f0f8f6;padding:14px 18px;border-radius:10px;grid-column:1/-1}.accept b{color:var(--green)}
+footer{margin-top:32px;border-top:1px solid var(--line);padding-top:22px;font-size:14px;justify-content:space-between}#focus{margin-top:20px;padding:15px 20px;border-left:3px solid #1b9685;background:#f3f8f8;max-width:none}
+@media(max-width:780px){header{height:auto;padding:16px 0}nav{gap:12px;margin:0}.hero,.place,.content{grid-template-columns:1fr;gap:18px;padding:22px 0}.hero figure{grid-row:1}figure img{max-height:360px;object-fit:contain}.task summary{grid-template-columns:22px 1fr auto 12px;gap:6px;font-size:14px}.badge{font-size:10px;padding:4px 6px}.content{padding:0 0 16px}.tabs button{padding:8px 10px}#plan{padding-top:24px}}
+@media print{.tools,.tabs,nav,button,details.settings{display:none}.task{break-inside:avoid}figure img{max-height:300px;object-fit:contain}.hero,.place{padding:10px 0}body{font-size:12px}.content{font-size:12px}}
+</style>
+<header id="top"><svg viewBox="0 0 36 40"><path fill="#24a993" d="M1 10 18 1 35 10 18 19Z"/><path fill="#0c776c" d="M1 13 17 22 17 39 1 30Z"/><path fill="#13263b" d="M20 22 35 13 35 30 20 39Z"/></svg>Voxel Helper<nav><a href="#edges">Грани</a><a href="#world">Локации</a><a href="#plan">План разработки</a></nav></header>
+<main><section class="hero" id="edges"><div><small>Хранитель зари · 3D</small><h1>Острые грани<br>по умолчанию</h1>
+<p>Сравните четыре сборки одного рыцаря. Поза, камера и палитра совпадают. На изображениях показана геометрия, которую генератор передаёт в GLB и Unity.</p>
+<div class="tabs" id="modes"></div><p id="description"></p><pre id="cmd"></pre>
+<details class="settings"><summary>Настроить свой проект</summary><p>Загрузите voxel.config.json. Страница применит выбранный режим к копии файла. Всё обрабатывается локально.</p>
+<input type="file" id="open" accept=".json" style="max-width:100%"><p>Скос задаётся долей от половины меньшей стороны блока. В Custom отдельные модели могут переопределять общее значение через edges.assets.</p>
+<label>Micro <input type="number" id="micro" min="0" step="any"></label>
+<label>Custom <input type="number" id="custom" min="0" step="any"></label>
+<pre id="config"></pre><button class="solid" id="save" disabled>Скачать копию настроек</button><output id="status"></output>
+<p>Изменения чисел вступают в силу после сборки. Иллюстрации показывают исходные настройки примера. Для постоянной смены режима перенесите раздел edges в свой конфиг и пересоберите каталог, галерею и примерочные.</p></details></div>
+<figure><img id="knight" alt="Рыцарь с мечом"><figcaption id="caption"></figcaption></figure></section>
+<section class="place" id="world"><figure><img id="location" alt="Три яруса цитадели с лестницами"></figure><div><small>Локации · Первый маршрут по высоте</small><h2>Багровая цитадель</h2><p>Генератор размещает площадки, прорезает проходы под лестницы и выводит маршрут по ступеням. У каждой встречи есть координаты для Unity. Последняя площадка предназначена для босса.</p><div class="stats" id="stats"></div>
+<p>В настройках задания citadel можно менять число ярусов, ширину и глубину площадок, высоту подъёма, длину и ширину лестницы, число ступеней и сид. Пока поддерживается линейный подъём. Проверка движения игрового персонажа по коллайдерам ещё впереди.</p><pre>node tools/catalog.mjs citadel
+node tools/quality.mjs citadel</pre></div></section>
+<section id="plan"><small>План разработки · 20 направлений</small><h2>Что ещё предстоит сделать</h2><p>Первые 16 номеров соответствуют исходному плану. Четыре дополнительных направления охватывают бестиарий, переносимость, приложение и проверку в игре. Группы объединены по назначению. Внутри каждого пункта указаны зависимости и критерий готовности.</p>
+<p id="focus"><b>Ближайшая очередь.</b> Проверить новый импорт и освещение в Unity (07–08), посадку брони и действия с оружием (05, 09–10). Параллельно проверить лестницы в движке (14) и разобрать предупреждения о совпадающих поверхностях (16).</p>
+<div class="tools"><input type="search" aria-label="Поиск по плану" placeholder="Например, броня или Roblox" id="query"><select id="state" aria-label="Статус"><option value="">Все статусы</option><option>В работе</option><option>Проверить</option><option>Запланировано</option></select><button id="expand">Раскрыть всё</button><button id="print">Печать / PDF</button></div><div id="count" role="status"></div><div id="groups"></div></section></main>
+<footer><span>Voxel Helper · План отражает текущую сборку. Сроки и проценты готовности не оценивались.</span><a href="#top">Наверх ↑</a></footer>
+<script>
+"use strict";
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+function add(parent,tag,text="",cls=""){
+  const el=document.createElement(tag);
+  el.textContent=text;el.className=cls;parent.append(el);return el;
+}
+const descriptions={
+  sharp:"Прямые углы без фаски. Самый лёгкий вариант рыцаря.",
+  micro:"Узкая фаска даёт тонкую полоску света на ребре. Число треугольников зависит от количества обработанных блоков.",
+  soft:"Исходные фаски зависят от материала каждой детали.",
+  custom:"Общий размер фаски и исключения для отдельных моделей. В примере меч сохраняет острые грани."
+};
+let mode=data.edges.mode,project=null;
+function refresh(){
+  const settings={...((project?project.edges:data.edges)??{}),mode,micro:$("micro").valueAsNumber,custom:$("custom").valueAsNumber};
+  const valid=[settings.micro,settings.custom,...Object.values(settings.assets??{})].every(n=>Number.isFinite(n)&&n>=0&&n<1);
+  $("config").textContent=JSON.stringify({edges:settings},null,2);
+  $("save").disabled=!project||!valid;
+  $("status").textContent=!valid?"Допустимы числа от 0 до 1, не включая 1.":project?"Копия готова к скачиванию.":"";
+  return settings;
+}
+function choose(name){
+  mode=name;
+  for(const button of $("modes").children)button.setAttribute("aria-pressed",String(button.value===mode));
+  $("knight").src=data.pictures[name].image;
+  $("caption").textContent=name.toUpperCase()+" · "+data.pictures[name].triangles.toLocaleString("ru-RU")+" треугольников · LOD 0";
+  $("description").textContent=descriptions[name];
+  $("cmd").textContent="node tools/catalog.mjs "+data.hero+" --edges "+mode;
+  refresh();
+}
+for(const name of Object.keys(descriptions)){
+  const b=add($("modes"),"button",name[0].toUpperCase()+name.slice(1));
+  b.value=name;b.onclick=()=>choose(name);
+}
+function init(edges){
+  for(const key of ["micro","custom"]){
+    $(key).value=edges?.[key]??data.edges[key]??"";
+    $(key).oninput=refresh;
+  }
+  choose(mode);
+}
+init(data.edges);
+$("open").onchange=async()=>{
+  project=null;refresh();
+  const file=$("open").files[0];
+  if(!file)return;
+  try{
+    const parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+    if(file!==$("open").files[0])return;
+    const dict=o=>o&&typeof o==="object"&&!Array.isArray(o);
+    if(!dict(parsed)||!("paths" in parsed||"budgets" in parsed||"generation" in parsed)||["paths","generation","edges"].some(k=>k in parsed&&!dict(parsed[k]))||
+      (parsed.edges?.assets!==undefined&&!dict(parsed.edges.assets)))throw Error();
+    project=parsed;init(parsed.edges);
+  }catch{$("status").textContent="Не удалось прочитать voxel.config.json. Проверьте структуру JSON."}
+};
+$("save").onclick=()=>{
+  const edges=refresh();
+  if($("save").disabled)return;
+  const link=document.createElement("a");
+  link.download="voxel.config.json";
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({...project,edges},null,2)+"\n"],{type:"application/json"}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$("location").src=data.levelImage;
+for(const [n,label] of [[data.levels,"Ярусов"],[data.stairs,"Лестниц"],[data.route,"Точек пути"]]){
+  const item=add($("stats"),"span");add(item,"b",n);item.append(label);
+}
+const rows=[];
+for(const [name,items] of data.stages){
+  const group=add($("groups"),"section");add(group,"h3",name);
+  for(const entry of items){
+    const [id,title,state,done,tasks,goal,deps]=entry;
+    const row=add(group,"details","","task"),head=add(row,"summary");
+    add(head,"span",id,"id");add(head,"span",title);
+    add(head,"span",state,"badge "+(state==="Проверить"?"verify":state==="Запланировано"?"later":""));
+    const body=add(row,"div","","content"),left=add(body,"div"),right=add(body,"div");
+    add(left,"b","Уже есть");add(left,"p",done);add(left,"p",deps==="—"?"Нет зависимостей":"Зависит от "+deps);
+    add(right,"b","Сделать");const ul=add(right,"ul");
+    for(const task of tasks.split("|"))add(ul,"li",task);
+    const accept=add(body,"div","","accept");add(accept,"b","Критерий готовности");accept.append(goal);
+    rows.push({row,group,state,text:(name+" "+entry.join(" ")).toLowerCase()});
+    row.ontoggle=label;
+  }
+}
+function expanded(){return rows.every(({row})=>row.hidden||row.open)}
+function label(){$("expand").textContent=expanded()?"Свернуть всё":"Раскрыть всё"}
+function filter(){
+  const query=$("query").value.trim().toLowerCase(),status=$("state").value;
+  let count=0;
+  for(const group of $("groups").children)group.hidden=true;
+  for(const {row,group,state,text} of rows){
+    row.hidden=!!((status&&state!==status)||!text.includes(query));
+    if(!row.hidden){group.hidden=false;count++}
+  }
+  $("count").textContent="Показано "+count+" из "+rows.length;
+  $("expand").disabled=!count;label();
+}
+$("query").oninput=$("state").onchange=filter;filter();
+$("expand").onclick=()=>{
+  const open=!expanded();
+  for(const {row} of rows)if(!row.hidden)row.open=open;
+  label();
+};
+$("print").onclick=()=>{
+  const prior=rows.map(({row})=>row.open);
+  for(const {row} of rows)row.open=true;
+  window.print();
+  rows.forEach(({row},i)=>row.open=prior[i]);
+};
+</script></html>
