@@ -1,0 +1,108 @@
+model kiln
+palette primary #39344B secondary #696079 dark #1B162D accent #C57836 light #FFE1A4 glow #FF6025 prop #832338
+group Legs 0 24 0 Root
+box Legs pelvis -11 19 -6 22 9 13 dark
+boxm Legs belt 2 24 -8 10 4 15 accent
+box Legs clasp -4 23 -10 8 6 3 primary
+box Legs gem -2 25 -11 4 2 2 glow neon
+box Legs tab -5 11 -9 10 12 2 prop
+box Legs strip -1 12 -10 2 10 1 accent
+boxm Legs trim 4 11 -10 1 11 1 light
+group ThighR 9 23 0 Legs
+box ThighR core 5 6 -5 10 17 12 primary
+box ThighR upper 5 16 -7 11 6 14 secondary
+box ThighR line 6 14 -6 9 2 12 glow neon
+box ThighR knee 6 9 -8 10 5 4 dark
+box ThighR badge 9 10 -9 4 3 2 accent
+box ThighR foot 5 0 -11 13 7 19 dark
+box ThighR rim 5 5 -11 13 2 19 accent
+box ThighR toe 6 1 -13 3 3 3 light
+box ThighR toe2 10 1 -14 3 3 4 light
+box ThighR toe3 14 1 -13 3 3 3 light
+mirror ThighR ThighL
+group Body 0 28 0 Legs
+box Body waist -10 27 -6 20 9 13 primary
+box Body seam -11 32 -7 22 2 15 glow neon
+box Body back -16 34 -9 32 19 18 dark
+box Body collar -12 52 -6 24 4 13 accent
+boxm Body chest 2 41 -12 14 11 4 primary
+boxm Body side 12 36 -11 6 14 17 secondary
+boxm Body breast 7 45 -14 10 5 2 accent
+boxm Body slash 9 43 -14 6 2 2 light
+boxm Body vent 7 40 -13 7 2 2 glow neon
+boxm Body rib 6 37 -12 7 2 4 secondary
+boxm Body ring 5 34 -10 6 2 3 accent
+ring Body forge -8 34 -15 16 16 4 accent 2
+ring Body seal -6 36 -16 12 12 3 secondary 1
+ellipsoid Body sun -5 37 -17 10 10 6 glow neon
+box Body scar -1 39 -18 2 6 1 light
+boxm Body flue 13 50 4 5 13 6 primary
+boxm Body ventrim 12 61 3 7 3 8 accent
+boxm Body ember 14 64 5 3 4 4 glow neon
+group Head 0 54 0 Body
+box Head mask -8 53 -10 16 14 13 dark
+box Head jaw -6 51 -13 12 5 6 secondary
+boxm Head tooth 3 53 -14 2 5 2 light
+boxm Head eye 1 59 -12 6 2 2 glow neon
+boxm Head brow 1 61 -13 8 3 5 primary
+boxm Head cheek 7 54 -11 3 8 6 accent
+box Head nose -1 56 -14 2 9 6 accent
+dome Head crown -9 65 -11 18 5 14 primary
+box Head stone -2 64 -13 4 4 3 glow neon
+boxm Head horn 9 61 -6 6 6 6 accent
+boxm Head horn2 13 65 -5 5 7 5 light
+boxm Head horn3 14 72 -4 3 5 4 light
+boxm Head horn4 12 76 -3 3 4 3 accent
+boxm Head horn5 11 79 -2 2 3 2 light
+group ArmR 19 48 0 Body
+box ArmR core 18 31 -5 9 20 11 dark
+box ArmR plate 17 42 -10 14 10 19 primary
+dome ArmR crown 16 52 -10 16 6 20 secondary
+box ArmR band 16 50 -11 16 3 22 accent
+box ArmR spike 24 56 -4 5 7 6 light
+box ArmR tip 26 63 -3 3 5 4 accent
+box ArmR tooth 30 54 -3 3 6 6 light
+box ArmR rim 19 40 -9 11 2 18 accent
+box ArmR scar 20 44 -11 8 2 2 glow neon
+box ArmR lower 19 33 -7 9 5 14 secondary
+group ForearmR 23 33 0 ArmR
+box ForearmR arm 17 16 -7 13 17 14 primary
+box ForearmR elbow 16 29 -8 15 4 16 accent
+box ForearmR wrist 16 17 -8 15 4 16 accent
+box ForearmR vent 18 21 -8 11 8 2 dark
+box ForearmR rune0 19 22 -9 2 6 2 glow neon
+box ForearmR digit0 17 9 -10 4 8 11 secondary
+box ForearmR talon0 18 6 -11 2 5 4 light
+box ForearmR rune1 23 22 -9 2 6 2 glow neon
+box ForearmR digit1 22 9 -10 4 8 11 secondary
+box ForearmR talon1 23 6 -11 2 5 4 light
+box ForearmR rune2 27 22 -9 2 6 2 glow neon
+box ForearmR digit2 27 9 -10 4 8 11 secondary
+box ForearmR talon2 28 6 -11 2 5 4 light
+box ForearmR fist 17 11 -7 14 6 14 dark
+group ArmL -19 48 0 Body
+box ArmL core -27 31 -5 9 20 11 dark
+box ArmL plate -31 42 -10 14 10 19 primary
+dome ArmL crown -32 52 -10 16 6 20 secondary
+box ArmL band -32 50 -11 16 3 22 accent
+box ArmL spike -29 56 -4 5 7 6 light
+box ArmL tip -29 63 -3 3 5 4 accent
+box ArmL tooth -33 54 -3 3 6 6 light
+box ArmL rim -30 40 -9 11 2 18 accent
+box ArmL scar -28 44 -11 8 2 2 glow neon
+box ArmL lower -28 33 -7 9 5 14 secondary
+group ForearmL -23 33 0 ArmL
+box ForearmL arm -30 16 -7 13 17 14 primary
+box ForearmL elbow -31 29 -8 15 4 16 accent
+box ForearmL wrist -31 17 -8 15 4 16 accent
+box ForearmL vent -29 21 -8 11 8 2 dark
+box ForearmL rune0 -21 22 -9 2 6 2 glow neon
+box ForearmL digit0 -21 9 -10 4 8 11 secondary
+box ForearmL talon0 -20 6 -11 2 5 4 light
+box ForearmL rune1 -25 22 -9 2 6 2 glow neon
+box ForearmL digit1 -26 9 -10 4 8 11 secondary
+box ForearmL talon1 -25 6 -11 2 5 4 light
+box ForearmL rune2 -29 22 -9 2 6 2 glow neon
+box ForearmL digit2 -31 9 -10 4 8 11 secondary
+box ForearmL talon2 -30 6 -11 2 5 4 light
+box ForearmL fist -31 11 -7 14 6 14 dark

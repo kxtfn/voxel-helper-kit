@@ -109,6 +109,7 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
   }
   return Object.freeze({
     finishes,
+    generation: raw.generation ?? {},
     root: rootPath,
     file: slash(file),
     paths: Object.freeze(paths),

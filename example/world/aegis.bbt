@@ -1,0 +1,22 @@
+model aegis
+palette primary #354362 secondary #7B91B1 dark #161C32 light #FFE8BB accent #D89246 glow #41F4EE prop #96264B
+group Body 0 0 0
+box Body hold -1 -4 -5 2 8 6 dark
+box Body plank -10 -9 -8 20 21 3 primary
+box Body point -8 -12 -8 16 3 3 primary
+box Body end -5 -15 -8 10 3 3 primary
+box Body heel -2 -17 -8 4 2 3 accent
+boxm Body edge 9 -9 -9 2 22 4 accent
+boxm Body ledge 6 -12 -9 3 3 3 accent
+boxm Body trim 4 -15 -9 2 3 3 accent
+box Body crown -9 11 -9 18 2 4 accent
+boxm Body rib 7 -8 -9 1 18 1 secondary
+boxm Body rivet 9 8 -10 2 2 1 light
+boxm Body rivet2 9 -7 -10 2 2 1 light
+box Body stripe -2 -14 -9 4 25 1 secondary
+box Body spine -1 -13 -10 2 26 1 accent
+box Body cross -7 0 -10 14 2 1 accent
+ring Body halo -6 -5 -12 12 12 2 light 1
+ring Body ring -5 -4 -12 10 10 2 accent 1
+ellipsoid Body stone -3 -2 -14 6 6 4 glow neon
+box Body spike -1 12 -9 2 3 3 light

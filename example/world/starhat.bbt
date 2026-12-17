@@ -1,0 +1,25 @@
+model starhat
+palette primary #53388A secondary #9173C1 dark #211D3D light #FFE1A8 accent #DC9F53 glow #7EF5FF prop #273966
+group Body 0 0 0
+box Body veil -6 0 -5 12 10 10 dark
+boxm Body hair 5 -2 -6 2 12 4 secondary
+boxm Body eye 1 4 -6 3 1 1 glow neon
+boxm Body glint 3 5 -6 2 1 1 light
+box Body mask -3 0 -6 6 3 1 prop
+box Body mouth -1 0 -7 2 2 1 accent
+cylinder Body edge -18 9 -15 36 1 30 accent
+cylinder Body brim -17 10 -14 34 2 28 primary
+cylinder Body band -10 12 -9 20 3 18 prop
+cylinder Body lace -10 15 -9 20 1 18 accent
+taper Body tip -9 16 -9 18 18 18 primary
+box Body curl -2 29 -2 5 4 5 primary
+box Body curl2 2 31 -2 4 3 4 secondary
+box Body end 6 30 -1 2 3 2 accent
+box Body thread 7 27 0 1 3 1 light
+box Body star 6 25 -1 3 2 2 glow neon
+box Body bezel -3 12 -10 6 5 2 accent
+box Body jewel -2 13 -11 4 3 1 glow neon
+box Body crest -1 16 -9 2 4 2 light
+boxm Body lace2 13 8 -8 2 1 2 light
+box Body chain -15 1 -7 1 7 1 accent
+box Body bead -16 -2 -8 3 3 3 glow neon

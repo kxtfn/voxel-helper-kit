@@ -1,0 +1,43 @@
+model vesper
+palette primary #422868 secondary #8556B8 dark #160F31 accent #D99666 light #FFF3C1 glow #FF56B9 prop #B22479
+group Body 0 16 0
+ellipsoid Body husk -8 9 -6 16 15 13 primary
+box Body spine -1 6 3 2 17 4 accent
+box Body tail -2 5 1 4 5 4 dark
+box Body gem -1 3 1 2 3 2 glow neon
+boxm Body collar 2 9 -4 4 2 9 secondary
+boxm Body spike 6 12 0 2 10 3 accent
+group Head 0 17 -2 Body
+box Head mask -6 12 -7 12 11 4 dark
+ring Head orbit -7 11 -9 14 14 3 accent 1
+ring Head lid -6 12 -10 12 12 2 secondary 1
+ellipsoid Head iris -5 13 -11 10 10 5 glow neon
+box Head slit -1 14 -12 2 8 2 dark
+box Head glint 1 19 -12 2 2 1 light
+boxm Head ear 4 23 -6 3 4 4 secondary
+boxm Head fang 6 26 -6 2 5 3 light
+boxm Head horn 7 30 -5 2 3 2 accent
+boxm Head brow 3 22 -10 4 2 3 primary
+boxm Head tooth 3 9 -8 2 4 2 light
+box Head crown -2 24 -7 4 4 3 accent
+box Head crownstone -1 25 -8 2 2 1 glow neon
+group ArmR 7 17 0 Body
+box ArmR bone 6 16 -1 6 3 3 accent
+box ArmR joint 10 18 -1 5 4 4 secondary
+box ArmR spur 13 21 -1 3 4 3 primary
+box ArmR thumb 14 24 -1 2 4 2 light
+box ArmR wing 14 22 0 8 3 3 primary
+box ArmR wing2 21 24 0 6 3 3 secondary
+box ArmR wing3 26 26 1 4 2 2 accent
+box ArmR tip 29 27 1 4 1 2 light
+box ArmR sail 10 12 2 4 7 1 prop
+box ArmR strip 14 14 2 5 8 1 prop-
+box ArmR strip2 19 16 2 4 8 1 prop
+box ArmR strip3 23 19 2 4 5 1 prop-
+box ArmR strip4 27 22 2 3 4 1 prop
+box ArmR tip2 10 9 1 2 6 2 secondary
+box ArmR rib 17 10 1 2 12 2 secondary
+box ArmR rib2 24 14 1 2 10 2 secondary
+box ArmR thread 15 16 1 1 4 1 glow neon
+box ArmR thread2 21 19 1 1 3 1 glow neon
+mirror ArmR ArmL

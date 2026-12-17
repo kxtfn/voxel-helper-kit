@@ -1,4 +1,1136 @@
 {
+  "generation": {
+    "wardrobe": {
+      "heroes": [
+        "bastion",
+        "mystic",
+        "pathfinder"
+      ],
+      "slots": {
+        "helm": {
+          "title": "Головной убор",
+          "items": {
+            "regalia": {
+              "title": "Крылатый шлем",
+              "scale": 0.74
+            },
+            "starhat": {
+              "title": "Шляпа звездочёта",
+              "scale": 0.98
+            },
+            "briar": {
+              "title": "Венец из шипов",
+              "scale": 0.96
+            }
+          }
+        },
+        "gear": {
+          "title": "В руке",
+          "items": {
+            "aegis": {
+              "title": "Щит",
+              "scale": 0.92
+            },
+            "focus": {
+              "title": "Магический фокус",
+              "scale": 0.86
+            },
+            "longbow": {
+              "title": "Длинный лук",
+              "scale": 0.88
+            }
+          }
+        }
+      }
+    },
+    "styles": {
+      "common": {
+        "palettes": [
+          {
+            "primary": "#615552",
+            "secondary": "#95877A",
+            "accent": "#9A8171",
+            "glow": "#FFE4B2"
+          }
+        ]
+      },
+      "rare": {
+        "palettes": [
+          {
+            "primary": "#225C51",
+            "secondary": "#549E7C",
+            "accent": "#D59657",
+            "glow": "#8BFFAA",
+            "prop": "#89392F"
+          },
+          {
+            "primary": "#27556A",
+            "secondary": "#81B4CA",
+            "accent": "#D09F71",
+            "glow": "#6AFFDA",
+            "prop": "#415377"
+          }
+        ]
+      },
+      "epic": {
+        "palettes": [
+          {
+            "primary": "#55328E",
+            "secondary": "#A671D7",
+            "accent": "#EDAC5B",
+            "glow": "#52EBFF",
+            "prop": "#31235D"
+          },
+          {
+            "primary": "#483298",
+            "secondary": "#B693D7",
+            "accent": "#F1B966",
+            "glow": "#61F2FF",
+            "prop": "#352453"
+          }
+        ],
+        "addons": {
+          "aegis": {
+            "socket": "top",
+            "choices": [
+              "moonstone"
+            ]
+          }
+        }
+      },
+      "legendary": {
+        "palettes": [
+          {
+            "primary": "#354676",
+            "secondary": "#91A6D3",
+            "accent": "#F09837",
+            "glow": "#49F7FF",
+            "prop": "#A62642"
+          },
+          {
+            "primary": "#791D36",
+            "secondary": "#CB4455",
+            "accent": "#F7BB43",
+            "glow": "#FFFC91",
+            "prop": "#40223C"
+          }
+        ],
+        "addons": {
+          "aegis": {
+            "socket": "top",
+            "choices": [
+              "solstice"
+            ]
+          }
+        }
+      }
+    },
+    "jobs": {
+      "bastion": {
+        "kind": "loadout",
+        "seed": 8,
+        "rarity": "legendary",
+        "base": "champion",
+        "parts": [
+          {
+            "name": "hero",
+            "choices": [
+              "sentinel"
+            ],
+            "fit": [1.18,1,1.08],
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [-5,-2,-4,-1]
+                },
+                "Head": {
+                  "axis": "y",
+                  "angles": [-12,0,6,0]
+                },
+                "ArmL": {
+                  "axis": "x",
+                  "angles": [7,10,6,9]
+                },
+                "ForearmL": {
+                  "axis": "x",
+                  "angles": [28,33,30,27]
+                },
+                "HandL": {
+                  "axis": "x",
+                  "angles": [-35,-39,-34,-32]
+                },
+                "ArmR": {
+                  "axis": "x",
+                  "angles": [-8,-12,-6,-10]
+                },
+                "ForearmR": {
+                  "axis": "x",
+                  "angles": [30,22,25,32]
+                }
+              },
+              "smooth": true
+            },
+            "dyed": true
+          },
+          {
+            "name": "helm",
+            "choices": [
+              "regalia"
+            ],
+            "scale": 0.74,
+            "attach": "hero.head",
+            "dyed": true
+          },
+          {
+            "name": "cape",
+            "attach": "hero.back",
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [-9,-14,-8,-12]
+                }
+              }
+            },
+            "choices": [
+              "mantle"
+            ],
+            "fit": [1.18,1,1],
+            "dyed": true
+          },
+          {
+            "name": "gear",
+            "choices": [
+              "aegis"
+            ],
+            "attach": "hero.hand",
+            "scale": 0.92,
+            "dyed": true
+          }
+        ],
+        "extra": [
+          {
+            "name": "Block",
+            "loop": false,
+            "poses": {
+              "hero": {
+                "seconds": 1.25,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-5,-16,-19,-16]
+                  },
+                  "Head": {
+                    "axis": "y",
+                    "angles": [-12,2,4,2]
+                  },
+                  "ArmL": {
+                    "axis": "x",
+                    "angles": [6,55,60,54]
+                  },
+                  "ForearmL": {
+                    "axis": "x",
+                    "angles": [9,22,23,20]
+                  },
+                  "HandL": {
+                    "axis": "x",
+                    "angles": [-12,-58,-65,-56]
+                  },
+                  "ArmR": {
+                    "axis": "x",
+                    "angles": [-8,-32,-40,-23]
+                  },
+                  "ForearmR": {
+                    "axis": "x",
+                    "angles": [30,65,70,53]
+                  }
+                },
+                "smooth": true
+              },
+              "cape": {
+                "seconds": 1.25,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-9,-17,-27,-14]
+                  }
+                },
+                "smooth": true
+              }
+            }
+          }
+        ],
+        "overrides": {
+          "Walk": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [38,41,37,43]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-35,-47,-40,-36]
+              }
+            }
+          },
+          "Run": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [38,41,37,43]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-35,-47,-40,-36]
+              }
+            }
+          },
+          "Pulse": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [38,41,37,43]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-35,-47,-40,-36]
+              }
+            }
+          }
+        },
+        "title": "Страж",
+        "lod": {
+          "fill": 0.72,
+          "minVolume": 0.65,
+          "screen": 0.16
+        }
+      },
+      "mystic": {
+        "kind": "loadout",
+        "seed": 17,
+        "rarity": "epic",
+        "base": "champion",
+        "parts": [
+          {
+            "name": "hero",
+            "choices": [
+              "oracle"
+            ],
+            "fit": [0.91,1.04,0.94],
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [1,4,0,2]
+                },
+                "Head": {
+                  "axis": "y",
+                  "angles": [12,0,-13,4]
+                },
+                "ArmL": {
+                  "axis": "x",
+                  "angles": [7,10,6,9]
+                },
+                "ForearmL": {
+                  "axis": "x",
+                  "angles": [57,63,59,61]
+                },
+                "HandL": {
+                  "axis": "x",
+                  "angles": [-68,-69,-67,-68]
+                },
+                "ArmR": {
+                  "axis": "x",
+                  "angles": [9,20,13,5]
+                },
+                "ForearmR": {
+                  "axis": "x",
+                  "angles": [59,72,65,57]
+                }
+              },
+              "smooth": true
+            },
+            "dyed": true
+          },
+          {
+            "name": "helm",
+            "choices": [
+              "starhat"
+            ],
+            "scale": 0.98,
+            "attach": "hero.head",
+            "dyed": true
+          },
+          {
+            "name": "cape",
+            "attach": "hero.back",
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [-9,-14,-8,-12]
+                }
+              }
+            },
+            "choices": [
+              "mantle"
+            ],
+            "fit": [0.91,1.04,1],
+            "dyed": true
+          },
+          {
+            "name": "gear",
+            "choices": [
+              "focus"
+            ],
+            "attach": "hero.hand",
+            "scale": 0.86,
+            "dyed": true
+          }
+        ],
+        "extra": [
+          {
+            "name": "Invoke",
+            "loop": false,
+            "poses": {
+              "hero": {
+                "seconds": 1.6,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [1,8,12,-11,-6]
+                  },
+                  "Head": {
+                    "axis": "y",
+                    "angles": [12,23,12,-13,-4]
+                  },
+                  "ArmL": {
+                    "axis": "x",
+                    "angles": [22,59,86,71,35]
+                  },
+                  "ForearmL": {
+                    "axis": "x",
+                    "angles": [9,15,22,12,8]
+                  },
+                  "HandL": {
+                    "axis": "x",
+                    "angles": [-32,-73,-94,-82,-43]
+                  },
+                  "ArmR": {
+                    "axis": "x",
+                    "angles": [9,52,111,98,37]
+                  },
+                  "ForearmR": {
+                    "axis": "x",
+                    "angles": [59,35,17,5,32]
+                  }
+                },
+                "smooth": true
+              },
+              "cape": {
+                "seconds": 1.6,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-9,-17,-27,-14]
+                  }
+                },
+                "smooth": true
+              }
+            }
+          }
+        ],
+        "overrides": {
+          "Walk": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [63,69,66,71]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-68,-74,-67,-66]
+              }
+            }
+          },
+          "Run": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [63,69,66,71]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-68,-74,-67,-66]
+              }
+            }
+          },
+          "Pulse": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [63,69,66,71]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-68,-74,-67,-66]
+              }
+            }
+          }
+        },
+        "title": "Звездочёт",
+        "lod": {
+          "fill": 0.72,
+          "minVolume": 0.65,
+          "screen": 0.16
+        }
+      },
+      "pathfinder": {
+        "kind": "loadout",
+        "seed": 22,
+        "rarity": "rare",
+        "base": "champion",
+        "parts": [
+          {
+            "name": "hero",
+            "choices": [
+              "ranger"
+            ],
+            "fit": [0.9,0.91,0.9],
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [-11,-6,-12,-8]
+                },
+                "Head": {
+                  "axis": "y",
+                  "angles": [-19,15,20,-12]
+                },
+                "ArmL": {
+                  "axis": "x",
+                  "angles": [7,10,6,9]
+                },
+                "ForearmL": {
+                  "axis": "x",
+                  "angles": [57,63,59,61]
+                },
+                "HandL": {
+                  "axis": "x",
+                  "angles": [-68,-69,-67,-68]
+                },
+                "ArmR": {
+                  "axis": "x",
+                  "angles": [-8,-12,-6,-10]
+                },
+                "ForearmR": {
+                  "axis": "x",
+                  "angles": [30,22,25,32]
+                }
+              },
+              "smooth": true
+            },
+            "dyed": true
+          },
+          {
+            "name": "helm",
+            "choices": [
+              "briar"
+            ],
+            "scale": 0.96,
+            "attach": "hero.head",
+            "dyed": true
+          },
+          {
+            "name": "cape",
+            "attach": "hero.back",
+            "pose": {
+              "seconds": 4,
+              "joints": {
+                "Body": {
+                  "axis": "x",
+                  "angles": [-9,-14,-8,-12]
+                }
+              }
+            },
+            "choices": [
+              "mantle"
+            ],
+            "fit": [0.9,0.91,1],
+            "dyed": true
+          },
+          {
+            "name": "gear",
+            "choices": [
+              "longbow"
+            ],
+            "attach": "hero.hand",
+            "scale": 0.88,
+            "dyed": true
+          }
+        ],
+        "extra": [
+          {
+            "name": "Scout",
+            "loop": false,
+            "poses": {
+              "hero": {
+                "seconds": 1.4,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-11,-6,-4,-9,-8]
+                  },
+                  "Head": {
+                    "axis": "y",
+                    "angles": [-19,-32,-5,37,8]
+                  },
+                  "ArmL": {
+                    "axis": "x",
+                    "angles": [8,17,20,18,11]
+                  },
+                  "ForearmL": {
+                    "axis": "x",
+                    "angles": [9,12,14,13,10]
+                  },
+                  "HandL": {
+                    "axis": "x",
+                    "angles": [-12,-25,-30,-28,-17]
+                  },
+                  "ArmR": {
+                    "axis": "x",
+                    "angles": [-8,49,56,48,8]
+                  },
+                  "ForearmR": {
+                    "axis": "x",
+                    "angles": [30,83,84,86,52]
+                  }
+                },
+                "smooth": true
+              },
+              "cape": {
+                "seconds": 1.4,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-9,-17,-27,-14]
+                  }
+                },
+                "smooth": true
+              }
+            }
+          }
+        ],
+        "overrides": {
+          "Walk": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [63,69,66,71]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-68,-74,-67,-66]
+              }
+            }
+          },
+          "Run": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [63,69,66,71]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-68,-74,-67,-66]
+              }
+            }
+          },
+          "Pulse": {
+            "hero": {
+              "ArmL": {
+                "axis": "x",
+                "angles": [4,13,9,2]
+              },
+              "ForearmL": {
+                "axis": "x",
+                "angles": [63,69,66,71]
+              },
+              "HandL": {
+                "axis": "x",
+                "angles": [-68,-74,-67,-66]
+              }
+            }
+          }
+        },
+        "title": "Следопыт",
+        "lod": {
+          "fill": 0.72,
+          "minVolume": 0.65,
+          "screen": 0.16
+        }
+      },
+      "relic-common": {
+        "kind": "loadout",
+        "seed": 9,
+        "rarity": "common",
+        "parts": [
+          {
+            "name": "relic",
+            "choices": [
+              "buckler"
+            ],
+            "dyed": true
+          }
+        ],
+        "title": "Походный щит"
+      },
+      "relic-rare": {
+        "kind": "loadout",
+        "seed": 10,
+        "rarity": "rare",
+        "parts": [
+          {
+            "name": "relic",
+            "choices": [
+              "aegis"
+            ],
+            "dyed": true
+          }
+        ],
+        "title": "Морской щит"
+      },
+      "relic-epic": {
+        "kind": "loadout",
+        "seed": 11,
+        "rarity": "epic",
+        "parts": [
+          {
+            "name": "relic",
+            "choices": [
+              "aegis"
+            ],
+            "dyed": true
+          }
+        ],
+        "title": "Лунный щит"
+      },
+      "relic-legendary": {
+        "kind": "loadout",
+        "seed": 12,
+        "rarity": "legendary",
+        "parts": [
+          {
+            "name": "relic",
+            "choices": [
+              "aegis"
+            ],
+            "dyed": true
+          }
+        ],
+        "title": "Солнечный щит"
+      },
+      "ruins": {
+        "kind": "ruins",
+        "seed": 50,
+        "cells": 34,
+        "step": 16,
+        "height": 3,
+        "spacing": 2,
+        "floor": "tile",
+        "decor": [
+          "pillar",
+          "grove",
+          "grove",
+          "tonic"
+        ],
+        "title": "Руины святилища",
+        "batch": true
+      },
+      "garden": {
+        "kind": "ruins",
+        "seed": 231,
+        "cells": 43,
+        "step": 16,
+        "height": 3,
+        "spacing": 1,
+        "floor": "tile",
+        "decor": [
+          "grove",
+          "grove",
+          "pillar",
+          "grove"
+        ],
+        "title": "Затерянная роща",
+        "batch": true
+      },
+      "watcher": {
+        "title": "Око сумерек",
+        "category": "Бестиарий",
+        "kind": "loadout",
+        "seed": 6,
+        "rarity": "epic",
+        "parts": [
+          {
+            "name": "mob",
+            "choices": [
+              "vesper"
+            ],
+            "scale": 1.14
+          }
+        ],
+        "extra": [
+          {
+            "name": "Hover",
+            "loop": true,
+            "poses": {
+              "mob": {
+                "seconds": 1.5,
+                "smooth": true,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [2,-6,2,-6]
+                  },
+                  "Head": {
+                    "axis": "y",
+                    "angles": [-22,4,19,3]
+                  },
+                  "ArmR": {
+                    "axis": "z",
+                    "angles": [12,-42,12,-42]
+                  },
+                  "ArmL": {
+                    "axis": "z",
+                    "angles": [-12,42,-12,42]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Screech",
+            "loop": false,
+            "poses": {
+              "mob": {
+                "seconds": 1,
+                "smooth": true,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [2,22,-24,-8]
+                  },
+                  "Head": {
+                    "axis": "y",
+                    "angles": [-22,0,0,-12]
+                  },
+                  "ArmR": {
+                    "axis": "z",
+                    "angles": [12,-72,23,-32]
+                  },
+                  "ArmL": {
+                    "axis": "z",
+                    "angles": [-12,72,-23,32]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "lod": {
+          "fill": 0.72,
+          "minVolume": 1.6,
+          "screen": 0.16
+        }
+      },
+      "scarab": {
+        "title": "Бронзовый скарабей",
+        "category": "Бестиарий",
+        "kind": "loadout",
+        "seed": 6,
+        "rarity": "epic",
+        "parts": [
+          {
+            "name": "mob",
+            "choices": [
+              "carapace"
+            ],
+            "scale": 1.37
+          }
+        ],
+        "extra": [
+          {
+            "name": "Idle",
+            "loop": true,
+            "poses": {
+              "mob": {
+                "seconds": 2.4,
+                "smooth": true,
+                "joints": {
+                  "Head": {
+                    "axis": "y",
+                    "angles": [-17,15,12,-8]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Scuttle",
+            "loop": true,
+            "poses": {
+              "mob": {
+                "seconds": 0.75,
+                "smooth": true,
+                "joints": {
+                  "Head": {
+                    "axis": "x",
+                    "angles": [3,-7,3,-7]
+                  },
+                  "ArmR": {
+                    "axis": "x",
+                    "angles": [21,0,-21,0]
+                  },
+                  "ThighL": {
+                    "axis": "x",
+                    "angles": [21,0,-21,0]
+                  },
+                  "ArmL": {
+                    "axis": "x",
+                    "angles": [-21,0,21,0]
+                  },
+                  "ThighR": {
+                    "axis": "x",
+                    "angles": [-21,0,21,0]
+                  }
+                }
+              }
+            },
+            "ground": {
+              "root": "mob.Body",
+              "feet": [
+                "mob.ArmL",
+                "mob.ArmR",
+                "mob.ThighL",
+                "mob.ThighR"
+              ]
+            }
+          },
+          {
+            "name": "Snap",
+            "loop": false,
+            "poses": {
+              "mob": {
+                "seconds": 0.75,
+                "smooth": true,
+                "joints": {
+                  "Head": {
+                    "axis": "x",
+                    "angles": [0,31,-13,4]
+                  },
+                  "ArmR": {
+                    "axis": "x",
+                    "angles": [0,37,4,0]
+                  },
+                  "ArmL": {
+                    "axis": "x",
+                    "angles": [0,37,4,0]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "lod": {
+          "fill": 0.72,
+          "minVolume": 1.6,
+          "screen": 0.16
+        }
+      },
+      "foundry": {
+        "title": "Владыка горна",
+        "category": "Бестиарий",
+        "kind": "loadout",
+        "seed": 6,
+        "rarity": "epic",
+        "parts": [
+          {
+            "name": "mob",
+            "choices": [
+              "kiln"
+            ],
+            "scale": 1.55
+          }
+        ],
+        "extra": [
+          {
+            "name": "Idle",
+            "loop": true,
+            "poses": {
+              "mob": {
+                "seconds": 3,
+                "smooth": true,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-7,-2,-6,-2]
+                  },
+                  "Head": {
+                    "axis": "y",
+                    "angles": [-19,11,18,0]
+                  },
+                  "ForearmL": {
+                    "axis": "x",
+                    "angles": [24,37,27,34]
+                  },
+                  "ForearmR": {
+                    "axis": "x",
+                    "angles": [36,19,33,26]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Slam",
+            "loop": false,
+            "poses": {
+              "mob": {
+                "seconds": 1.5,
+                "smooth": true,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-7,8,14,9,-38,-33,-17,-10]
+                  },
+                  "ArmR": {
+                    "axis": "x",
+                    "angles": [0,68,124,134,48,42,18,0]
+                  },
+                  "ArmL": {
+                    "axis": "x",
+                    "angles": [0,68,124,134,48,42,18,0]
+                  },
+                  "ForearmR": {
+                    "axis": "x",
+                    "angles": [36,50,40,36,6,6,24,30]
+                  },
+                  "ForearmL": {
+                    "axis": "x",
+                    "angles": [24,46,43,33,7,5,21,24]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Roar",
+            "loop": false,
+            "poses": {
+              "mob": {
+                "seconds": 1.6,
+                "smooth": true,
+                "joints": {
+                  "Body": {
+                    "axis": "x",
+                    "angles": [-7,6,14,6,-5]
+                  },
+                  "Head": {
+                    "axis": "x",
+                    "angles": [0,16,30,17,0]
+                  },
+                  "ArmR": {
+                    "axis": "z",
+                    "angles": [0,45,63,51,12]
+                  },
+                  "ArmL": {
+                    "axis": "z",
+                    "angles": [0,-45,-63,-51,-12]
+                  },
+                  "ForearmR": {
+                    "axis": "x",
+                    "angles": [36,50,40,55,33]
+                  },
+                  "ForearmL": {
+                    "axis": "x",
+                    "angles": [24,39,47,37,26]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "lod": {
+          "fill": 0.72,
+          "minVolume": 0.65,
+          "screen": 0.16
+        }
+      },
+      "catacombs": {
+        "kind": "dungeon",
+        "category": "Локации",
+        "title": "Залы горна",
+        "seed": 1234,
+        "rooms": 6,
+        "width": 5,
+        "gap": 3,
+        "step": 16,
+        "height": 4,
+        "floor": "basalt",
+        "wall": "rampart",
+        "entry": "threshold",
+        "gate": "altar",
+        "decor": [
+          "pillar",
+          "stand"
+        ],
+        "monsters": [
+          "scarab",
+          "watcher"
+        ],
+        "boss": "foundry",
+        "batch": true
+      }
+    }
+  },
   "paths": {
     "catalog": "example/world/catalog.json",
     "effects": "example/world/effects.json",

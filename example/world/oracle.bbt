@@ -1,0 +1,116 @@
+model oracle
+palette primary #53388A secondary #9173C1 dark #211D3D light #FFE1A8 accent #DC9F53 glow #7EF5FF prop #273966
+group Body 0 42 0 Legs
+box Body core -7 40 -4 14 14 9 dark
+box Body vest -9 50 -5 18 13 10 primary
+box Body waist -8 46 -5 16 6 10 primary-
+box Body neck -3 63 -3 6 6 6 dark
+box Body sash -9 44 -6 18 3 12 prop
+box Body belt -9 43 -7 18 2 14 accent
+box Body buckle -3 42 -8 6 4 2 dark
+box Body clasp -2 43 -9 4 2 1 light
+box Body scarf -10 62 -7 20 4 14 prop
+box Body scarf2 -7 65 -8 14 2 3 prop+
+box Body collar -5 60 -7 10 2 2 prop-
+box Body pendant -2 58 -8 4 4 2 accent
+box Body gem -1 59 -9 2 2 1 glow neon
+boxm Body seam 7 50 -6 1 11 1 secondary
+boxm Body seam2 5 47 -6 1 6 1 secondary-
+boxm Body rib 2 55 -6 5 1 1 accent
+boxm Body rib2 2 52 -6 4 1 1 accent-
+boxm Body stud 6 55 -7 1 1 1 light
+box Body robe -7 37 -6 14 6 12 primary
+box Body panel -4 17 -10 8 25 2 prop
+box Body band -4 16 -10 8 2 2 accent
+boxm Body trim 3 20 -11 1 20 1 accent
+box Body star -1 23 -11 2 9 1 glow neon
+box Body moon -2 26 -11 4 2 1 light
+boxm Body coat 8 20 -5 3 23 10 primary
+boxm Body fold 9 12 -6 3 19 13 primary-
+boxm Body hem 9 11 -7 3 2 14 accent
+boxm Body bead 10 14 -7 1 3 1 glow neon
+box Body tie -1 47 -7 2 11 2 secondary
+group Head 0 68 0 Body
+box Head hood -4 67 -3 8 8 6 dark
+box Head face -3 69 -4 6 5 1 primary
+boxm Head pupil 1 72 -5 2 1 1 glow neon
+group Legs 0 41 0 Root
+box Legs pelvis -8 39 -5 16 4 10 dark
+group ThighR 5 40 2 Legs
+box ThighR thigh_R 2 27 -2 7 14 8 dark
+box ThighR outer_R 8 28 -2 2 9 8 primary
+box ThighR strap_R 2 27 -3 8 2 10 accent-
+box ThighR lower_R 3 21 -2 7 6 8 primary-
+box ThighR inlay_R 5 23 -3 4 4 1 secondary
+box ThighR flex_R 4 18 -1 6 4 6 dark
+group ShinR 7 20 2 ThighR
+box ShinR calf_R 3 13 -2 8 7 9 primary
+box ShinR ankle_R 4 4 -1 7 9 7 primary-
+box ShinR knee_R 4 17 -5 6 5 1 primary
+box ShinR shield_R 4 9 -3 6 8 2 primary
+box ShinR ridge_R 6 10 -4 2 7 1 secondary
+box ShinR trim_R 4 8 -3 6 1 2 accent
+box ShinR band_R 4 6 -2 7 2 8 dark
+group FootR 7 5 2 ShinR
+box FootR heel_R 4 1 -3 7 5 10 primary
+box FootR sole_R 4 0 -8 7 1 15 dark
+box FootR toe_R 4 1 -7 7 3 4 secondary
+box FootR edge_R 4 1 -8 7 1 1 accent
+box FootR latch_R 4 4 -5 7 1 2 accent-
+group ThighL -5 40 -2 Legs
+box ThighL thigh_L -9 27 -6 7 14 8 dark
+box ThighL outer_L -10 28 -6 2 9 8 primary
+box ThighL strap_L -10 27 -7 8 2 10 accent-
+box ThighL lower_L -10 21 -6 7 6 8 primary-
+box ThighL inlay_L -9 23 -7 4 4 1 secondary
+box ThighL flex_L -10 18 -5 6 4 6 dark
+group ShinL -7 20 -2 ThighL
+box ShinL calf_L -11 13 -6 8 7 9 primary
+box ShinL ankle_L -11 4 -5 7 9 7 primary-
+box ShinL knee_L -10 17 -9 6 5 1 primary
+box ShinL shield_L -10 9 -7 6 8 2 primary
+box ShinL ridge_L -8 10 -8 2 7 1 secondary
+box ShinL trim_L -10 8 -7 6 1 2 accent
+box ShinL band_L -11 6 -6 7 2 8 dark
+group FootL -7 5 -2 ShinL
+box FootL heel_L -11 1 -7 7 5 10 primary
+box FootL sole_L -11 0 -12 7 1 15 dark
+box FootL toe_L -11 1 -11 7 3 4 secondary
+box FootL edge_L -11 1 -12 7 1 1 accent
+box FootL latch_L -11 4 -9 7 1 2 accent-
+group ArmR 11 60 0 Body
+box ArmR sleeve 9 46 -3 6 15 7 primary
+box ArmR trim 9 49 -4 6 2 9 accent
+box ArmR crest 9 55 -5 7 6 10 secondary
+box ArmR edge 9 59 -6 8 2 12 accent
+dome ArmR cap 9 61 -5 8 3 10 primary
+box ArmR gem 12 56 -6 2 2 1 glow neon
+group ForearmR 12 46 0 ArmR
+box ForearmR sleeve 9 34 -3 6 13 7 primary
+box ForearmR trim 9 42 -4 7 2 9 accent
+box ForearmR cuff 8 34 -5 9 3 11 accent
+box ForearmR wrap 9 37 -4 7 5 9 secondary
+box ForearmR rune 11 38 -5 2 3 1 glow neon
+box ForearmR trail 10 30 4 5 12 3 primary
+group HandR 12 34 0 ForearmR
+box HandR glove 9 29 -3 6 5 6 dark
+box HandR thumb 8 30 -3 1 3 2 secondary
+box HandR knuckle 10 30 -4 4 2 1 prop
+group ArmL -11 60 0 Body
+box ArmL sleeve -15 46 -3 6 15 7 primary
+box ArmL trim -15 49 -4 6 2 9 accent
+box ArmL crest -16 55 -5 7 6 10 secondary
+box ArmL edge -17 59 -6 8 2 12 accent
+dome ArmL cap -17 61 -5 8 3 10 primary
+box ArmL gem -14 56 -6 2 2 1 glow neon
+group ForearmL -12 46 0 ArmL
+box ForearmL sleeve -15 34 -3 6 13 7 primary
+box ForearmL trim -16 42 -4 7 2 9 accent
+box ForearmL cuff -17 34 -5 9 3 11 accent
+box ForearmL wrap -16 37 -4 7 5 9 secondary
+box ForearmL rune -13 38 -5 2 3 1 glow neon
+box ForearmL trail -15 30 4 5 12 3 primary
+group HandL -12 34 0 ForearmL
+box HandL glove -15 29 -3 6 5 6 dark
+box HandL thumb -9 30 -3 1 3 2 secondary
+box HandL knuckle -14 30 -4 4 2 1 prop

@@ -1,0 +1,8 @@
+model rampart
+palette primary #39405B secondary #667897 dark #181D35 accent #C48A49 light #FFE09E glow #4AF6DB prop #87315C
+group Body 0 0 0
+box Body base -8 -1 -1 16 5 2 dark
+box Body middle -8 4 -1 16 3 2 secondary
+box Body cap -8 7 -1 16 1 2 accent
+box Body crest -2 6 -2 4 3 4 primary
+box Body lamp -1 8 -1 2 2 2 glow neon

@@ -153,7 +153,7 @@ export function toGLB(recipe, opts = {}) {
   };
   const accessor = (array, type, componentType, target, minmax) => {
     const bytes = Buffer.from(array.buffer, array.byteOffset, array.byteLength);
-    const per = { SCALAR: 1, VEC2: 2, VEC3: 3 }[type];
+    const per = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[type];
     const a = { bufferView: view(bytes, target), componentType, count: array.length / per, type };
     if (minmax) {
       a.min = [0, 1, 2].map((k) => { let m = Infinity; for (let i = k; i < array.length; i += 3) m = Math.min(m, array[i]); return m; });

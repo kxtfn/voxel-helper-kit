@@ -1,0 +1,14 @@
+model focus
+palette primary #53388A secondary #9173C1 dark #211D3D light #FFE1A8 accent #DC9F53 glow #7EF5FF prop #273966
+group Body 0 0 0
+box Body grip -1 -11 -1 2 22 2 dark
+box Body line -1 -10 -2 1 18 1 accent
+box Body end -2 -12 -2 4 3 4 accent
+box Body foot -1 -15 -1 2 3 2 glow neon
+box Body base -2 8 -2 4 4 4 accent
+box Body rim -3 11 -2 6 2 4 light
+ring Body arc -7 12 -1 14 14 2 accent 2
+boxm Body tine 6 19 -1 2 7 2 light
+boxm Body point 7 26 -1 1 3 2 glow neon
+ellipsoid Body pearl -3 16 -3 6 6 6 glow neon
+box Body tip -1 26 -1 2 4 2 light

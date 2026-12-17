@@ -1,0 +1,8 @@
+model moonstone
+palette primary #354362 secondary #7B91B1 dark #161C32 light #FFE8BB accent #D89246 glow #41F4EE prop #96264B
+group Body 0 0 0
+ring Body gold -6 0 -1 12 12 2 accent 1
+ring Body arc -4 2 -1 8 8 1 light 1
+ellipsoid Body orb -2 4 -2 4 4 4 glow neon
+boxm Body spur 6 1 -1 1 5 2 accent
+boxm Body flash 6 6 -1 1 2 2 glow neon

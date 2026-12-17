@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 namespace VoxelHelper
 {
@@ -7,6 +8,29 @@ namespace VoxelHelper
     {
         public VoxelBurst effect;
         public Transform joint;
+        public Transform target;
+        public VoxelBurst impact;
+        [Min(0)] public float flightSeconds;
+        public Vector3 targetOffset;
+        public float arcHeight;
+
+        IEnumerator Fly(VoxelBurst shot, Transform destination)
+        {
+            var start = shot.transform.position;
+            var end = destination.TransformPoint(targetOffset);
+            for (float time = 0; time < flightSeconds; time += Time.deltaTime)
+            {
+                if (destination) end = destination.TransformPoint(targetOffset);
+                float t = time / flightSeconds;
+                if (shot) shot.transform.position = Vector3.Lerp(start, end, t)
+                    + Vector3.up * (4 * arcHeight * t * (1 - t));
+                yield return null;
+            }
+            if (shot) shot.transform.position = end;
+            if (impact && !impact.loop)
+                Instantiate(impact, end, transform.rotation);
+        }
+
         Animation player;
         VoxelBurst bound;
         float last = -1f;
@@ -108,6 +132,7 @@ namespace VoxelHelper
             if (Mathf.FloorToInt(tNow - effect.phase) > Mathf.FloorToInt(last - effect.phase) && tNow >= effect.phase)
             {
                 var spawned = Instantiate(effect, joint.TransformPoint(effect.offset), transform.rotation);
+                if (target) StartCoroutine(Fly(spawned, target));
                 spawned.transform.localScale = Vector3.Scale(transform.lossyScale, effect.transform.localScale);
             }
             last = tNow;

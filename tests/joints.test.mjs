@@ -53,6 +53,12 @@ test("Unity and GLB encode Y rotation in their respective coordinates", t => {
   const bytes = toGLB(scene), {json} = fromGLB(bytes);
   const clip = json.animations[0];
   assert.equal(clip.name,"demo");
+  for (const sampler of clip.samplers) {
+    const input = json.accessors[sampler.input], output = json.accessors[sampler.output];
+    assert.equal(output.count,input.count);
+    assert.equal(output.count,25);
+    assert.equal(json.bufferViews[output.bufferView].byteLength,output.count*16);
+  }
   assert.equal(unity.clipName,clip.name);
   const channel = clip.channels.find(c => json.nodes[c.target.node].name === arm.name);
   assert.equal(channel.target.path,"rotation");

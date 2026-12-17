@@ -1,4 +1,6 @@
+import { distantScene } from "./lod.mjs";
 // Static asset assemblies. All placement coordinates are in project grid units.
+import { generateLayouts } from "./generation.mjs";
 import { dirname, resolve } from "node:path";
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { configOf } from "./config.mjs";
@@ -30,6 +32,7 @@ export function loadCatalog(cfgOrPath) {
   if (!models || typeof models !== "object" || Array.isArray(models) || !layouts || typeof layouts !== "object" || Array.isArray(layouts))
     fail("expected models and layouts dictionaries");
   const sets = data.animationSets ?? {};
+  const records = generateLayouts({models,layouts,animationSets:sets},cfg);
   const ids = [...Object.keys(models), ...Object.keys(layouts), ...Object.keys(sets)];
   const seen = new Set(), cache = new Map();
   for (const id of ids) {
@@ -114,6 +117,16 @@ export function loadCatalog(cfgOrPath) {
       if (!valid(name) || placed.has(name) || !valid(asset) || !vec(at) || !Number.isInteger(yaw / 90))
         fail(label + "expected unique name, asset, xyz position and yaw in quarter turns");
       const { def, recipe, boxes } = model(asset);
+      const fit = entry.fit ?? [1,1,1];
+      if (!vec(fit) || fit.some(n=>n<=0)) fail(label+"fit expects three positive factors");
+      let parts = boxes;
+      if (entry.colors !== undefined) {
+        if (!entry.colors || typeof entry.colors!=="object" || Array.isArray(entry.colors)) fail(label+"invalid colors");
+        for (const [slot,value] of Object.entries(entry.colors))
+          if (!Object.hasOwn(recipe.palette,slot) || !/^#[0-9A-Fa-f]{6}$/.test(value)) fail(label+"invalid palette slot "+slot);
+        const tinted = posedBoxes({...recipe,palette:{...recipe.palette,...entry.colors}});
+        parts = boxes.map((b,i)=>({...b,color:tinted[i].color}));
+      }
       const factor = entry.scale ?? 1;
       if (!Number.isFinite(factor) || factor <= 0) fail(label + "scale must be positive");
       const step = recipe.grid * factor;
@@ -125,7 +138,7 @@ export function loadCatalog(cfgOrPath) {
         if (!pin || extra.length || !def.slot || def.slot !== pin.slot || occupied.has(attach))
           fail(label + "missing, incompatible or occupied socket " + attach);
         occupied.add(attach);
-        base = mulCF(host.matrix, shift(pin.at.map(n => n * host.step)));
+        base = mulCF(host.matrix, shift(pin.at.map((n,k) => n * host.step * host.fit[k])));
         parent = target + "." + pin.group;
       }
       const rot = eulerZYX(0, yaw, 0).map(Math.round);
@@ -139,8 +152,8 @@ export function loadCatalog(cfgOrPath) {
         track = { times, deltas: points.map(p => p.map((v, k) => v - points[0][k])) };
         matrix = mulCF(matrix, shift(path[0]));
       }
-      if (attach !== undefined) matrix = mulCF(matrix, shift((def.anchor ?? origin).map(n => -n * step)));
-      placed.set(name, { matrix, def, step });
+      if (attach !== undefined) matrix = mulCF(matrix, shift((def.anchor ?? origin).map((n,k) => -n * step * fit[k])));
+      placed.set(name, { matrix, def, step, fit });
       const pose = overrides ? overrides[name] : entry.pose;
       if (pose !== undefined) {
         const tracks = jointKeys(pose, recipe.groups, matrix, msg => fail(label + msg));
@@ -153,19 +166,25 @@ export function loadCatalog(cfgOrPath) {
       for (const [key, group] of Object.entries(recipe.groups)) {
         const local = groupParent(recipe, key);
         if (track && !local) motion.push({ group: name + "." + key, ...track });
-        const pivot = mulCF(matrix, shift(groupPivot(group, step))).slice(0, 3).map(n => n / grid);
+        const pivot = mulCF(matrix, shift(groupPivot(group, step).map((v,k)=>v*fit[k]))).slice(0, 3).map(n => n / grid);
         groups[name + "." + key] = { pivot, parent: local ? name + "." + local : parent, blocks: [] };
       }
-      for (const box of boxes) {
-        const cf = box.cf.map((v,k) => k < 3 ? v * factor : v);
-        restBoxes.push({ ...box, grid: step, size: box.size.map(v => v*factor),
+      for (const box of parts) {
+        const cf = box.cf.map((v,k) => k < 3 ? v * factor * fit[k] : v);
+        restBoxes.push({ ...box, grid: step, size: box.size.map((v,k) => v*factor*fit[box.shape==="cylinder" && k<2 ? 1-k : k]),
           cf: mulCF(matrix, cf), group: name + "." + box.group });
       }
+    }
+    // Generated static maps share one mesh per material instead of one per tile.
+    if (Object.hasOwn(records,id) && records[id].batch) {
+      if (motion.length) fail(id + ": cannot batch animated geometry");
+      for (const box of restBoxes) box.group = "Body";
+      return {id,kind:"layout",grid,restBoxes,motion,groups:{Body:{pivot:origin,parent:"Root",blocks:[]}}};
     }
     const clipName = motion.some(t => t.degrees) ? id : undefined;
     return { id, kind: "layout", grid, groups, restBoxes, motion, clipName };
   }
-  return { ids, build };
+  return { ids, build, records };
 }
 
 export function main(argv, cfgOrPath) {
@@ -186,6 +205,31 @@ export function main(argv, cfgOrPath) {
       [base + ".vhkscene"]: Buffer.from(JSON.stringify(unityScene(scene, cfg, mesh)) + "\n"),
       [base + ".png"]: preview ? encodePNG(preview.width, preview.height, preview.rgba) : render(frame, camera, opts),
     };
+    const low = distantScene(scene,cfg);
+    if(low) {
+      const far = buildMesh(low,{texelsPerUnit:2});
+      const detail = unityScene(low,cfg,far);
+      detail.lodScreen = low.screen;
+      files[base+".lod1.glb"]=toGLB(low,{mesh:far});
+      files[base+".lod1.vhkscene"]=Buffer.from(JSON.stringify(detail)+"\n");
+      files[base+".lod1.png"]=far.maps ?
+        encodePNG(opts.width,opts.height,studioFrame(far,low.restBoxes,movingBoxes(low,0),camera,opts).rgba) :
+        render(movingBoxes(low,0),camera,opts);
+      console.log(id+" triangles "+mesh.triangles+" -> "+far.triangles);
+    }
+    const record = catalog.records[id];
+    if (record?.plan) {
+      const job = cfg.generation.jobs[id];
+      const unit = cfg.defaultGrid * cfg.unityUnitsPerStud;
+      const unity = ([x,y,z])=>[x,y,-z].map(v=>Number((v*unit).toFixed(7)));
+      const directions = record.route.map(([x,z])=>unity([x*job.step,job.height,z*job.step]));
+      const spawns = record.spawns.map(s=>({asset:s.asset,position:unity(s.at)}));
+      const sceneFile = JSON.parse(files[base+".vhkscene"].toString());
+      sceneFile.spawns=spawns;
+      sceneFile.route=directions.flat();
+      files[base+".vhkscene"]=Buffer.from(JSON.stringify(sceneFile)+"\n");
+      files[base+".map.json"]=Buffer.from(JSON.stringify({id,plan:record.plan,unit,route:directions,spawns})+"\n");
+    }
     if (mesh.maps) {
       for (const layer of ["albedo", "orm", "normal", "emission", "mask"]) {
         files[base + "." + layer + ".png"] = encodePNG(mesh.atlas.width, mesh.atlas.height,

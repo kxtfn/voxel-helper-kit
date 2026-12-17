@@ -1,0 +1,8 @@
+model altar
+palette primary #39405B secondary #667897 dark #181D35 accent #C48A49 light #FFE09E glow #FF541D prop #87315C
+group Body 0 0 0
+cylinder Body rim -7 0 -7 14 1 14 accent
+cylinder Body seal -6 1 -6 12 1 12 glow neon
+cylinder Body field -5 2 -5 10 1 10 dark
+box Body line -1 3 -4 2 1 8 glow neon
+box Body cross -4 3 -1 8 1 2 glow neon

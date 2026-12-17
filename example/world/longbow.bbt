@@ -1,0 +1,18 @@
+model longbow
+palette primary #25594D secondary #609477 dark #142C32 light #FFE1A1 accent #C18C4B glow #A2FF65 prop #8E4030
+group Body 0 0 0
+box Body hold -1 -7 -1 2 14 2 dark
+box Body line -1 -5 -2 2 10 1 accent
+box Body upper -1 6 -3 2 9 3 primary
+box Body lower -1 -15 -3 2 9 3 primary
+box Body wrap -2 6 -4 4 2 4 accent
+box Body wrap2 -2 -8 -4 4 2 4 accent
+box Body outer -1 15 -1 2 6 3 secondary
+box Body outer2 -1 -21 -1 2 6 3 secondary
+box Body end -1 20 2 2 4 3 accent
+box Body end2 -1 -24 2 2 4 3 accent
+box Body hook -1 23 5 2 2 3 light
+box Body hook2 -1 -25 5 2 2 3 light
+box Body string 0 -23 7 1 46 1 glow neon
+box Body arrow -1 9 -4 2 5 1 glow neon
+box Body arrow2 -1 -14 -4 2 5 1 glow neon

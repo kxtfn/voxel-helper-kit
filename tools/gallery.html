@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Helper · Коллекция</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192637;background:#f6f7fa;font:15px "Segoe UI",sans-serif}button,select,a{font:inherit;color:inherit;background:white;border:1px solid #dfe4ec;border-radius:10px;padding:10px 15px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:#7487bb}header{display:flex;align-items:center;gap:14px;padding:19px 4vw;background:white;border-bottom:1px solid #e6e9f1;font-weight:650;font-size:19px}
+header span{font-size:14px;color:#637189;font-weight:400;border-left:1px solid #ddd;padding-left:16px}
+main{width:93%;max-width:1450px;margin:26px auto;display:grid;grid-template-columns:336px 1fr;gap:24px}
+aside,article{background:white;border:1px solid #e3e7ed;border-radius:20px;overflow:hidden}
+aside{padding:14px}nav{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:14px}nav button{flex:1;padding:9px 5px;font-size:14px;border:none}
+.active{color:#344ed3;background:#edf0ff}section{display:grid;gap:6px;max-height:calc(100vh - 232px);overflow:auto}
+section button{width:100%;text-align:left;display:flex;align-items:center;gap:14px;border-color:transparent;padding:7px;font-weight:600}
+section img{width:61px;height:61px;border-radius:8px}small{display:block;color:#637189;font-size:12px;margin-top:5px;font-weight:400}
+article{min-width:0}#space{height:clamp(365px,62vh,800px);position:relative;background:radial-gradient(ellipse at 50% 40%,#fff,#e7ecf4)}
+canvas,#still{width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#info{position:absolute;right:14px;top:24px;left:28px;pointer-events:none}h1{font-size:25px;margin:0 0 6px}#hint{position:absolute;bottom:15px;left:0;width:100%;text-align:center;color:#5a6680;font-size:13px;pointer-events:none}
+#outfit{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:16px 22px;background:#fff}#outfit label{font-size:13px;color:#52637c}#outfit select{display:block;color:#192637;margin-top:4px}#outfit a{background:#edf0ff;color:#344ed3}
+footer{padding:18px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}a{margin-left:auto;background:#354fdb;color:white;border:none}#time{min-width:65px;width:16%;accent-color:#354fdb}[hidden]{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr;margin:12px auto;gap:12px}section{display:flex}section button{width:auto;min-width:max-content}section img{width:42px;height:42px}#space{height:54vh}#info{top:12px;left:14px}h1{font-size:18px}footer{padding:12px}button,select,a{font-size:13px;padding:8px}#hint{font-size:11px}}
+</style>
+<header><svg width="29" height="32" viewBox="0 0 30 32"><path fill="#6883ff" d="M15 0 30 8 15 16 0 8Z"/><path fill="#27348d" d="M0 10 14 18V32L0 24Z"/><path fill="#4058e9" d="M30 10 16 18V32L30 24Z"/></svg>Voxel Helper <span>Коллекция моделей</span></header>
+<main><aside><nav></nav><section></section></aside>
+<article><div id="outfit" hidden></div><div id="space"><canvas></canvas><img id="still" hidden alt="Предпросмотр">
+<div id="info"><h1></h1><small id="meta"></small></div><div id="hint">Потяните для поворота · Колесо для масштаба</div></div>
+<footer><button id="detail" hidden></button><button id="home">Сбросить вид</button><select id="clips" aria-label="Анимация"></select><button id="pause">Пауза</button><input id="time" aria-label="Позиция" type="range" min="0" max="1" step=".001" value="0"><a id="save">Скачать GLB ↓</a></footer>
+</article></main>
+<script>
+"use strict";
+const slots=/*SLOTS*/;
+const items=/*DATA*/;
+const $=s=>document.querySelector(s), canvas=$("canvas"), gl=canvas.getContext("webgl2",{antialias:true,alpha:true});
+const clips=$("#clips"), pause=$("#pause"), timeline=$("#time");
+let az=-28,el=15,zoom=1,selected,draw,running=true,last=0,position=0,url,version=0,clean=()=>{};
+function reset(){az=-28;el=selected.type==="Локации"?42:15;zoom=1}
+$("#home").onclick=reset;
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){az+=e.movementX*.5;el=Math.max(-85,Math.min(85,el+e.movementY*.5))}};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(4,zoom*Math.exp(-e.deltaY*.001)))};
+function play(value){running=value;pause.textContent=value?"Пауза":"Играть"}
+pause.onclick=()=>play(!running);
+clips.onchange=()=>{position=0;play(true)};
+timeline.oninput=()=>{position=Number(timeline.value);play(false)};
+const pickers={},unityLink=document.createElement("a");
+if(slots){
+ document.title="Voxel Helper · Примерочная";
+ $("header span").textContent="Примерочная · "+items.length+" комплектов";
+ $("#outfit").hidden=false;
+ for(const [key,slot] of Object.entries(slots)){
+  const label=document.createElement("label"),select=document.createElement("select");
+  label.textContent=slot.title;
+  for(const [id,entry] of Object.entries(slot.items))select.add(new Option(entry.title,id));
+  label.append(select);$("#outfit").append(label);pickers[key]=select;
+  select.onchange=()=>{
+   const next=items.find(a=>a.hero===selected.hero && Object.keys(slots).every(k=>a.selection[k]===pickers[k].value));
+   next.frame=selected.frame;
+   show(next,$("section .active"),lowDetail,true);
+  };
+ }
+ unityLink.textContent="Unity ↓";
+ unityLink.title="Файл .vhkscene из соседней папки catalog";
+ $("#outfit").append(unityLink);
+}
+let lowDetail=false;
+const categories=[...new Set(items.map(a=>a.type))];
+for(const type of categories){
+ const b=document.createElement("button");b.textContent=type;$("nav").append(b);
+ b.onclick=()=>{
+  for(const n of $("nav").children)n.classList.toggle("active",n===b);
+  $("section").replaceChildren();
+  const added=new Set();
+  for(const item of items.filter(a=>a.type===type)){
+   if(slots && added.has(item.hero))continue;
+   added.add(item.hero);
+   const row=document.createElement("button"),img=new Image(),label=document.createElement("div"),sub=document.createElement("small");
+   img.src="data:image/png;base64,"+item.preview;label.textContent=item.name;sub.textContent=slots?item.hero:item.id;label.append(sub);
+   row.append(img,label);$("section").append(row);row.onclick=()=>show(item,row);
+  }
+  $("section").firstChild.click();
+ };
+}
+function shader(type,source){
+ const obj=gl.createShader(type);gl.shaderSource(obj,source);gl.compileShader(obj);
+ if(!gl.getShaderParameter(obj,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(obj));return obj;
+}
+let program;
+function init(){
+ program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec2 uv;
+ uniform mat4 model,cam;out vec2 v;out vec3 normal;
+ void main(){gl_Position=cam*model*vec4(p,1.);normal=mat3(model)*n;v=uv;}`));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;uniform sampler2D atlas;uniform float glow;in vec2 v;in vec3 normal;out vec4 outColor;
+ void main(){vec3 N=normalize(normal);float k=.68+.41*max(0.,dot(N,normalize(vec3(.4,.9,.55))))+.12*max(0.,-N.x);
+ outColor=vec4(texture(atlas,v).rgb*mix(k,1.4,glow),1.);}`));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+}
+async function show(item,row,low=false,keep=false){
+ lowDetail=low;
+ if(slots){
+  for(const [key,picker] of Object.entries(pickers))picker.value=item.selection[key];
+  unityLink.download=item.id+(low?".lod1":"")+".vhkscene";
+  unityLink.href="catalog/"+unityLink.download;
+ }
+ const modelData=low?item.lod:item;
+ const detail=$("#detail");
+ detail.hidden=!item.lod;
+ detail.textContent=low?"Показать оригинал":"Показать LOD 1";
+ detail.onclick=()=>show(item,row,!low,true);
+ const previousClip=keep?clips.value:null;
+ const token=++version;
+ for(const n of $("section").children)n.classList.toggle("active",n===row);
+ selected=item;if(!keep)reset();draw=null;clean();clean=()=>{};
+ $("h1").textContent=item.name;
+ $("#meta").textContent=modelData.triangles.toLocaleString("ru")+" треуг."+(item.lod?(low?" · LOD 1":" · Оригинал")+" · экономия "+Math.round(100*(1-item.lod.triangles/item.triangles))+"% на LOD 1":"")+" · Seed "+item.seed+(item.rarity?" · "+item.rarity:"");
+ const bytes=Uint8Array.from(atob(modelData.bytes),c=>c.charCodeAt(0));
+ if(url)URL.revokeObjectURL(url);
+ $("#save").href=url=URL.createObjectURL(new Blob([bytes],{type:"model/gltf-binary"}));$("#save").download=item.id+(low?".lod1.glb":".glb");
+ const still=$("#still");still.src="data:image/png;base64,"+modelData.preview;still.hidden=false;canvas.hidden=true;
+ for(const e of [clips,pause,timeline])e.hidden=true;
+ try{
+  if(!gl)throw Error("WebGL 2");
+  if(!program)init();
+  const length=new DataView(bytes.buffer).getUint32(12,true);
+  const data=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+length)));
+  function view(i){const v=data.bufferViews[i],a=28+length+v.byteOffset;return bytes.subarray(a,a+v.byteLength)}
+  function floats(i){const a=view(data.accessors[i].bufferView);return new Float32Array(bytes.buffer,a.byteOffset,a.length/4)}
+  const bitmap=await createImageBitmap(new Blob([view(data.images[0].bufferView)],{type:"image/png"}));
+  if(version!==token){bitmap.close();return}
+  const texture=gl.createTexture(),buffers=[],arrays=[];
+  clean=()=>{gl.deleteTexture(texture);buffers.forEach(b=>gl.deleteBuffer(b));arrays.forEach(a=>gl.deleteVertexArray(a))};
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);bitmap.close();
+  for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,gl.NEAREST);
+  function bind(i,target){
+   const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,view(data.accessors[i].bufferView),gl.STATIC_DRAW);
+  }
+  const parts=data.meshes.map(m=>{
+   const p=m.primitives[0],vao=gl.createVertexArray();arrays.push(vao);gl.bindVertexArray(vao);
+   ["POSITION","NORMAL","TEXCOORD_0"].forEach((key,i)=>{
+    bind(p.attributes[key],gl.ARRAY_BUFFER);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,0,0);
+   });
+   bind(p.indices,gl.ELEMENT_ARRAY_BUFFER);
+   return {vao,idx:data.accessors[p.indices],pos:data.accessors[p.attributes.POSITION],neon:data.materials[p.material].name==="neon"};
+  });
+  const lo=[Infinity,Infinity,Infinity],hi=lo.map(v=>-v);
+  function bounds(i,parent){
+   const n=data.nodes[i],p=parent.map((v,k)=>v+(n.translation?.[k]??0)),a=parts[n.mesh]?.pos;
+   if(a)p.forEach((v,k)=>{lo[k]=Math.min(lo[k],a.min[k]+v);hi[k]=Math.max(hi[k],a.max[k]+v)});
+   for(const c of n.children??[])bounds(c,p);
+  }
+  bounds(0,[0,0,0]);
+  const {center,extent}=item.frame??={center:lo.map((v,k)=>(v+hi[k])/2),extent:Math.max(...hi.map((v,k)=>v-lo[k]))};
+  const animations=(data.animations??[]).map(c=>c.channels.map(ch=>{
+   const s=c.samplers[ch.sampler],times=floats(s.input);
+   return {times,out:floats(s.output),...ch.target};
+  }));
+  clips.replaceChildren();
+  for(const c of data.animations??[])clips.add(new Option(c.name));
+  for(const e of [clips,pause,timeline])e.hidden=!animations.length;
+  if(keep && previousClip)clips.value=previousClip;
+  if(!keep){position=0;play(true)}
+  const loc=n=>gl.getUniformLocation(program,n),cam=loc("cam"),model=loc("model"),glow=loc("glow");
+  draw=dt=>{
+   const tracks=animations[clips.selectedIndex]??[];
+   if(tracks.length && running)position=(position+dt/tracks[0].times.at(-1))%1;
+   timeline.value=position;
+   const pose=[];
+   for(const {node,path,times,out} of tracks){
+    const f=position*(times.length-1),k=Math.min(times.length-2,Math.floor(f)),d=path==="rotation"?4:3;
+    (pose[node]??={})[path]=Array.from({length:d},(_,j)=>out[k*d+j]*(1-f+k)+out[(k+1)*d+j]*(f-k));
+   }
+   const w=Math.round(canvas.clientWidth*devicePixelRatio),h=Math.round(canvas.clientHeight*devicePixelRatio);
+   if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
+   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   const scale=(item.type==="Локации"?1.24:1.55)*zoom/extent;
+   const camera=new DOMMatrix().scaleSelf(scale*Math.min(1,h/w),scale*Math.min(1,w/h),-.35/extent)
+    .rotateSelf(el,0,0).rotateSelf(0,az,0).translateSelf(...center.map(v=>-v));
+   gl.uniformMatrix4fv(cam,false,camera.toFloat32Array());
+   function visit(i,parent){
+    const n=data.nodes[i],p=pose[i],mat=parent.translate(...(p?.translation??n.translation??[0,0,0]));
+    if(p?.rotation){const [x,y,z,q]=p.rotation,r=Math.hypot(x,y,z);if(r>1e-8)mat.rotateAxisAngleSelf(x,y,z,360*Math.atan2(r,q)/Math.PI)}
+    const part=parts[n.mesh];
+    if(part){gl.uniformMatrix4fv(model,false,mat.toFloat32Array());gl.uniform1f(glow,part.neon?1:0);gl.bindVertexArray(part.vao);gl.drawElements(gl.TRIANGLES,part.idx.count,part.idx.componentType,0)}
+    for(const c of n.children??[])visit(c,mat);
+   }
+   visit(0,new DOMMatrix());
+  };
+  canvas.hidden=false;still.hidden=true;$("#hint").textContent="Потяните для поворота · Колесо для масштаба";
+  draw(0);document.body.dataset.ready=item.id+(low?".lod1":"");
+ }catch(error){draw=null;console.error(error);canvas.hidden=true;still.hidden=false;$("#hint").textContent="Статичный кадр · Для 3D нужен WebGL 2"}
+}
+function tick(t){if(draw)draw(Math.min(.1,(t-last)/1000));last=t;requestAnimationFrame(tick)}
+$("nav").firstChild.click();requestAnimationFrame(tick);
+</script></html>

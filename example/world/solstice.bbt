@@ -1,0 +1,11 @@
+model solstice
+palette primary #354362 secondary #7B91B1 dark #161C32 light #FFE8BB accent #D89246 glow #41F4EE prop #96264B
+group Body 0 0 0
+box Body mount -2 0 -1 4 4 2 accent
+box Body halo -1 3 -2 2 5 3 light
+box Body tip -1 8 -1 2 3 2 glow neon
+boxm Body ray 4 1 -2 2 4 3 accent
+boxm Body raytip 5 5 -1 1 3 1 light
+boxm Body fin 9 0 -1 2 6 2 accent
+boxm Body peak 10 6 -1 1 3 2 glow neon
+boxm Body cross 2 3 -1 2 1 1 glow neon

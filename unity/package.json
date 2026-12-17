@@ -1,0 +1,8 @@
+{
+  "name": "com.kxtfn.voxel-helper",
+  "displayName": "Voxel Helper",
+  "version": "0.2.0",
+  "unity": "6000.0",
+  "description": "Import Voxel Helper scenes, clips and effects and assemble prefabs.",
+  "license": "MIT"
+}

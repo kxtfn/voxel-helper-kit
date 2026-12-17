@@ -1,0 +1,8 @@
+model basalt
+palette primary #39405B secondary #667897 dark #181D35 accent #C48A49 light #FFE09E glow #4AF6DB prop #87315C
+group Body 0 0 0
+box Body slab -8 0 -8 16 2 16 dark
+box Body top -8 2 -8 16 1 16 primary
+box Body inlay -6 3 -6 12 1 12 primary+
+boxm Body pin 6 3 -7 1 1 1 accent
+boxm Body pin2 6 3 6 1 1 1 accent

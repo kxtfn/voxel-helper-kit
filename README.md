@@ -1,5 +1,11 @@
 # voxel-helper-kit
 
+**Примерочная.** Смена шлема и предмета в руке с экспортом GLB и Unity описана в [руководстве по сборке](docs/generation.md). Запуск через `node tools/wardrobe.mjs`.
+
+**Подземелья и противники.** [План этажа, бестиарий и детализация](docs/generation.md). После сборки каталога выполните `node tools/dungeon_editor.mjs catacombs` и откройте `out/export/DungeonEditor.html`.
+
+**Коллекция для ARPG.** [Сборка персонажей, щитов, локаций и автономной галереи](docs/generation.md). Выполните `node tools/catalog.mjs --all`, затем `node tools/gallery.mjs`.
+
 **Всплески для Unity.** [Сборка, настройка и привязка к Pulse](docs/effects.md). Команда `node tools/effects.mjs --all` создаёт ауру и два всплеска со шлейфами.
 
 **Четыре клипа на одной модели.** Соберите `node tools/catalog.mjs champion`. [Как настроить анимации](docs/joints.md#набор-клипов).

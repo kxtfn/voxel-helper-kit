@@ -1,0 +1,112 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Helper · План подземелья</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:4vw;color:#192638;font:16px/1.5 system-ui;background:#fafbfc}
+header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}
+small{font-weight:bold;letter-spacing:2px;color:#007869}h1{margin:4px 0 16px;font-size:clamp(26px,4vw,42px)}
+button,input,label{font:inherit;border:1px solid #d6dee6;background:white;padding:8px 14px;border-radius:9px;cursor:pointer;color:inherit}
+input{width:125px}button:hover,label:hover{border-color:#008775}button:disabled{opacity:.42;cursor:default}
+.primary,[aria-pressed=true]{background:#19304b;color:white}main{background:white;border:1px solid #dde4ea;border-radius:16px;padding:18px;margin:12px 0}
+#board{overflow:auto;max-height:62vh;margin:16px 0;background:#f4f7fa;border-radius:10px}
+canvas{display:block;margin:auto;cursor:crosshair}#status{margin-right:auto;font-weight:600}p{color:#53677b}code{overflow-wrap:anywhere}
+</style>
+<header><div><small>VOXEL HELPER / КАРТОГРАФИЯ</small><h1></h1></div>
+<nav>Сид <input type=number id=seed aria-label="Сид"><button id=regen>Сгенерировать</button></nav></header>
+<main><nav id=tools></nav><div id=board><canvas></canvas></div>
+<footer><span id=status role=status></span><button id=undo>Отменить</button>
+<label>Открыть JSON<input type=file hidden accept=".json" id=open></label><button class=primary id=save>Сохранить JSON</button></footer></main>
+<p>Выбери инструмент и нажми на клетку. Повторный клик снимает декор или врага. Для переноса входа или выхода выбери свободную плитку. Бирюзовая линия показывает кратчайший путь до босса. Декор перекрывает проход.</p>
+<p>Положи сохранённый план в корень проекта и выполни команду для сборки в отдельную папку <b>custom/catalog</b>.</p><code></code>
+<script>
+/*PLANNER*/
+const {id,job}=/*JOB*/;
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const filename=id+'.plan.json',stack=[],size=28;
+$('h1').textContent=job.title||id;
+$('code').textContent='node tools/dungeon_editor.mjs '+id+' --build '+filename;
+$('#seed').value=job.seed;
+let plan=job.plan??planDungeon(job),mode='floor',left,top;
+const pens={floor:'Пол',erase:'Ластик',start:'Вход',exit:'Босс',accents:'Декор',encounters:'Враг'};
+for(const [key,name] of Object.entries(pens)){
+  const b=document.createElement('button');b.textContent=name;b.dataset.key=key;
+  b.onclick=()=>{mode=key;select()};$('#tools').append(b);
+}
+function select(){for(const b of $('#tools').children)b.setAttribute('aria-pressed',String(b.dataset.key===mode))}
+function bounds(p){
+  const xs=p.floor.map(a=>a[0]),zs=p.floor.map(a=>a[1]);
+  const x=Math.min(...xs)-2,z=Math.min(...zs)-2,w=Math.max(...xs)-x+3,h=Math.max(...zs)-z+3;
+  if(w>512||h>512||w*h>40000)throw Error('Карта слишком велика для холста');
+  return [x,z,w,h];
+}
+function draw(){
+  const [x,z,w,h]=bounds(plan);left=x;top=z;
+  canvas.width=w*size;canvas.height=h*size;
+  const X=i=>(i-x)*size+size/2,Y=j=>(j-z)*size+size/2;
+  ctx.fillStyle='#ced9e3';
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)ctx.fillRect(i*size+13,j*size+13,2,2);
+  ctx.fillStyle='#2e435c';
+  for(const [i,j] of plan.floor)ctx.fillRect(X(i)-13,Y(j)-13,26,26);
+  const status=$('#status');
+  try{
+    const path=inspectPlan(plan);
+    ctx.strokeStyle='#5de8cb';ctx.lineWidth=4;ctx.beginPath();
+    for(const [i,j] of path)ctx.lineTo(X(i),Y(j));ctx.stroke();
+    status.textContent=plan.floor.length+' плиток   ·   '+(path.length-1)+' шагов   ·   врагов с боссом '+(plan.encounters.length+1);
+    status.style.color='#007869';$('#save').disabled=false;
+  }catch{
+    status.textContent='Проход разорван. Соедини все свободные плитки.';status.style.color='#bf352c';$('#save').disabled=true;
+  }
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 14px system-ui';
+  function mark([i,j],color,s){
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(i),Y(j),11,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#152035';ctx.fillText(s,X(i),Y(j));
+  }
+  mark(plan.start,'#60ebc6','В');mark(plan.exit,'#ffb25a','Б');
+  for(const p of plan.accents)mark(p,'#b3c2d5','◆');
+  for(const p of plan.encounters)mark(p,'#ff878c','×');
+  $('#undo').disabled=!stack.length;
+}
+function apply(next){
+  try{bounds(next)}catch(e){alert(e.message);return}
+  stack.push(plan);if(stack.length>100)stack.shift();plan=next;draw();
+}
+canvas.onclick=e=>{
+  const p=[left+Math.floor(e.offsetX/size),top+Math.floor(e.offsetY/size)];
+  const same=a=>String(a)===String(p),other=a=>!same(a);
+  if(same(plan.start)||same(plan.exit)||p.some(n=>Math.abs(n)>4096))return;
+  const a=structuredClone(plan);
+  if(mode==='floor'){
+    if(a.floor.some(same)||a.floor.length>=4096)return;
+    a.floor.push(p);
+  }else{
+    if(!a.floor.some(same))return;
+    if(mode==='start'||mode==='exit'){
+      if(a.accents.some(same)||a.encounters.some(same))return;
+      a[mode]=p;
+    }else{
+      for(const key of ['accents','encounters'])a[key]=a[key].filter(other);
+      if(mode==='erase')a.floor=a.floor.filter(other);
+      else if(!plan[mode].some(same))a[mode].push(p);
+    }
+  }
+  apply(a);
+};
+$('#undo').onclick=()=>{if(stack.length){plan=stack.pop();draw()}};
+$('#regen').onclick=()=>{
+  const seed=$('#seed').valueAsNumber;
+  if(!Number.isSafeInteger(seed))return alert('Нужен целый сид');
+  apply(planDungeon({...job,seed}));
+};
+$('#open').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text()),p=data.plan??data;inspectPlan(p);apply(p)}
+  catch{alert('Проверь формат плана, метки и связность пола.')}finally{e.target.value=''}
+};
+$('#save').onclick=()=>{
+  inspectPlan(plan);
+  const a=document.createElement('a');a.download=filename;
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(plan)+'\n'],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+select();draw();
+</script></html>

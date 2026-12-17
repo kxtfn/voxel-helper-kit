@@ -1,0 +1,6 @@
+{
+  "name": "VoxelHelper.Editor",
+  "rootNamespace": "VoxelHelper.Editor",
+  "references": ["VoxelHelper.Runtime"],
+  "includePlatforms": ["Editor"]
+}

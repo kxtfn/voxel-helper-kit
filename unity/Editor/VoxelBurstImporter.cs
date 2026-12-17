@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 
 namespace VoxelHelper.Editor
 {
-    [ScriptedImporter(2, "vhkfx")]
+    [ScriptedImporter(3, "vhkfx")]
     public sealed class VoxelBurstImporter : ScriptedImporter
     {
 #pragma warning disable CS0649
@@ -22,7 +22,15 @@ namespace VoxelHelper.Editor
             var data = JsonUtility.FromJson<Burst>(File.ReadAllText(ctx.assetPath));
             if (data == null || data.schema != 1 || data.frames == null || data.frames.Length == 0 || data.fps <= 0)
                 throw new InvalidDataException(ctx.assetPath + ": invalid VFX data");
-            var shader = Shader.Find("VoxelHelper/Burst");
+            // Wait for the shader artifact when packages and effects arrive together.
+            string shaderPath = AssetDatabase.GUIDToAssetPath("2989dbe41ec16fbd67445db0d6fa95ff");
+            Shader shader = null;
+            if (!string.IsNullOrEmpty(shaderPath))
+            {
+                ctx.DependsOnArtifact(shaderPath);
+                shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath);
+            }
+            if (!shader) shader = Shader.Find("VoxelHelper/Burst");
             if (!shader) throw new InvalidDataException(ctx.assetPath + ": import VoxelBurst.shader first");
             ctx.DependsOnSourceAsset(AssetDatabase.GetAssetPath(shader));
             var material = new Material(shader) { name = data.id + "_light" };
