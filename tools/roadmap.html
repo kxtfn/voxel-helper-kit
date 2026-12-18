@@ -16,6 +16,7 @@ h3{font-size:22px;letter-spacing:-.025em;margin:34px 0 10px}.task{border-top:1px
 footer{margin-top:32px;border-top:1px solid var(--line);padding-top:22px;font-size:14px;justify-content:space-between}#focus{margin-top:20px;padding:15px 20px;border-left:3px solid #1b9685;background:#f3f8f8;max-width:none}
 @media(max-width:780px){header{height:auto;padding:16px 0}nav{gap:12px;margin:0}.hero,.place,.content{grid-template-columns:1fr;gap:18px;padding:22px 0}.hero figure{grid-row:1}figure img{max-height:360px;object-fit:contain}.task summary{grid-template-columns:22px 1fr auto 12px;gap:6px;font-size:14px}.badge{font-size:10px;padding:4px 6px}.content{padding:0 0 16px}.tabs button{padding:8px 10px}#plan{padding-top:24px}}
 @media print{.tools,.tabs,nav,button,details.settings{display:none}.task{break-inside:avoid}figure img{max-height:300px;object-fit:contain}.hero,.place{padding:10px 0}body{font-size:12px}.content{font-size:12px}}
+#lineup{aspect-ratio:auto;object-fit:contain}#figures{padding:32px 0;border-top:1px solid var(--line)}
 </style>
 <header id="top"><svg viewBox="0 0 36 40"><path fill="#24a993" d="M1 10 18 1 35 10 18 19Z"/><path fill="#0c776c" d="M1 13 17 22 17 39 1 30Z"/><path fill="#13263b" d="M20 22 35 13 35 30 20 39Z"/></svg>Voxel Helper<nav><a href="#edges">Грани</a><a href="#world">Локации</a><a href="#plan">План разработки</a></nav></header>
 <main><section class="hero" id="edges"><div><small>Хранитель зари · 3D</small><h1>Острые грани<br>по умолчанию</h1>
@@ -28,11 +29,18 @@ footer{margin-top:32px;border-top:1px solid var(--line);padding-top:22px;font-si
 <pre id="config"></pre><button class="solid" id="save" disabled>Скачать копию настроек</button><output id="status"></output>
 <p>Изменения чисел вступают в силу после сборки. Иллюстрации показывают исходные настройки примера. Для постоянной смены режима перенесите раздел edges в свой конфиг и пересоберите каталог, галерею и примерочные.</p></details></div>
 <figure><img id="knight" alt="Рыцарь с мечом"><figcaption id="caption"></figcaption></figure></section>
+<section id="figures" hidden><small>Примерочная · 16 вариантов</small><h2>Одна броня на четырёх фигурах</h2>
+<p>Слева направо — атлет, тяжеловес, следопыт и дворф. Все показаны в одном масштабе. Скелет, точки крепления и доспехи меняются вместе, клинок сохраняет длину.</p>
+<figure><img id="lineup" alt="Рыцари четырёх телосложений в одном масштабе"></figure>
+<p>В сборке откройте figures/Wardrobe.html. Выберите фигуру, нагрудник и наплечники, затем проверьте клипы движения и удара. Чтобы скачать сцену Unity, оставьте папку catalog рядом с примерочной.</p>
+<pre>node tools/wardrobe.mjs figures
+node tools/lineup.mjs figures figure
+node tools/quality.mjs --fitting figures --all</pre></section>
 <section class="place" id="world"><figure><img id="location" alt="Три яруса цитадели с лестницами"></figure><div><small>Локации · Первый маршрут по высоте</small><h2>Багровая цитадель</h2><p>Генератор размещает площадки, прорезает проходы под лестницы и выводит маршрут по ступеням. У каждой встречи есть координаты для Unity. Последняя площадка предназначена для босса.</p><div class="stats" id="stats"></div>
 <p>В настройках задания citadel можно менять число ярусов, ширину и глубину площадок, высоту подъёма, длину и ширину лестницы, число ступеней и сид. Пока поддерживается линейный подъём. Проверка движения игрового персонажа по коллайдерам ещё впереди.</p><pre>node tools/catalog.mjs citadel
 node tools/quality.mjs citadel</pre></div></section>
-<section id="plan"><small>План разработки · 20 направлений</small><h2>Что ещё предстоит сделать</h2><p>Первые 16 номеров соответствуют исходному плану. Четыре дополнительных направления охватывают бестиарий, переносимость, приложение и проверку в игре. Группы объединены по назначению. Внутри каждого пункта указаны зависимости и критерий готовности.</p>
-<p id="focus"><b>Ближайшая очередь.</b> Проверить новый импорт и освещение в Unity (07–08), посадку брони и действия с оружием (05, 09–10). Параллельно проверить лестницы в движке (14) и разобрать предупреждения о совпадающих поверхностях (16).</p>
+<section id="plan"><small>План разработки · 20 направлений</small><h2>Что ещё предстоит сделать</h2><p>Первые 16 номеров соответствуют исходному плану. Четыре дополнительных направления охватывают бестиарий, переносимость, приложение и проверку экспорта. Группы объединены по назначению. Внутри каждого пункта указаны зависимости и критерий готовности.</p>
+<p id="focus"><b>Ближайшая очередь.</b> Объединить редактирование и просмотр в одном окне, добавить настройку отдельных деталей и историю изменений. Проверить переносимость файлов в Unity и Roblox. Сцены служат только для проверки экспорта.</p>
 <div class="tools"><input type="search" aria-label="Поиск по плану" placeholder="Например, броня или Roblox" id="query"><select id="state" aria-label="Статус"><option value="">Все статусы</option><option>В работе</option><option>Проверить</option><option>Запланировано</option></select><button id="expand">Раскрыть всё</button><button id="print">Печать / PDF</button></div><div id="count" role="status"></div><div id="groups"></div></section></main>
 <footer><span>Voxel Helper · План отражает текущую сборку. Сроки и проценты готовности не оценивались.</span><a href="#top">Наверх ↑</a></footer>
 <script>
@@ -100,6 +108,7 @@ $("save").onclick=()=>{
   link.href=URL.createObjectURL(new Blob([JSON.stringify({...project,edges},null,2)+"\n"],{type:"application/json"}));
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
+if(data.lineup){$("figures").hidden=false;$("lineup").src=data.lineup}
 $("location").src=data.levelImage;
 for(const [n,label] of [[data.levels,"Ярусов"],[data.stairs,"Лестниц"],[data.route,"Точек пути"]]){
   const item=add($("stats"),"span");add(item,"b",n);item.append(label);

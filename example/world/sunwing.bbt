@@ -1,7 +1,7 @@
 model sunwing
 palette primary #344455 secondary #738595 dark #181F2B light #EBD5A6 accent #C18C45 glow #7AF3EF prop #872139
 group Body 0 0 0
-box Body base -6 -9 -7 12 13 14 primary
+box Body base -6 -9 -7 12 6 14 primary
 box Body shell -7 -3 -8 14 9 16 accent
 box Body mantle -6 0 -9 12 8 18 prop
 box Body flare -3 5 -4 6 8 8 accent

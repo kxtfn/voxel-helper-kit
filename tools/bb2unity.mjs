@@ -53,7 +53,7 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
     for (const name of ["orm", "normal", "emission", "mask"])
       layers[name] = encodePNG(atlas.width, atlas.height, maps[name]).toString("base64");
   }
-  return { schema: clips ? 2 : 1, satin, clips, id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
+  return { schema: clips ? 2 : 1, satin, clips, ...(recipe.combat?{combat:recipe.combat}:{}), id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
     png: encodePNG(atlas.width, atlas.height, atlas.rgba).toString("base64") };
 }
 

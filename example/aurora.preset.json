@@ -1,0 +1,408 @@
+{
+  "id": "dawn",
+  "mode": "sharp",
+  "detail": 0.015,
+  "view": "34",
+  "seed": 8,
+  "set": "",
+  "selection": {},
+  "edits": [
+    {
+      "key": "bascinet/Body/visor",
+      "color": "#182F49",
+      "xyz": [
+        -7,
+        0,
+        -7,
+        14,
+        14,
+        14
+      ],
+      "shape": "octagon"
+    },
+    {
+      "key": "bascinet/Body/crest",
+      "color": "#A5C9CD",
+      "xyz": [
+        -6,
+        14,
+        -6,
+        12,
+        2,
+        12
+      ],
+      "copy": {
+        "xyz": [
+          -4,
+          16,
+          -4,
+          8,
+          2,
+          8
+        ],
+        "color": "#182F49",
+        "shape": "octagon"
+      },
+      "shape": "octagon"
+    },
+    {
+      "key": "bascinet/Body/ridge",
+      "color": "#E1B569",
+      "xyz": [
+        -1,
+        16,
+        -7,
+        2,
+        3,
+        14
+      ],
+      "copy": {
+        "xyz": [
+          -1,
+          12,
+          -9,
+          2,
+          5,
+          2
+        ],
+        "color": "#E1B569"
+      }
+    },
+    {
+      "key": "bascinet/Body/plume",
+      "color": "#107779",
+      "xyz": [
+        -2,
+        19,
+        -2,
+        4,
+        8,
+        7
+      ],
+      "copy": {
+        "xyz": [
+          -2,
+          24,
+          5,
+          4,
+          5,
+          10
+        ],
+        "color": "#107779"
+      },
+      "shape": "octagon"
+    },
+    {
+      "key": "bascinet/Body/tail",
+      "color": "#107779",
+      "xyz": [
+        -2,
+        19,
+        13,
+        4,
+        5,
+        6
+      ],
+      "copy": {
+        "xyz": [
+          -2,
+          23,
+          10,
+          4,
+          1,
+          3
+        ],
+        "color": "#107779"
+      }
+    },
+    {
+      "key": "bascinet/Body/fall",
+      "color": "#107779",
+      "xyz": [
+        -2,
+        11,
+        16,
+        4,
+        8,
+        5
+      ],
+      "copy": {
+        "xyz": [
+          -1,
+          5,
+          18,
+          2,
+          6,
+          4
+        ],
+        "color": "#107779"
+      }
+    },
+    {
+      "key": "bascinet/Body/brow",
+      "color": "#E1B569",
+      "xyz": [
+        -8,
+        10,
+        -9,
+        16,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "bascinet/Body/grate",
+      "color": "#0C192D",
+      "copy": {
+        "xyz": [
+          7,
+          6,
+          -3,
+          2,
+          8,
+          5
+        ],
+        "color": "#E1B569"
+      }
+    },
+    {
+      "key": "bascinet/Body/vent",
+      "color": "#0C192D",
+      "copy": {
+        "xyz": [
+          8,
+          14,
+          -2,
+          2,
+          6,
+          4
+        ],
+        "color": "#A5C9CD"
+      }
+    },
+    {
+      "key": "bascinet/Body/eyes",
+      "color": "#6BFFF4",
+      "copy": {
+        "xyz": [
+          9,
+          20,
+          -1,
+          1,
+          3,
+          2
+        ],
+        "color": "#6BFFF4"
+      }
+    },
+    {
+      "key": "lion/Body/guard",
+      "color": "#182F49",
+      "xyz": [
+        -7,
+        -6,
+        -8,
+        14,
+        11,
+        16
+      ],
+      "copy": {
+        "xyz": [
+          -6,
+          -8,
+          -7,
+          12,
+          2,
+          14
+        ],
+        "color": "#A5C9CD",
+        "shape": "octagon"
+      },
+      "shape": "octagon"
+    },
+    {
+      "key": "lion/Body/crown",
+      "color": "#107779",
+      "xyz": [
+        -6,
+        5,
+        -7,
+        12,
+        4,
+        14
+      ],
+      "copy": {
+        "xyz": [
+          -5,
+          9,
+          -6,
+          10,
+          1,
+          12
+        ],
+        "color": "#E1B569",
+        "shape": "octagon"
+      },
+      "shape": "octagon"
+    },
+    {
+      "key": "lion/Body/lower",
+      "color": "#0C192D",
+      "xyz": [
+        -5,
+        -12,
+        -6,
+        10,
+        4,
+        12
+      ],
+      "copy": {
+        "xyz": [
+          -5,
+          10,
+          -6,
+          10,
+          5,
+          12
+        ],
+        "color": "#182F49",
+        "shape": "dome"
+      },
+      "shape": "octagon"
+    },
+    {
+      "key": "lion/Body/hem",
+      "color": "#E1B569",
+      "xyz": [
+        -8,
+        -5,
+        -9,
+        16,
+        2,
+        18
+      ],
+      "copy": {
+        "xyz": [
+          -3,
+          -3,
+          -9,
+          6,
+          6,
+          1
+        ],
+        "color": "#E1B569",
+        "shape": "ring",
+        "wall": 1
+      },
+      "shape": "octagon"
+    },
+    {
+      "key": "cuirass/Body/breast",
+      "color": "#A5C9CD",
+      "shape": "octagon"
+    },
+    {
+      "key": "cuirass/Body/chest",
+      "color": "#182F49",
+      "shape": "octagon"
+    },
+    {
+      "key": "cuirass/Body/star",
+      "color": "#E1B569",
+      "xyz": [
+        2,
+        7,
+        -12,
+        3,
+        2,
+        2
+      ],
+      "copy": {
+        "xyz": [
+          5,
+          9,
+          -12,
+          3,
+          2,
+          2
+        ],
+        "color": "#E1B569"
+      }
+    },
+    {
+      "key": "cuirass/Body/heart",
+      "color": "#107779",
+      "xyz": [
+        -2,
+        6,
+        -12,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "key": "cuirass/Body/stone",
+      "color": "#6BFFF4",
+      "xyz": [
+        -1,
+        6,
+        -13,
+        2,
+        4,
+        1
+      ]
+    },
+    {
+      "key": "oathbound/Body/scarf",
+      "color": "#107779"
+    },
+    {
+      "key": "oathbound/Body/tabard",
+      "color": "#107779"
+    },
+    {
+      "key": "mantle/Body/fold",
+      "color": "#107779"
+    },
+    {
+      "key": "mantle/Body/fall",
+      "color": "#107779"
+    },
+    {
+      "key": "mantle/Body/hem",
+      "color": "#107779"
+    },
+    {
+      "key": "mantle/Body/tail",
+      "color": "#107779"
+    },
+    {
+      "key": "mantle/Body/stripe",
+      "color": "#107779"
+    },
+    {
+      "key": "bascinet/Body/mask",
+      "shape": "octagon"
+    },
+    {
+      "key": "bascinet/Body/slit",
+      "xyz": [
+        -6,
+        7,
+        -8,
+        12,
+        3,
+        1
+      ]
+    },
+    {
+      "key": "cuirass/Body/belly",
+      "shape": "octagon"
+    },
+    {
+      "key": "cuirass/Body/lip",
+      "shape": "octagon"
+    }
+  ]
+}

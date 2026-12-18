@@ -6,7 +6,8 @@ namespace VoxelHelper
     public sealed class VoxelBurst : MonoBehaviour
     {
         [HideInInspector] public Mesh[] frames;
-        [HideInInspector] public int fps;
+        [HideInInspector] public int fps, warningFrames;
+        public bool WarningActive => warningFrames > 0 && previous < warningFrames;
         public bool loop;
         [HideInInspector] public float trailStart, trailEnd, trailWidth, trailSeconds;
         [HideInInspector] public Color trailColor;

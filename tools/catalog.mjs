@@ -1,3 +1,5 @@
+import { combatProfile } from "./combat.mjs";
+import { physique } from "./physique.mjs";
 import { distantScene } from "./lod.mjs";
 // Static asset assemblies. All placement coordinates are in project grid units.
 import { generateLayouts } from "./generation.mjs";
@@ -23,7 +25,7 @@ const vec = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 const shift = v => translation(...v);
 const origin = [0, 0, 0];
 
-export function loadCatalog(cfgOrPath) {
+export function loadCatalog(cfgOrPath,transformSource) {
   const cfg = configOf(cfgOrPath), file = cfg.paths.catalog;
   const fail = msg => { throw new Error(file + ": " + msg); };
   let data;
@@ -49,7 +51,8 @@ export function loadCatalog(cfgOrPath) {
     if (!Object.hasOwn(models, id) || !def || !valid(def.kind) || typeof def.file !== "string")
       fail(id + ": expected model with kind and file");
     const path = resolve(dirname(file), def.file);
-    const source = parseBBT(readText(path), path);
+    const text=readText(path);
+    const source = parseBBT(transformSource?transformSource(id,text):text,path);
     if (source.id !== id) fail(id + ": model id mismatch in " + path);
     const subdivision = def.subdivision ?? 1;
     if (!Number.isSafeInteger(subdivision) || subdivision < 1)
@@ -109,6 +112,8 @@ export function loadCatalog(cfgOrPath) {
         clip.motion.push({ group:t.group, times, ...(t.degrees ?
           { direction:t.direction, degrees:[0,0] } : { deltas:[origin,origin] }) });
       }
+      const combat=cfg.generation.jobs?.[id]?.combat;
+      if(combat!==undefined)scene.combat=combatProfile(scene,combat,msg=>fail(id+" combat: "+msg));
       scene.motion = scene.clips[0].motion;
       scene.clipName = scene.clips[0].name;
       return scene;
@@ -124,7 +129,7 @@ export function loadCatalog(cfgOrPath) {
       if (!valid(name) || placed.has(name) || !valid(asset) || !vec(at) || !Number.isInteger(yaw / 90))
         fail(label + "expected unique name, asset, xyz position and yaw in quarter turns");
       const { def, recipe, boxes } = model(asset);
-      const fit = entry.fit ?? [1,1,1];
+      let fit = entry.fit ?? [1,1,1];
       if (!vec(fit) || fit.some(n=>n<=0)) fail(label+"fit expects three positive factors");
       let parts = boxes;
       if (entry.colors !== undefined) {
@@ -134,6 +139,16 @@ export function loadCatalog(cfgOrPath) {
         const tinted = posedBoxes({...recipe,palette:{...recipe.palette,...entry.colors}});
         parts = boxes.map((b,i)=>({...b,color:tinted[i].color}));
       }
+      let rig;
+      if(entry.physique!==undefined){
+        const profiles=cfg.generation.physiques??{};
+        if(!Object.hasOwn(profiles,entry.physique))fail(label+"unknown physique "+entry.physique);
+        const profile=profiles[entry.physique];
+        const rigSpec=cfg.generation.rigs?.[asset];
+        if(!rigSpec)fail(label+"missing generation.rigs."+asset);
+        rig=physique(recipe,def,{...rigSpec,scales:profile},msg=>fail(label+entry.physique+": "+msg));
+        parts=parts.map(rig.resize);
+      }
       const factor = entry.scale ?? 1;
       if (!Number.isFinite(factor) || factor <= 0) fail(label + "scale must be positive");
       const step = recipe.grid * factor;
@@ -141,9 +156,10 @@ export function loadCatalog(cfgOrPath) {
       if (attach !== undefined) {
         const [target, socket, ...extra] = String(attach).split(".");
         const host = placed.get(target);
-        const pin = host?.def.sockets?.[socket];
+        const pin = host?.sockets?.[socket];
         if (!pin || extra.length || !def.slot || def.slot !== pin.slot || occupied.has(attach))
           fail(label + "missing, incompatible or occupied socket " + attach);
+        if(pin.stretch)fit=fit.map((v,k)=>v*pin.stretch[yaw%180 && k!==1?2-k:k]);
         occupied.add(attach);
         base = mulCF(host.matrix, shift(pin.at.map((n,k) => n * host.step * host.fit[k])));
         parent = target + "." + pin.group;
@@ -160,7 +176,7 @@ export function loadCatalog(cfgOrPath) {
         matrix = mulCF(matrix, shift(path[0]));
       }
       if (attach !== undefined) matrix = mulCF(matrix, shift((def.anchor ?? origin).map((n,k) => -n * step * fit[k])));
-      placed.set(name, { matrix, def, step, fit });
+      placed.set(name, { matrix, sockets:rig?.sockets??def.sockets, step, fit });
       const pose = overrides ? overrides[name] : entry.pose;
       if (pose !== undefined) {
         const tracks = jointKeys(pose, recipe.groups, matrix, msg => fail(label + msg));
@@ -170,7 +186,7 @@ export function loadCatalog(cfgOrPath) {
           motion.push({ ...t, group: name + "." + t.group });
         }
       }
-      for (const [key, group] of Object.entries(recipe.groups)) {
+      for (const [key, group] of Object.entries(rig?.groups??recipe.groups)) {
         const local = groupParent(recipe, key);
         if (track && !local) motion.push({ group: name + "." + key, ...track });
         const pivot = mulCF(matrix, shift(groupPivot(group, step).map((v,k)=>v*fit[k]))).slice(0, 3).map(n => n / grid);
@@ -194,6 +210,53 @@ export function loadCatalog(cfgOrPath) {
   return { ids, build, records };
 }
 
+export function assetFiles(id,catalog,cfgOrPath,view="34") {
+  const cfg=configOf(cfgOrPath);
+  const scene = catalog.build(id), boxes = scene.restBoxes;
+  const base = cfg.paths.export + "/catalog/" + id;
+  const frame = scene.clipName ? movingBoxes(scene, 0) : boxes;
+  const mesh = buildMesh(scene), camera = viewFor(frame, view);
+  const opts = { width: 720, height: 720, edges: false };
+  const preview = mesh.maps ? studioFrame(mesh, boxes, frame, camera, opts) : null;
+  const files = {
+    [base + ".glb"]: toGLB(scene, { mesh }),
+    [base + ".vhkscene"]: Buffer.from(JSON.stringify(unityScene(scene, cfg, mesh)) + "\n"),
+    [base + ".png"]: preview ? encodePNG(preview.width, preview.height, preview.rgba) : render(frame, camera, opts),
+  };
+  const low = distantScene(scene,cfg);
+  if(low) {
+    const far = buildMesh(low,{texelsPerUnit:2});
+    const detail = unityScene(low,cfg,far);
+    detail.lodScreen = low.screen;
+    files[base+".lod1.glb"]=toGLB(low,{mesh:far});
+    files[base+".lod1.vhkscene"]=Buffer.from(JSON.stringify(detail)+"\n");
+    files[base+".lod1.png"]=far.maps ?
+      encodePNG(opts.width,opts.height,studioFrame(far,low.restBoxes,movingBoxes(low,0),camera,opts).rgba) :
+      render(movingBoxes(low,0),camera,opts);
+  }
+  const record = catalog.records[id];
+  if (record?.plan) {
+    const job = cfg.generation.jobs[id];
+    const unit = cfg.defaultGrid * cfg.unityUnitsPerStud;
+    const unity = ([x,y,z])=>[x,y,-z].map(v=>Number((v*unit).toFixed(7)));
+    const directions = record.kind==="terraces" ? record.route.map(unity) :
+      record.route.map(([x,z])=>unity([x*job.step,job.height,z*job.step]));
+    const spawns = record.spawns.map(s=>({asset:s.asset,position:unity(s.at)}));
+    const sceneFile = JSON.parse(files[base+".vhkscene"].toString());
+    sceneFile.spawns=spawns;
+    sceneFile.route=directions.flat();
+    files[base+".vhkscene"]=Buffer.from(JSON.stringify(sceneFile)+"\n");
+    files[base+".map.json"]=Buffer.from(JSON.stringify({id,plan:record.plan,unit,route:directions,spawns})+"\n");
+  }
+  if (mesh.maps) {
+    for (const layer of ["albedo", "orm", "normal", "emission", "mask"]) {
+      files[base + "." + layer + ".png"] = encodePNG(mesh.atlas.width, mesh.atlas.height,
+        layer === "albedo" ? mesh.atlas.rgba : mesh.maps[layer]);
+    }
+  }
+  return {files,base,blocks:boxes.length,scene,mesh};
+}
+
 export function main(argv, cfgOrPath) {
   let cfg = configOf(cfgOrPath);
   const index=argv.indexOf("--edges");
@@ -211,49 +274,7 @@ export function main(argv, cfgOrPath) {
   if (!ids.length) throw new Error("Usage: node tools/catalog.mjs <id ... | --all> [--check]");
   const stale = [];
   for (const id of ids) {
-    const scene = catalog.build(id), boxes = scene.restBoxes;
-    const base = cfg.paths.export + "/catalog/" + id;
-    const frame = scene.clipName ? movingBoxes(scene, 0) : boxes;
-    const mesh = buildMesh(scene), camera = viewFor(frame, "34");
-    const opts = { width: 720, height: 720, edges: false };
-    const preview = mesh.maps ? studioFrame(mesh, boxes, frame, camera, opts) : null;
-    const files = {
-      [base + ".glb"]: toGLB(scene, { mesh }),
-      [base + ".vhkscene"]: Buffer.from(JSON.stringify(unityScene(scene, cfg, mesh)) + "\n"),
-      [base + ".png"]: preview ? encodePNG(preview.width, preview.height, preview.rgba) : render(frame, camera, opts),
-    };
-    const low = distantScene(scene,cfg);
-    if(low) {
-      const far = buildMesh(low,{texelsPerUnit:2});
-      const detail = unityScene(low,cfg,far);
-      detail.lodScreen = low.screen;
-      files[base+".lod1.glb"]=toGLB(low,{mesh:far});
-      files[base+".lod1.vhkscene"]=Buffer.from(JSON.stringify(detail)+"\n");
-      files[base+".lod1.png"]=far.maps ?
-        encodePNG(opts.width,opts.height,studioFrame(far,low.restBoxes,movingBoxes(low,0),camera,opts).rgba) :
-        render(movingBoxes(low,0),camera,opts);
-      console.log(id+" triangles "+mesh.triangles+" -> "+far.triangles);
-    }
-    const record = catalog.records[id];
-    if (record?.plan) {
-      const job = cfg.generation.jobs[id];
-      const unit = cfg.defaultGrid * cfg.unityUnitsPerStud;
-      const unity = ([x,y,z])=>[x,y,-z].map(v=>Number((v*unit).toFixed(7)));
-      const directions = record.kind==="terraces" ? record.route.map(unity) :
-        record.route.map(([x,z])=>unity([x*job.step,job.height,z*job.step]));
-      const spawns = record.spawns.map(s=>({asset:s.asset,position:unity(s.at)}));
-      const sceneFile = JSON.parse(files[base+".vhkscene"].toString());
-      sceneFile.spawns=spawns;
-      sceneFile.route=directions.flat();
-      files[base+".vhkscene"]=Buffer.from(JSON.stringify(sceneFile)+"\n");
-      files[base+".map.json"]=Buffer.from(JSON.stringify({id,plan:record.plan,unit,route:directions,spawns})+"\n");
-    }
-    if (mesh.maps) {
-      for (const layer of ["albedo", "orm", "normal", "emission", "mask"]) {
-        files[base + "." + layer + ".png"] = encodePNG(mesh.atlas.width, mesh.atlas.height,
-          layer === "albedo" ? mesh.atlas.rgba : mesh.maps[layer]);
-      }
-    }
+    const {files,base,blocks}=assetFiles(id,catalog,cfg);
     for (const [file, bytes] of Object.entries(files)) {
       if (existsSync(file) && readFileSync(file).equals(bytes)) continue;
       if (check) stale.push(file);
@@ -262,7 +283,7 @@ export function main(argv, cfgOrPath) {
         writeFileSync(file, bytes);
       }
     }
-    console.log(base + ": " + boxes.length + " blocks");
+    console.log(base + ": " + blocks + " blocks");
   }
   if (stale.length) throw new Error("Out of date: " + stale.join(", "));
 }

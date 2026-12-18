@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 namespace VoxelHelper.Editor
 {
-    [ScriptedImporter(6, "vhkscene")]
+    [ScriptedImporter(7, "vhkscene")]
     public sealed class VoxelSceneImporter : ScriptedImporter
     {
         // Field names mirror the versioned JSON emitted by bb2unity.
@@ -21,6 +21,7 @@ namespace VoxelHelper.Editor
             public string orm, normal, mask, emission;
             public Joint[] nodes;
             public Motion[] clips;
+            public VoxelCombat.Profile combat;
         }
         [Serializable] sealed class Motion
         {
@@ -232,6 +233,17 @@ namespace VoxelHelper.Editor
                 player.AddClip(clip, clip.name);
                 if (!player.clip) player.clip = clip;
                 player.playAutomatically = true;
+            }
+            if (data.combat != null && data.combat.combo != null && data.combat.combo.Length > 0)
+            {
+                var profile = data.combat;
+                if (!player || !player[profile.idle] || !player[profile.dodge] || !player[profile.hit])
+                    throw new InvalidDataException(ctx.assetPath + ": incomplete combat profile");
+                foreach (var step in profile.combo)
+                    if (step == null || !player[step.clip])
+                        throw new InvalidDataException(ctx.assetPath + ": missing attack clip");
+                player.clip = player[profile.idle].clip;
+                root.AddComponent<VoxelCombat>().profile = profile;
             }
         }
     }

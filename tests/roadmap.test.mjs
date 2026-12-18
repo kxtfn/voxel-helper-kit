@@ -26,7 +26,9 @@ test("Self-contained roadmap switches builds, filters tasks and preserves projec
   assert.match(ids.knight.src,/^data:image\/png;base64,/);
   ids.modes.children[3].onclick();
   assert.match(ids.cmd.textContent,/hero --edges custom$/);
-  ids.state.value="Запланировано";
+  ids.query.value="no-such-item";ids.query.oninput();
+  assert.equal(ids.expand.disabled,true);
+  ids.query.value="";ids.state.value="Проверить";
   ids.state.onchange();
   assert.ok(api.rows.some(r=>r.row.hidden));
   ids.expand.onclick();

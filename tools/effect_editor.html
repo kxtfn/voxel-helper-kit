@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Helper · Мастерская эффектов</title>
+<style>
+*{box-sizing:border-box}body{max-width:1140px;margin:auto;padding:28px;color:#17233a;background:#f6f8fb;font:15px/1.5 system-ui,sans-serif}
+header,nav,.line,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,label{justify-content:space-between}
+small,output{color:#147368;font-weight:650}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:4px 0 16px}
+h2{font-size:17px;margin:0 0 10px}button{border:1px solid #d5deea;background:white;color:inherit;padding:10px 15px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600}
+button:hover{border-color:#128779}button[aria-pressed=true],#save{background:#116c64;color:white;border-color:#116c64}
+main{display:grid;grid-template-columns:1.28fr 1fr;gap:22px;margin-top:22px;align-items:start}
+article,aside{background:white;border-radius:20px;box-shadow:0 4px 22px #19345209;border:1px solid #e4e9f0;padding:24px}
+article{position:sticky;top:14px;padding:12px}canvas{width:100%;display:block;border-radius:12px;background:#141d30}
+.line{padding:10px 3px 0}#time{flex:1;min-width:80px}#clock{font-variant-numeric:tabular-nums}p{color:#58687e;font-size:14px}
+input{accent-color:#11796b;cursor:pointer}input[type=range]{width:100%;margin:1px 0 9px}input[type=color]{height:38px;flex:1;min-width:40px;padding:0;border:0;background:white}
+section{margin-top:16px;border-top:1px solid #e8ecf1;padding-top:14px}#title{font:600 14px monospace;letter-spacing:.02em}
+@media(max-width:780px){main{grid-template-columns:1fr}body{padding:14px}article{position:static}canvas{max-height:58vh;object-fit:contain}}
+</style>
+<header><div><small>VOXEL HELPER   /   VFX</small><h1>Мастерская эффектов</h1></div><nav><button id="json">Скачать effects.json</button><button id="save">Экспорт для Unity ↓</button></nav></header>
+<nav id="list"></nav>
+<main><article><canvas id="screen" aria-label="Просмотр эффекта"></canvas>
+<div class="line"><button id="pause">Пауза</button><input id="time" type="range" min="0" max="1" step=".001" value="0" aria-label="Позиция"><span id="clock"></span></div>
+<div class="line"><button id="impact">К вспышке</button><button id="slow" aria-pressed="false">× 0,25</button><span id="title"></span></div>
+<p>Кадры героя отрендерены заранее. Эффект рисуется поверх них без проверки глубины. В Unity шлейф строится во время движения оружия.</p></article>
+<aside><header><h2 id="name"></h2><button id="reset">Сбросить</button></header>
+<p id="info"></p><div id="colors" class="line"></div><div id="controls"></div>
+<p>Правки остаются на странице до её закрытия. JSON сохраняет весь набор, файл .vhkfx содержит выбранный эффект. Для повторной сборки проекта замените example/world/effects.json сохранённой копией.</p></aside></main>
+<script>
+"use strict";
+/*ENGINE*/
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const canvas=$("screen"),ctx=canvas.getContext("2d");
+canvas.width=canvas.height=data.size;
+const specs=structuredClone(data.specs);
+let item,spec,fx,images,time=0,total=1,playing=true,speed=1,last=0;
+function rebuild(){
+  try{fx=generateEffect(item.id,spec,data.cfg)}
+  catch(e){$("info").textContent=e.message;$("save").disabled=$("json").disabled=true;return}
+  $("save").disabled=$("json").disabled=false;
+  total=fx.loop?spec.seconds:Math.max(item.duration,spec.cue.phase*item.duration+spec.seconds);
+  time=Math.min(time,total);
+  $("info").textContent=spec.cue.scene+" · "+spec.cue.group+" · "+fx.frames.length+" кадров при "+spec.fps+" FPS";
+  if(fx.warningFrames){
+    const hit=spec.cue.phase*item.duration+fx.warningFrames/spec.fps;
+    $("info").textContent+=" · удар через "+hit.toFixed(3)+" с от начала клипа";
+    if(hit>=item.duration)$("info").textContent+=" · удар выходит за пределы клипа";
+  }
+}
+function slider(obj,key,title,min,max,step=1,changed=()=>{}){
+  const label=document.createElement("label"),out=document.createElement("output"),input=document.createElement("input");
+  label.append(title,out,input);$("controls").append(label);
+  input.type="range";input.min=min;input.max=max;input.step=step;input.value=obj[key];out.textContent=obj[key];
+  input.oninput=()=>{obj[key]=input.valueAsNumber;out.textContent=obj[key];changed();rebuild()};
+  return input;
+}
+function heading(text){
+  const h=document.createElement("section"),title=document.createElement("h2");title.textContent=text;h.append(title);$("controls").append(h);
+}
+function choose(next){
+  item=next;spec=specs[item.id];time=0;rebuild();
+  for(const b of $("list").children)b.setAttribute("aria-pressed",String(b.value===item.id));
+  $("name").textContent=item.id;$("title").textContent=spec.cue.clip;
+  images=item.frames.map(src=>{const im=new Image();im.src="data:image/png;base64,"+src;return im});
+  $("colors").replaceChildren();$("controls").replaceChildren();
+  spec.colors.forEach((value,i)=>{
+    const c=document.createElement("input");c.type="color";c.value=value;c.setAttribute("aria-label","Цвет "+(i+1));
+    c.oninput=()=>{spec.colors[i]=c.value;rebuild()};$("colors").append(c);
+  });
+  heading("Форма и частицы");
+  slider(spec,"radius","Радиус",1,Math.max(60,spec.radius));
+  if(fx.loop)slider(spec,"height","Высота",1,Math.max(70,spec.height));
+  slider(spec,"rings","Кольца",fx.warningFrames?1:0,Math.max(5,spec.rings));
+  slider(spec,"sparks","Искры",1,Math.max(100,spec.sparks));
+  slider(spec,"shards","Осколки",0,Math.max(50,spec.shards));
+  const clock={length:Math.round(spec.seconds*spec.fps)};
+  let warning;
+  const length=slider(clock,"length","Длительность, кадров",(spec.warningFrames??0)+2,Math.max(120,clock.length),1,()=>{
+    spec.seconds=clock.length/spec.fps;
+    if(warning)warning.max=clock.length-2;
+  });
+  slider(spec,"seed","Вариант рисунка",0,Math.max(999,spec.seed));
+  if(!fx.loop){
+    heading(fx.warningFrames?"Предупреждение и удар":"Момент удара");
+    slider(spec.cue,"phase",fx.warningFrames?"Начало предупреждения, доля клипа":"Доля клипа",0,.999,.001);
+    if(fx.warningFrames)warning=slider(spec,"warningFrames","До удара, кадров",2,clock.length-2,1,()=>length.min=spec.warningFrames+2);
+  }
+  if(spec.trail){
+    heading("След оружия");
+    const tr=spec.trail;
+    const start=slider(tr,"start","Начало",0,(tr.end-.01).toFixed(2),.01,()=>end.min=(tr.start+.01).toFixed(2));
+    const end=slider(tr,"end","Конец",(tr.start+.01).toFixed(2),1,.01,()=>start.max=(tr.end-.01).toFixed(2));
+    slider(tr,"width","Ширина",.1,12,.1);slider(tr,"seconds","Затухание, с",.01,.6,.01);
+  }
+  $("impact").hidden=!!fx.loop;
+}
+function point(t){
+  const path=item.path,x=Math.max(0,Math.min(1,t/item.duration))*(path.length-1),i=Math.min(path.length-2,Math.floor(x));
+  return path[i].map((v,k)=>v+(path[i+1][k]-v)*(x-i));
+}
+function project(p){
+  const {eye,r,f,u,focal}=item.camera,d=p.map((v,k)=>v-eye[k]);
+  const dot=a=>a[0]*d[0]+a[1]*d[1]+a[2]*d[2],z=focal/dot(f);
+  return [data.size/2+z*dot(r),data.size/2-z*dot(u)];
+}
+function draw(){
+  const t=fx.loop?time%item.duration:Math.min(time,item.duration);
+  const img=images[Math.min(images.length-1,Math.floor(t/item.duration*images.length))];
+  if(!img.complete||!img.naturalWidth)return;
+  ctx.drawImage(img,0,0);
+  const at=fx.loop?0:spec.cue.phase*item.duration,unit=data.cfg.unityUnitsPerStud;
+  const frame=fx.frames[Math.floor((time-at)*fx.fps+1e-8)];
+  const faces=triangles(frame,fx.loop?[0,0,0]:point(at),unit);
+  faces.push(...ribbon(fx.trail,time,item.duration,point,unit));
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  for(const face of faces){
+    ctx.fillStyle=face.color;ctx.globalAlpha=face.additive;ctx.beginPath();
+    face.p.forEach((v,i)=>{const [x,y]=project(v);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});
+    ctx.closePath();ctx.fill();
+  }
+  ctx.restore();$("time").value=time/total;$("clock").textContent=time.toFixed(2)+" с";
+}
+function tick(now){
+  if(playing&&last)time=(time+Math.min(now-last,100)*speed/1000)%total;
+  last=now;draw();requestAnimationFrame(tick);
+}
+function pause(value){playing=!value;$("pause").textContent=playing?"Пауза":"Играть"}
+$("pause").onclick=()=>pause(playing);
+$("time").oninput=()=>{pause(true);time=$("time").valueAsNumber*total};
+$("impact").onclick=()=>{pause(true);time=spec.cue.phase*item.duration+(1+(fx.warningFrames??0))/spec.fps};
+$("slow").onclick=()=>{speed=speed===1 ? .25 : 1;$("slow").setAttribute("aria-pressed",String(speed!==1))};
+$("reset").onclick=()=>{specs[item.id]=structuredClone(data.specs[item.id]);choose(item)};
+function download(name,text){
+  const link=document.createElement("a");link.download=name;
+  link.href=URL.createObjectURL(new Blob([text+"\n"],{type:"application/json"}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$("save").onclick=()=>download(item.id+".vhkfx",JSON.stringify(fx));
+$("json").onclick=()=>download("effects.json",JSON.stringify(specs,null,2));
+for(const entry of data.items){
+  const b=document.createElement("button");b.value=entry.id;b.textContent=entry.id;b.onclick=()=>choose(entry);$("list").append(b);
+}
+choose(data.items.at(-1));requestAnimationFrame(tick);
+</script></html>

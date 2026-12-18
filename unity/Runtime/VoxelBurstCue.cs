@@ -43,7 +43,18 @@ namespace VoxelHelper
             ribbon.Clear();
         }
 
-        void OnDisable() => ClearTrail();
+        VoxelBurst warning;
+        public event System.Action<VoxelBurst> Spawned;
+        void CancelWarning()
+        {
+            if (warning && warning.WarningActive)
+            {
+                warning.gameObject.SetActive(false);
+                Destroy(warning.gameObject);
+            }
+            warning = null;
+        }
+        void OnDisable() { CancelWarning(); ClearTrail(); }
 
         void OnDestroy()
         {
@@ -93,6 +104,7 @@ namespace VoxelHelper
             if (!Application.isPlaying || !player || !effect || effect.loop || string.IsNullOrEmpty(effect.clipName)) return;
             last = -1f;
             ClearTrail();
+            CancelWarning();
             player.Stop();
             if (player.Play(effect.clipName) && player.clip && player.clip.name != effect.clipName)
                 player.PlayQueued(player.clip.name, QueueMode.CompleteOthers);
@@ -102,13 +114,14 @@ namespace VoxelHelper
         {
             if (!effect || effect.loop || string.IsNullOrEmpty(effect.clipName))
             {
-                if (bound) ClearTrail();
+                if (bound) { CancelWarning(); ClearTrail(); }
                 bound = null;
                 return;
             }
             if (bound != effect)
             {
                 ClearTrail();
+                CancelWarning();
                 bound = effect;
                 last = -1f;
                 if (!joint || joint.name != effect.jointName)
@@ -122,18 +135,21 @@ namespace VoxelHelper
             }
             if (!joint || !player.IsPlaying(effect.clipName))
             {
+                CancelWarning();
                 if (ribbon) ribbon.emitting = false;
                 last = -1f;
                 return;
             }
             float tNow = player[effect.clipName].normalizedTime;
-            if (tNow < last) { last = -1f; ClearTrail(); }
+            if (tNow < last) { CancelWarning(); last = -1f; ClearTrail(); }
             TrackHand(Mathf.Repeat(tNow,1f));
             if (Mathf.FloorToInt(tNow - effect.phase) > Mathf.FloorToInt(last - effect.phase) && tNow >= effect.phase)
             {
                 var spawned = Instantiate(effect, joint.TransformPoint(effect.offset), transform.rotation);
+                if (effect.warningFrames > 0) warning = spawned;
                 if (target) StartCoroutine(Fly(spawned, target));
                 spawned.transform.localScale = Vector3.Scale(transform.lossyScale, effect.transform.localScale);
+                Spawned?.Invoke(spawned);
             }
             last = tNow;
         }

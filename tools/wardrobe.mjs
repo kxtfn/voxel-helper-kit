@@ -16,6 +16,15 @@ export function outfits(cfgOrPath,set="wardrobe") {
     if(base?.kind!=="loadout")fail("invalid hero "+hero);
     let variants=[{id:hero,parts:base.parts,selection:{}}];
     for(const [key,slot] of Object.entries(slots)){
+      if(slot?.type==="physique"){
+        if(!base.parts.some(p=>p.name===slot.target)||!Object.keys(slot.items??{}).length)fail("invalid physique selector "+key);
+        variants=variants.flatMap(v=>Object.entries(slot.items).map(([profile,option])=>{
+          if(!option?.title||!Object.hasOwn(cfg.generation.physiques??{},profile))fail("invalid physique "+profile);
+          return {...v,id:v.id+"-"+profile,selection:{...v.selection,[key]:profile},
+            parts:v.parts.map(p=>p.name===slot.target?{...p,physique:profile}:p)};
+        }));
+        continue;
+      }
       const targets=slot?.targets??[key];
       const part=base.parts.find(p=>p.name===key);
       if(!Array.isArray(targets)||!targets.includes(key)||targets.some(t=>!base.parts.some(p=>p.name===t&&p.attach)))fail(hero+": invalid targets for "+key);

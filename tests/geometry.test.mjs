@@ -15,7 +15,7 @@ test("Camera handles animated bounds larger than the spread argument limit", () 
 });
 
 const source = (...lines) => bbt("model sample", "palette primary #8899AA", "group Body 0 0 0", ...lines);
-for (const kind of ["ellipsoid", "dome", "cylinder", "taper", "arch", "ring"]) {
+for (const kind of ["octagon","ellipsoid", "dome", "cylinder", "taper", "arch", "ring"]) {
   test(kind + " is symmetric, compact, non-overlapping and reproducible", () => {
     const hollow = kind === "arch" || kind === "ring";
     const text = source(kind + " Body test -5 0 0 11 8 6 primary" + (hollow ? " 2" : "") + " neon");

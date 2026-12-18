@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Helper · Предметы</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1280px;padding:24px 32px 48px;background:#f6f7fa;color:#17233a;font:15px/1.45 system-ui,sans-serif}
+header,nav,.bar,.row,.types,.picks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,.row{justify-content:space-between}small,.muted,output{color:#56667c;font-size:13px}
+header{margin-bottom:26px}header b{font-size:13px;color:#0f7265;letter-spacing:.08em}h1{font-size:clamp(24px,4vw,36px);line-height:1.1;margin:8px 0 0;letter-spacing:-.04em}
+a,button,input,select{border:1px solid #d5deea;background:white;color:inherit;padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}
+input{cursor:text;min-width:16ch;flex:1}button,a{text-decoration:none;font-weight:600}a:hover,button:hover{border-color:#12756c}
+main{display:grid;grid-template-columns:1fr minmax(305px,31%);gap:24px;align-items:start}
+.types{margin:16px 0 12px;gap:8px}.types button,.picks button{font-size:13px;padding:7px 10px}
+button[aria-pressed=true],.solid{background:#116c64;color:white;border-color:#116c64}.solid{display:block;text-align:center;margin:15px 0 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin:12px 0}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:white;text-align:center;font-size:14px;padding:8px 6px 12px;border-radius:15px;position:relative;overflow-wrap:anywhere;gap:6px}
+.tile img{width:100%;aspect-ratio:1;object-fit:contain;padding:7%;background:radial-gradient(closest-side,var(--wash),transparent)}
+.tile:before{content:"";position:absolute;top:11px;left:11px;width:7px;height:7px;background:var(--tone);border-radius:50%}
+.tile[aria-pressed=true]{background:white;color:#116c64;outline:2px solid #116c64;outline-offset:-1px}
+aside{background:white;border:1px solid #e1e6ef;border-radius:20px;padding:20px;position:sticky;top:18px}
+h2{font-size:23px;margin:10px 0 4px;line-height:1.2;overflow-wrap:anywhere}
+code{font:13px Consolas,monospace;color:#4f627d;overflow-wrap:anywhere}
+#stage{aspect-ratio:1;border-radius:13px;display:grid;place-items:center;margin-bottom:15px}
+#stage[data-bg=night]{background:#141d30}#stage[data-bg=day]{background:#faf9f5}
+#stage[data-bg=alpha]{background:repeating-conic-gradient(#e4e9ef 0 25%,#f6f8fc 0 50%) 0 0/24px 24px}
+#stage img{max-width:100%;max-height:100%;image-rendering:pixelated}
+#grade{border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;border-left:3px solid var(--tone);background:var(--wash)}
+.picks{gap:6px;margin-top:12px}.picks button{flex:1}.note{font-size:13px;color:#5a6980;margin-bottom:0}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:1fr 275px;gap:16px}body{padding:18px}aside{padding:14px}#grid{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}}
+@media(max-width:640px){main{display:flex;flex-direction:column}main>section,aside{width:100%}aside{position:static;order:-1;display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center}
+#stage{margin:0}h2{font-size:17px}.picks,.solid,.note{grid-column:1/-1;margin:0}#size{display:none}.picks button{padding:5px 8px}#grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{font-size:12px}nav a{font-size:13px}header{margin-bottom:14px}}
+</style>
+</head>
+<body>
+<header><div><b>VOXEL HELPER &nbsp; / &nbsp; ARPG</b><h1>Предметы и ресурсы</h1></div>
+<nav aria-label="Весь набор"><a download="Loot.png" id="atlas">Атлас PNG ↓</a><a download="Loot.json" id="manifest">Координаты JSON ↓</a></nav></header>
+<main><section>
+<div class="bar"><input id="query" type="search" placeholder="Поиск по названию или ID" aria-label="Поиск по названию или ID">
+<select id="gradePick" aria-label="Редкость"><option value="">Любая редкость</option></select></div>
+<div class="types" id="cats" role="group" aria-label="Категория"></div>
+<div class="row"><output id="count"></output><button type="button" id="reset" style="border:0;background:transparent;color:#116c64;padding:0;font-size:13px">Сбросить фильтры</button></div>
+<div id="grid"></div><p id="empty" hidden>Ничего не найдено. Измените запрос или сбросьте фильтры.</p>
+</section>
+<aside id="detail">
+<div id="stage" data-bg="night"><img id="icon" alt=""></div>
+<div aria-live="polite"><div class="row"><span id="grade"></span><span id="category" class="muted"></span></div>
+<h2 id="title"></h2><code id="key"></code></div>
+<div id="bgs" class="picks" role="group" aria-label="Фон просмотра"></div>
+<div id="size" class="picks" role="group" aria-label="Масштаб просмотра в пикселях"></div>
+<a id="download" class="solid">Скачать PNG</a>
+<p class="note">Фон и масштаб действуют только при просмотре. Иконки сохраняются с прозрачностью. Атлас и координаты включают весь набор.</p>
+</aside></main>
+<script>
+"use strict";
+const {manifest,icons,atlas}=/*DATA*/;
+const {sprites,size,grades}=manifest;
+const $=id=>document.getElementById(id);
+const png=base64=>"data:image/png;base64,"+base64;
+$("atlas").href=png(atlas);
+$("manifest").href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(manifest,null,2)+"\n");
+let selected=-1,category="";
+const buttons=[];
+function choices(id,entries,select){
+  const btns=entries.map(([value,label])=>{
+    const button=document.createElement("button");button.textContent=label;
+    button.onclick=()=>{
+      for(const b of btns)b.setAttribute("aria-pressed",String(b===button));
+      select(value);
+    };
+    $(id).append(button);return button;
+  });
+  return btns;
+}
+choices("bgs",[["night","Тёмный"],["day","Светлый"],["alpha","Сетка"]],bg=>$("stage").dataset.bg=bg)[0].click();
+const sizes=[size,Math.floor(size/2),Math.floor(size/4)].filter(n=>n>0);
+choices("size",sizes.map(n=>[n,n+" px"]),n=>$("icon").style.width=n+"px")[0].click();
+for(const key of new Set(sprites.map(s=>s.rarity)))$("gradePick").add(new Option(grades[key].title,key));
+function tone(node,grade){
+  node.style.setProperty("--tone",grade.color);
+  node.style.setProperty("--wash",grade.color+"22");
+}
+function show(index){
+  if(selected>=0)buttons[selected].setAttribute("aria-pressed","false");
+  selected=index;
+  $("detail").hidden=index<0;
+  if(index<0)return;
+  const item=sprites[index],grade=grades[item.rarity];
+  buttons[index].setAttribute("aria-pressed","true");
+  $("icon").src=png(icons[index]);$("icon").alt=item.title;
+  $("grade").textContent=grade.title;tone($("grade"),grade);
+  $("category").textContent=item.category;
+  $("title").textContent=item.title;
+  $("key").textContent=item.id+" · "+size+" × "+size;
+  $("download").href=png(icons[index]);
+  $("download").download=item.id+".png";
+  $("download").textContent="Скачать "+item.id+".png ↓";
+}
+for(const [i,item] of sprites.entries()){
+  const b=document.createElement("button"),img=new Image();
+  b.className="tile";b.setAttribute("aria-pressed","false");
+  b.title=grades[item.rarity].title+" · "+item.id;
+  tone(b,grades[item.rarity]);img.src=png(icons[i]);img.alt="";
+  b.append(img,item.title);buttons.push(b);$("grid").append(b);
+  b.onclick=()=>{show(i);if(matchMedia("(max-width:640px)").matches)$("detail").scrollIntoView({block:"nearest"})};
+}
+function filter(){
+  const q=$("query").value.trim().toLowerCase(),rarity=$("gradePick").value;
+  let count=0;
+  for(const [i,s] of sprites.entries()){
+    const showItem=(!category||s.category===category)&&(!rarity||s.rarity===rarity)&&(s.id+" "+s.title).toLowerCase().includes(q);
+    buttons[i].hidden=!showItem;
+    if(showItem)count++;
+  }
+  $("count").textContent="Показано "+count+" из "+sprites.length;
+  $("empty").hidden=count>0;
+  if(selected<0||buttons[selected].hidden)show(buttons.findIndex(b=>!b.hidden));
+}
+const tabs=choices("cats",[["","Все"],...Array.from(new Set(sprites.map(s=>s.category)),name=>[name,name])],v=>{category=v;filter()});
+$("query").oninput=$("gradePick").onchange=filter;
+$("reset").onclick=()=>{$("query").value=$("gradePick").value="";tabs[0].click()};
+tabs[0].click();
+</script>
+</body></html>

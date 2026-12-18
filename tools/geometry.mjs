@@ -1,5 +1,5 @@
 // Rasterize at voxel centres. Merge adjacent equal spans, keeping the surface stepped.
-export const FORMS = Object.freeze(["ellipsoid", "dome", "cylinder", "taper", "arch", "ring"]);
+export const FORMS = Object.freeze(["octagon", "ellipsoid", "dome", "cylinder", "taper", "arch", "ring"]);
 
 export function expandForm(kind, block, wall, fail) {
   const [width, height, depth] = block.size;
@@ -31,6 +31,18 @@ export function expandForm(kind, block, wall, fail) {
   function edge(rx, remaining) {
     if (remaining < 0) return Math.ceil(width / 2);
     return Math.max(0, Math.ceil(width / 2 - rx * Math.sqrt(remaining) - 0.5 - 1e-10));
+  }
+  if(kind==="octagon"){
+    const cut=Math.floor(Math.min(width,depth)/4);
+    for(let y=0;y<height;y++){
+      for(let d=0;d<cut;d++){
+        const inset=cut-d;
+        span(inset,y,d,width-2*inset,1);
+        span(inset,y,depth-1-d,width-2*inset,1);
+      }
+      span(0,y,cut,width,depth-2*cut);
+    }
+    return parts;
   }
   for (let y = 0; y < height; y++) {
     const t = (y + 0.5) / height;

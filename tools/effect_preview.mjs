@@ -10,6 +10,7 @@ import { groupPivot,mulCF,translation } from "./pose.mjs";
 import { studioFrame } from "./studio.mjs";
 import { buildMesh } from "./scene.mjs";
 import { viewFor } from "./art_preview.mjs";
+import { camera,boxCorners } from "./voxel_render.mjs";
 import { encodePNG } from "./png.mjs";
 
 export function triangles(frame,origin,scale) {
@@ -62,14 +63,27 @@ export function preview(id,cfgOrPath,auraId) {
   const mesh = buildMesh(scene);
   if (!mesh.maps) fail("preview needs a model with a surface finish");
   const bounds = [...scene.restBoxes];
+  for(let i=0;i<32;i++)bounds.push(...movingBoxes(scene,duration*i/32));
+  const bodyCount=bounds.length;
+
   for (const frame of fx.frames) {
     const lo = [...origin], hi = [...origin];
-    for (const {p} of triangles(frame,origin,scale)) for (const point of p)
+    for (const {p} of triangles(frame,origin,scale)) for (const point of p){
       for (let k=0;k<3;k++) { lo[k]=Math.min(lo[k],point[k]); hi[k]=Math.max(hi[k],point[k]); }
+    }
     bounds.push({cf:translation(...lo.map((v,k)=>(v+hi[k])/2)),size:hi.map((v,k)=>v-lo[k])});
   }
   const view = viewFor(bounds,"34");
-  view.fov *= fx.loop ? 0.83 : 0.60;
+
+  const cam=camera(view,2,2);
+  let extent=0;
+  function include(p){
+    const [x,y]=cam.project(p);
+    extent=Math.max(extent,Math.abs(x-1),Math.abs(y-1));
+  }
+  for(const box of bounds.slice(0,bodyCount))for(const p of boxCorners(box))include(p);
+  for(const f of fx.frames)for(const tri of triangles(f,origin,scale))for(const p of tri.p)include(p);
+  view.fov=360/Math.PI*Math.atan(extent/(cam.focal*.90));
   function frame(t) {
     const boxes = movingBoxes(scene,fx.loop ? t : Math.min(t,duration));
     const effects = triangles(fx.frames[Math.floor((t-at)*fx.fps+1e-8)],origin,scale);
@@ -78,15 +92,20 @@ export function preview(id,cfgOrPath,auraId) {
     return studioFrame(mesh,scene.restBoxes,boxes,view,{width:720,height:720,edges:false,
       shadow:false,background:"#141D30",effects});
   }
-  return {frame,at,seconds:fx.loop ? fx.frames.length/fx.fps : Math.max(duration,at+fx.frames.length/fx.fps)};
+  const impact=at+(fx.warningFrames??0)/fx.fps;
+  return {frame,at,impact,scene,mesh,view,point,duration,seconds:fx.loop ? fx.frames.length/fx.fps : Math.max(duration,at+fx.frames.length/fx.fps)};
 }
 
 async function exportPreview(id,still,auraId,cfgOrPath) {
   const cfg = configOf(cfgOrPath), dir = cfg.paths.export+"/effects";
-  const {frame,seconds,at} = preview(id,cfg,auraId);
+  const {frame,seconds,at,impact} = preview(id,cfg,auraId);
   const name = auraId ? id+"-"+auraId : id;
   mkdirSync(dir,{recursive:true});
-  const sample = frame(at+0.15);
+  if(impact>at){
+    const warning=frame(at+.7*(impact-at));
+    writeFileSync(dir+"/"+name+"-warning.png",encodePNG(warning.width,warning.height,warning.rgba));
+  }
+  const sample = frame(impact+0.15);
   writeFileSync(dir+"/"+name+".png",encodePNG(sample.width,sample.height,sample.rgba));
   if (still) return;
   const fps = 48;

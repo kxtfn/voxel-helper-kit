@@ -1,3 +1,5 @@
+import { branchEntries } from "./branches.mjs";
+
 // Walkable landings use tile coordinates. Stair treads and route points use grid units.
 export function terraceEntries(job,models,next,fail) {
   const {levels,width,depth,run,risers,rise,step,base,tile,stone,tread,parapet,
@@ -24,6 +26,8 @@ export function terraceEntries(job,models,next,fail) {
     if(!Array.isArray(size)||size.length!==3||!size.every(v=>Number.isFinite(v)&&v>0))fail("invalid slab size for "+asset);
     put(asset,[x,y,z],[w/size[0],h/size[1],d/size[2]]);
   };
+  if(job.branches!==undefined)
+    return branchEntries(job,next,fail,{entries,put,slab});
   let lane=0;
   for(let level=0;level<levels;level++){
     const y=base+level*rise, start=level*pitch;

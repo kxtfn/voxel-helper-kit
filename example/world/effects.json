@@ -1,22 +1,176 @@
 {
   "astral": {
-    "kind":"aura", "seconds":3, "fps":32, "radius":19, "height":39, "seed":23,
-    "colors":["#36D9FF","#A6FFFC","#FFB94E"],
-    "rings":2, "sparks":50, "shards":8,
-    "cue":{"scene":"champion","clip":"Idle","phase":0,"group":"hero.Legs","offset":[0,0,0]}
+    "kind": "aura",
+    "seconds": 3,
+    "fps": 32,
+    "radius": 19,
+    "height": 39,
+    "seed": 23,
+    "colors": [
+      "#36D9FF",
+      "#A6FFFC",
+      "#FFB94E"
+    ],
+    "rings": 2,
+    "sparks": 50,
+    "shards": 8,
+    "cue": {
+      "scene": "champion",
+      "clip": "Idle",
+      "phase": 0,
+      "group": "hero.Legs",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
   },
   "frostpulse": {
-    "seconds": 0.75, "fps": 32, "radius": 31, "seed": 37,
-    "colors": ["#30DFFF","#BCFFFF","#FFC15C"],
-    "trail":{"start":0.26,"end":0.55,"width":3.5,"seconds":0.21},
-    "rings": 3, "sparks": 44, "shards": 15,
-    "cue": {"scene":"champion","clip":"Pulse","phase":0.5,"group":"hero.HandR","offset":[0,-6,0]}
+    "seconds": 0.75,
+    "fps": 32,
+    "radius": 31,
+    "seed": 37,
+    "colors": [
+      "#30DFFF",
+      "#BCFFFF",
+      "#FFC15C"
+    ],
+    "trail": {
+      "start": 0.26,
+      "end": 0.55,
+      "width": 3.5,
+      "seconds": 0.21
+    },
+    "rings": 3,
+    "sparks": 44,
+    "shards": 15,
+    "cue": {
+      "scene": "champion",
+      "clip": "Pulse",
+      "phase": 0.5,
+      "group": "hero.HandR",
+      "offset": [
+        0,
+        -6,
+        0
+      ]
+    }
   },
   "emberfall": {
-    "seconds": 1, "fps": 32, "radius": 35, "seed": 17,
-    "colors": ["#FE481C","#FFCE58","#FFF6BC"],
-    "trail":{"start":0.23,"end":0.53,"width":4,"seconds":0.18},
-    "rings": 2, "sparks": 58, "shards": 21,
-    "cue": {"scene":"champion","clip":"Pulse","phase":0.5,"group":"hero.HandR","offset":[0,-6,0]}
+    "seconds": 1,
+    "fps": 32,
+    "radius": 35,
+    "seed": 17,
+    "colors": [
+      "#FE481C",
+      "#FFCE58",
+      "#FFF6BC"
+    ],
+    "trail": {
+      "start": 0.23,
+      "end": 0.53,
+      "width": 4,
+      "seconds": 0.18
+    },
+    "rings": 2,
+    "sparks": 58,
+    "shards": 21,
+    "cue": {
+      "scene": "champion",
+      "clip": "Pulse",
+      "phase": 0.5,
+      "group": "hero.HandR",
+      "offset": [
+        0,
+        -6,
+        0
+      ]
+    }
+  },
+  "dawnfall": {
+    "seconds": 0.75,
+    "fps": 32,
+    "radius": 14,
+    "seed": 193,
+    "colors": [
+      "#45DCFF",
+      "#B0FFF9",
+      "#FFCE65"
+    ],
+    "rings": 2,
+    "sparks": 36,
+    "shards": 9,
+    "trail": {
+      "start": 0.37,
+      "end": 0.58,
+      "width": 3,
+      "seconds": 0.19
+    },
+    "cue": {
+      "scene": "dawn",
+      "clip": "Cleave",
+      "phase": 0.485,
+      "group": "blade.Body",
+      "offset": [
+        0,
+        0,
+        -26
+      ]
+    }
+  },
+  "forgequake": {
+    "kind": "telegraph",
+    "seconds": 1.5,
+    "warningFrames": 24,
+    "fps": 32,
+    "radius": 34,
+    "seed": 71,
+    "colors": [
+      "#FF432C",
+      "#FFBC32",
+      "#FFF7B0"
+    ],
+    "rings": 3,
+    "sparks": 54,
+    "shards": 22,
+    "cue": {
+      "scene": "foundry",
+      "clip": "Slam",
+      "phase": 0,
+      "group": "mob.Legs",
+      "offset": [0, -18.4, -22]
+    }
+  },
+  "solstice": {
+    "seconds": 0.625,
+    "fps": 32,
+    "radius": 16,
+    "seed": 31,
+    "colors": [
+      "#FF8C36",
+      "#FFDE79",
+      "#FFF6DC"
+    ],
+    "rings": 2,
+    "sparks": 48,
+    "shards": 14,
+    "trail": {
+      "start": 0.3,
+      "end": 0.62,
+      "width": 4,
+      "seconds": 0.21
+    },
+    "cue": {
+      "scene": "dawn",
+      "clip": "Sweep",
+      "phase": 0.48,
+      "group": "blade.Body",
+      "offset": [
+        0,
+        0,
+        -26
+      ]
+    }
   }
 }

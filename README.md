@@ -1,5 +1,9 @@
 # voxel-helper-kit
 
+**[Студия ассетов](docs/studio.md)** · В Windows откройте `Start-Studio.cmd` или выполните `node tools/workbench.mjs --serve`. Нужен Node.js 20+. [Иконки](docs/loot.md) · [Маршруты](docs/branches.md) · [Эффекты](docs/telegraph.md).
+
+**Мастерская VFX.** [Два удара, настройка эффектов и сборка префаба Unity](docs/effects.md). В сборке откройте `out/export/Effects.html`.
+
 **Sharp.** Острые грани включены по умолчанию. [Настройка фасок, цитадель и сборка интерактивного плана](docs/daybreak.md#sharp). Готовая страница в сборке — `out/export/Roadmap.html`.
 
 **Daybreak.** [Новые модели, сборка, возможности и оставшиеся этапы](docs/daybreak.md).

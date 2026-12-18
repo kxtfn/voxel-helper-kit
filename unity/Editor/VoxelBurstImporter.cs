@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
@@ -7,14 +8,14 @@ using UnityEngine.Rendering;
 
 namespace VoxelHelper.Editor
 {
-    [ScriptedImporter(3, "vhkfx")]
+    [ScriptedImporter(4, "vhkfx")]
     public sealed class VoxelBurstImporter : ScriptedImporter
     {
 #pragma warning disable CS0649
         [Serializable] sealed class Frame { public float[] xyz; public int[] rgba; }
         [Serializable] sealed class Cue { public string group, clip; public float phase; public float[] offset; }
         [Serializable] sealed class Trail { public float start, end, width, seconds; public int color; }
-        [Serializable] sealed class Burst { public bool loop; public Trail trail; public int schema, fps; public string id; public Frame[] frames; public Cue cue; }
+        [Serializable] sealed class Burst { public bool loop; public Trail trail; public int schema, fps, warningFrames; public string id; public Frame[] frames; public Cue cue; }
 #pragma warning restore CS0649
 
         public override void OnImportAsset(AssetImportContext ctx)
@@ -58,6 +59,9 @@ namespace VoxelHelper.Editor
                 int rgb = trail.color;
                 effect.trailColor = new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
             }
+            if (data.warningFrames < 0 || data.warningFrames >= data.frames.Length)
+                throw new InvalidDataException(ctx.assetPath + ": invalid warning duration");
+            effect.warningFrames = data.warningFrames;
             effect.frames = new Mesh[data.frames.Length];
             if (data.cue != null && !string.IsNullOrEmpty(data.cue.clip))
             {
@@ -103,35 +107,45 @@ namespace VoxelHelper.Editor
         static void Assemble()
         {
             GameObject actor = null;
-            VoxelBurst aura = null, burst = null;
+            VoxelBurst aura = null;
+            var bursts = new List<VoxelBurst>();
             foreach (var item in Selection.gameObjects)
             {
                 if (!EditorUtility.IsPersistent(item)) continue;
                 var fx = item.GetComponent<VoxelBurst>();
                 if (!fx && item.GetComponent<Animation>() && !actor) actor = item;
                 else if (fx && fx.loop && !aura) aura = fx;
-                else if (fx && !fx.loop && !burst) burst = fx;
-                else { Debug.LogError("Select one animated actor, one aura and one burst."); return; }
+                else if (fx && !fx.loop) bursts.Add(fx);
+                else { Debug.LogError("Select one animated actor, one or more bursts and optionally one aura."); return; }
             }
-            if (!actor || !aura || !burst || string.IsNullOrEmpty(burst.clipName)
-                || !actor.GetComponent<Animation>()[burst.clipName])
+            if (!actor || bursts.Count == 0)
             {
-                Debug.LogError("Select an animated actor, a looping aura and a burst with a matching clip.");
+                Debug.LogError("Select an animated actor and at least one burst.");
                 return;
             }
+            bursts.Sort((a,b) => string.CompareOrdinal(AssetDatabase.GetAssetPath(a), AssetDatabase.GetAssetPath(b)));
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(actor);
             try
             {
-                Transform joint = null;
-                foreach (var child in instance.GetComponentsInChildren<Transform>(true))
-                    if (child.name == burst.jointName) { joint = child; break; }
-                if (!joint) throw new InvalidDataException(actor.name + ": missing joint " + burst.jointName);
-                var cue = instance.AddComponent<VoxelBurstCue>();
-                cue.effect = burst;
-                cue.joint = joint;
-                var halo = (GameObject)PrefabUtility.InstantiatePrefab(aura.gameObject, instance.transform);
-                halo.transform.localPosition = Vector3.zero;
-                halo.transform.localRotation = Quaternion.identity;
+                var player = instance.GetComponent<Animation>();
+                foreach (var burst in bursts)
+                {
+                    if (string.IsNullOrEmpty(burst.clipName) || !player[burst.clipName])
+                        throw new InvalidDataException(actor.name + ": missing clip for " + burst.name + " / " + burst.clipName);
+                    Transform joint = null;
+                    foreach (var child in instance.GetComponentsInChildren<Transform>(true))
+                        if (child.name == burst.jointName) { joint = child; break; }
+                    if (!joint) throw new InvalidDataException(actor.name + ": missing joint " + burst.jointName);
+                    var cue = instance.AddComponent<VoxelBurstCue>();
+                    cue.effect = burst;
+                    cue.joint = joint;
+                }
+                if (aura)
+                {
+                    var halo = (GameObject)PrefabUtility.InstantiatePrefab(aura.gameObject, instance.transform);
+                    halo.transform.localPosition = Vector3.zero;
+                    halo.transform.localRotation = Quaternion.identity;
+                }
                 var path = Path.ChangeExtension(AssetDatabase.GetAssetPath(actor), null) + "-VFX.prefab";
                 Selection.activeObject = PrefabUtility.SaveAsPrefabAsset(instance, AssetDatabase.GenerateUniqueAssetPath(path));
             }
