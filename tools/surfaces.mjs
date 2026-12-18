@@ -103,7 +103,7 @@ export function surfaceAtlas(boxes, width, height, recipe) {
         const d = Math.sqrt(dx*dx+dy*dy+q.gap*q.gap);
         occlusion = Math.max(occlusion, q.strength * sat(1-d/radius)**2);
       }
-      const ao = 1 - 0.64*occlusion;
+      const ao = 1 - (box.finish?.occlusion??0.64)*occlusion;
       const grain = noise(i,j,box.seed);
       const fleck = noise(i>>1,j>>1,box.seed+23);
       const edge = Math.min(i,j,w-1-i,h-1-j);
@@ -116,7 +116,7 @@ export function surfaceAtlas(boxes, width, height, recipe) {
       const weave = !alloy && (i+j)%4 === 0 ? -0.07 : 0;
       const patina = (fleck-0.5)*0.13 + (grain-0.5)*0.09 + weave;
       const grade = (coord(1)-box.cf[1])/box.size[1];
-      const factor = box.finish ? 1 + grade*0.25 + patina*detail + (lip ? 0.12*detail : 0) + (chip ? 0.24*detail : 0) + (scratch ? 0.2*detail : 0) : 1;
+      const factor = box.finish ? 1 + grade*(box.finish?.gradient??0.25) + patina*detail + (lip ? 0.12*detail : 0) + (chip ? 0.24*detail : 0) + (scratch ? 0.2*detail : 0) : 1;
       const r = sat(rough + wear*(grain-0.5)*0.2*detail + (chip ? 0.18*detail : 0));
       maps.orm.set([byte(ao),byte(r),byte(metal),255],off);
       maps.mask.set([mask==="r"?255:0, mask==="g"?255:0, mask==="b"?255:0,255],off);

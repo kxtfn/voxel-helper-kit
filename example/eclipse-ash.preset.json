@@ -1,0 +1,14 @@
+{
+  "id": "eclipse",
+  "view": "portrait",
+  "mode": "sharp",
+  "seed": 8,
+  "colorway": "ember",
+  "set": "eclipse",
+  "selection": {
+    "helm": "ashhelm",
+    "chest": "solplate",
+    "pauldronR": "ashwing",
+    "blade": "ashaxe"
+  }
+}

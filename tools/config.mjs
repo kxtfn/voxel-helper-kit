@@ -114,7 +114,7 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
         const n = settings?.[key];
         if (!Number.isFinite(n) || n < 0 || n > 1) fail(file, `finishes.${id}.${slot}.${key} must be in [0,1]`);
       }
-      for (const key of ["detail", "bevel"]) {
+      for (const key of ["detail", "bevel", "gradient", "occlusion"]) {
         const n=settings[key];
         if (n!==undefined && (!Number.isFinite(n) || n<0 || n>1 || (key==="bevel" && n===1)))
           fail(file, "finishes."+id+"."+slot+"."+key+" must be "+(key==="bevel"?"in [0,1)":"in [0,1]"));

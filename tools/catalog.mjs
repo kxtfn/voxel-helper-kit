@@ -1,3 +1,4 @@
+import { inlay } from "./inlay.mjs";
 import { combatProfile } from "./combat.mjs";
 import { physique } from "./physique.mjs";
 import { distantScene } from "./lod.mjs";
@@ -25,7 +26,7 @@ const vec = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 const shift = v => translation(...v);
 const origin = [0, 0, 0];
 
-export function loadCatalog(cfgOrPath,transformSource) {
+export function loadCatalog(cfgOrPath,transformSource,trace) {
   const cfg = configOf(cfgOrPath), file = cfg.paths.catalog;
   const fail = msg => { throw new Error(file + ": " + msg); };
   let data;
@@ -52,13 +53,26 @@ export function loadCatalog(cfgOrPath,transformSource) {
       fail(id + ": expected model with kind and file");
     const path = resolve(dirname(file), def.file);
     const text=readText(path);
-    const source = parseBBT(transformSource?transformSource(id,text):text,path);
+    const source = parseBBT(transformSource?transformSource(id,text):text,path,trace);
     if (source.id !== id) fail(id + ": model id mismatch in " + path);
     const subdivision = def.subdivision ?? 1;
     if (!Number.isSafeInteger(subdivision) || subdivision < 1)
       fail(id + ": subdivision must be a positive integer");
     const recipe = toRecipe(parseBB(toBBModel(source)), { id, kind: def.kind, grid: grid / subdivision });
     const boxes = posedBoxes(recipe);
+    if(trace){
+      // posedBoxes uses sorted groups and retains the parser's local block order.
+      const byName=new Map(source.groups.map(g=>[g.name,g.blocks]));
+      const seen=new Map();
+      for(const box of boxes){
+        const index=seen.get(box.group)??0;
+        const pick=byName.get(box.group)[index].pick;
+        if(!pick)fail(id+": missing source for "+box.group+" block "+index);
+        const unit=recipe.grid;
+        box.pick={...pick,axes:[[pick.mirror?-unit:unit,0,0],[0,unit,0],[0,0,unit]]};
+        seen.set(box.group,index+1);
+      }
+    }
     if (def.finish !== undefined) {
       if (!Object.hasOwn(cfg.finishes, def.finish)) fail(id + ": unknown finish " + def.finish);
       for (const box of boxes) {
@@ -77,7 +91,7 @@ export function loadCatalog(cfgOrPath,transformSource) {
       if (!valid(key) || !valid(socket?.slot) || !Object.hasOwn(recipe.groups, socket.group) || !vec(socket.at))
         fail(id + ": invalid socket " + key + " (slot, group, at)");
     }
-    cache.set(id, { def, recipe, boxes });
+    cache.set(id, { def, recipe, boxes:def.inlay?inlay(boxes):boxes });
     return cache.get(id);
   }
 
@@ -137,7 +151,7 @@ export function loadCatalog(cfgOrPath,transformSource) {
         for (const [slot,value] of Object.entries(entry.colors))
           if (!Object.hasOwn(recipe.palette,slot) || !/^#[0-9A-Fa-f]{6}$/.test(value)) fail(label+"invalid palette slot "+slot);
         const tinted = posedBoxes({...recipe,palette:{...recipe.palette,...entry.colors}});
-        parts = boxes.map((b,i)=>({...b,color:tinted[i].color}));
+        parts = boxes.map((b,i)=>({...b,color:tinted[b.sourceIndex??i].color}));
       }
       let rig;
       if(entry.physique!==undefined){
@@ -194,7 +208,9 @@ export function loadCatalog(cfgOrPath,transformSource) {
       }
       for (const box of parts) {
         const cf = box.cf.map((v,k) => k < 3 ? v * factor * fit[k] : v);
-        restBoxes.push({ ...box, grid: step, size: box.size.map((v,k) => v*factor*fit[box.shape==="cylinder" && k<2 ? 1-k : k]),
+        const pick=box.pick&&{...box.pick,instance:name,axes:box.pick.axes.map((axis,k)=>
+          [0,1,2].map(j=>matrix[3+3*j+k]*axis[k]*factor*fit[k]*(rig?.factor(box.group)[k]??1)))};
+        restBoxes.push({ ...box, ...(pick?{pick}:{}), grid: step, size: box.size.map((v,k) => v*factor*fit[box.shape==="cylinder" && k<2 ? 1-k : k]),
           cf: mulCF(matrix, cf), group: name + "." + box.group });
       }
     }
@@ -210,13 +226,18 @@ export function loadCatalog(cfgOrPath,transformSource) {
   return { ids, build, records };
 }
 
-export function assetFiles(id,catalog,cfgOrPath,view="34") {
+export function assetFiles(id,catalog,cfgOrPath,view) {
   const cfg=configOf(cfgOrPath);
   const scene = catalog.build(id), boxes = scene.restBoxes;
   const base = cfg.paths.export + "/catalog/" + id;
   const frame = scene.clipName ? movingBoxes(scene, 0) : boxes;
-  const mesh = buildMesh(scene), camera = viewFor(frame, view);
+  const previewSettings=cfg.generation.jobs?.[id]?.preview??{};
+  const mesh = buildMesh(scene), camera = viewFor(frame, view??previewSettings.view??"34");
   const opts = { width: 720, height: 720, edges: false };
+  if(previewSettings.background){
+    if(!/^#[a-f0-9]{6}$/i.test(previewSettings.background))throw Error(cfg.file+": "+id+" invalid preview background");
+    opts.background=previewSettings.background;opts.shadow=false;
+  }
   const preview = mesh.maps ? studioFrame(mesh, boxes, frame, camera, opts) : null;
   const files = {
     [base + ".glb"]: toGLB(scene, { mesh }),

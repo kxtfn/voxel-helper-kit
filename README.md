@@ -1,5 +1,7 @@
 # voxel-helper-kit
 
+[Вестник затмения и рельефные узоры](docs/relief.md) · [Выбор деталей в 3D](docs/picking.md)
+
 **[Студия ассетов](docs/studio.md)** · В Windows откройте `Start-Studio.cmd` или выполните `node tools/workbench.mjs --serve`. Нужен Node.js 20+. [Иконки](docs/loot.md) · [Маршруты](docs/branches.md) · [Эффекты](docs/telegraph.md).
 
 **Мастерская VFX.** [Два удара, настройка эффектов и сборка префаба Unity](docs/effects.md). В сборке откройте `out/export/Effects.html`.

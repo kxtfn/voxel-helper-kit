@@ -1,0 +1,235 @@
+model solhelm
+palette primary #343052 secondary #6963A1 dark #17152E light #FFE4A0 accent #E6A34C glow #FC58FF prop #572586
+group Body 0 0 0
+octagon Body skull -9 0 -8 18 17 16 primary
+octagon Body cap -8 17 -7 16 2 14 secondary
+octagon Body crown -6 19 -5 12 2 10 primary
+box Body abyss -7 1 -10 14 12 3 dark
+boxm Body ears 8 4 -4 3 10 8 accent
+boxm Body earstone 11 6 -2 1 5 4 glow neon
+box Body visor_0 -1 16 -13 2 2 3 light
+box Body visor_1 -2 16 -13 1 1 3 accent
+box Body visor_2 1 16 -13 1 1 3 accent
+box Body visor_3 -9 15 -13 1 1 3 light
+box Body visor_4 -3 15 -13 1 1 3 accent
+box Body visor_5 -2 15 -13 1 1 3 light
+box Body visor_6 -1 12 -13 2 4 3 accent
+box Body visor_7 1 15 -13 1 1 3 light
+box Body visor_8 2 15 -13 1 1 3 accent
+box Body visor_9 8 15 -13 1 1 3 light
+box Body visor_10 -9 14 -13 2 1 3 light
+box Body visor_11 -4 14 -13 1 1 3 accent
+box Body visor_12 -3 14 -13 1 1 3 light
+box Body visor_13 -2 14 -13 1 1 3 glow neon
+box Body visor_14 1 14 -13 1 1 3 glow neon
+box Body visor_15 2 14 -13 1 1 3 light
+box Body visor_16 3 14 -13 1 1 3 accent
+box Body visor_17 7 14 -13 2 1 3 light
+box Body visor_18 -8 13 -13 4 1 3 accent
+box Body visor_19 -4 13 -13 2 1 3 light
+box Body visor_20 -2 13 -14 1 1 4 glow#FFE4FF neon
+box Body visor_21 1 13 -14 1 1 4 glow#FFE4FF neon
+box Body visor_22 2 13 -13 2 1 3 light
+box Body visor_23 4 13 -13 4 1 3 accent
+box Body visor_24 -8 12 -13 2 1 3 light
+box Body visor_25 -6 12 -13 3 1 3 accent
+box Body visor_26 -3 12 -13 2 1 3 glow neon
+box Body visor_27 1 12 -13 2 1 3 glow neon
+box Body visor_28 3 12 -13 3 1 3 accent
+box Body visor_29 6 12 -13 2 1 3 light
+box Body visor_30 -8 11 -13 2 1 3 accent
+box Body visor_31 -6 11 -13 2 1 3 light
+box Body visor_32 -4 11 -13 3 1 3 accent
+box Body visor_33 -1 11 -13 2 1 3 light
+box Body visor_34 1 11 -13 3 1 3 accent
+box Body visor_35 4 11 -13 2 1 3 light
+box Body visor_36 6 11 -13 2 1 3 accent
+box Body visor_37 -8 10 -12 2 1 2 accent#A65C36
+box Body visor_38 -6 10 -13 2 1 3 accent
+box Body visor_39 -4 10 -13 3 1 3 light
+box Body visor_40 -1 10 -13 2 1 3 accent
+box Body visor_41 1 10 -13 3 1 3 light
+box Body visor_42 4 10 -13 2 1 3 accent
+box Body visor_43 6 10 -12 2 1 2 accent#A65C36
+box Body visor_44 -8 9 -11 4 1 1 dark
+box Body visor_45 -4 9 -12 2 1 2 accent#A65C36
+box Body visor_46 -2 9 -13 4 1 3 accent
+box Body visor_47 2 9 -12 2 1 2 accent#A65C36
+box Body visor_48 4 9 -11 4 1 1 dark
+box Body visor_49 -8 7 -11 1 2 1 dark
+box Body visor_50 -7 8 -13 2 1 3 glow neon
+box Body visor_51 -5 8 -11 4 1 1 dark
+box Body visor_52 -1 5 -13 2 4 3 accent
+box Body visor_53 1 8 -11 4 1 1 dark
+box Body visor_54 5 8 -13 2 1 3 glow neon
+box Body visor_55 7 7 -11 1 2 1 dark
+box Body visor_56 -7 7 -13 1 1 3 glow neon
+box Body visor_57 -6 7 -14 2 1 4 glow#FFE4FF neon
+box Body visor_58 -4 6 -13 2 2 3 glow neon
+box Body visor_59 -2 6 -11 1 2 1 dark
+box Body visor_60 1 6 -11 1 2 1 dark
+box Body visor_61 2 6 -13 2 2 3 glow neon
+box Body visor_62 4 7 -14 2 1 4 glow#FFE4FF neon
+box Body visor_63 6 7 -13 1 1 3 glow neon
+box Body visor_64 -8 6 -13 1 1 3 accent
+box Body visor_65 -7 6 -11 3 1 1 dark
+box Body visor_66 4 6 -11 3 1 1 dark
+box Body visor_67 7 6 -13 1 1 3 accent
+box Body visor_68 -8 5 -13 3 1 3 accent
+box Body visor_69 -5 5 -11 4 1 1 dark
+box Body visor_70 1 5 -11 4 1 1 dark
+box Body visor_71 5 5 -13 3 1 3 accent
+box Body visor_72 -7 3 -12 1 2 2 accent#A65C36
+box Body visor_73 -6 4 -13 3 1 3 accent
+box Body visor_74 -3 4 -11 1 1 1 dark
+box Body visor_75 -2 4 -13 1 1 3 accent
+box Body visor_76 -1 4 -12 2 1 2 accent#A65C36
+box Body visor_77 1 4 -13 1 1 3 accent
+box Body visor_78 2 4 -11 1 1 1 dark
+box Body visor_79 3 4 -13 3 1 3 accent
+box Body visor_80 6 3 -12 1 2 2 accent#A65C36
+box Body visor_81 -6 2 -13 1 2 3 accent
+box Body visor_82 -5 2 -13 1 2 3 light
+box Body visor_83 -4 2 -13 2 2 3 accent
+box Body visor_84 -2 1 -12 1 3 2 accent#A65C36
+box Body visor_85 -1 1 -11 2 3 1 dark
+box Body visor_86 1 1 -12 1 3 2 accent#A65C36
+box Body visor_87 2 2 -13 2 2 3 accent
+box Body visor_88 4 2 -13 1 2 3 light
+box Body visor_89 5 2 -13 1 2 3 accent
+box Body visor_90 -5 1 -13 1 1 3 accent
+box Body visor_91 -4 1 -13 1 1 3 light
+box Body visor_92 -3 1 -13 1 1 3 accent
+box Body visor_93 2 1 -13 1 1 3 accent
+box Body visor_94 3 1 -13 1 1 3 light
+box Body visor_95 4 1 -13 1 1 3 accent
+box Body visor_96 -5 0 -13 3 1 3 accent
+box Body visor_97 -2 0 -11 1 1 1 dark
+box Body visor_98 1 0 -11 1 1 1 dark
+box Body visor_99 2 0 -13 3 1 3 accent
+box Body visor_100 -4 -1 -12 1 1 2 accent#A65C36
+box Body visor_101 -3 -1 -13 1 1 3 accent
+box Body visor_102 2 -1 -13 1 1 3 accent
+box Body visor_103 3 -1 -12 1 1 2 accent#A65C36
+box Body visor_104 -3 -2 -12 1 1 2 accent#A65C36
+box Body visor_105 2 -2 -12 1 1 2 accent#A65C36
+box Body horn_0 -17 24 -4 1 1 6 light
+box Body horn_1 16 24 -4 1 1 6 light
+box Body horn_2 -17 23 -4 2 1 6 light
+box Body horn_3 15 23 -4 2 1 6 light
+box Body horn_4 -17 22 -4 1 1 6 accent
+box Body horn_5 -16 22 -4 2 1 6 light
+box Body horn_6 14 22 -4 2 1 6 light
+box Body horn_7 16 22 -4 1 1 6 accent
+box Body horn_8 -17 21 -4 3 1 6 accent
+box Body horn_9 -14 21 -4 1 1 6 light
+box Body horn_10 13 21 -4 1 1 6 light
+box Body horn_11 14 21 -4 3 1 6 accent
+box Body horn_12 -17 20 -4 1 1 6 accent#AF5D31
+box Body horn_13 -16 20 -4 3 1 6 accent
+box Body horn_14 -13 20 -4 1 1 6 light
+box Body horn_15 12 20 -4 1 1 6 light
+box Body horn_16 13 20 -4 3 1 6 accent
+box Body horn_17 16 20 -4 1 1 6 accent#AF5D31
+box Body horn_18 -16 18 -4 1 2 6 accent#AF5D31
+box Body horn_19 -15 19 -4 3 1 6 accent
+box Body horn_20 -12 19 -4 1 1 6 light
+box Body horn_21 11 19 -4 1 1 6 light
+box Body horn_22 12 19 -4 3 1 6 accent
+box Body horn_23 15 18 -4 1 2 6 accent#AF5D31
+box Body horn_24 -15 18 -4 4 1 6 accent
+box Body horn_25 -11 18 -4 1 1 6 light
+box Body horn_26 10 18 -4 1 1 6 light
+box Body horn_27 11 18 -4 4 1 6 accent
+box Body horn_28 -15 17 -4 1 1 6 accent#AF5D31
+box Body horn_29 -14 17 -4 4 1 6 accent
+box Body horn_30 -10 17 -4 1 1 6 light
+box Body horn_31 9 17 -4 1 1 6 light
+box Body horn_32 10 17 -4 4 1 6 accent
+box Body horn_33 14 17 -4 1 1 6 accent#AF5D31
+box Body horn_34 -15 16 -4 1 1 6 dark
+box Body horn_35 -14 16 -4 5 1 6 accent
+box Body horn_36 -9 16 -4 1 1 6 light
+box Body horn_37 8 16 -4 1 1 6 light
+box Body horn_38 9 16 -4 5 1 6 accent
+box Body horn_39 14 16 -4 1 1 6 dark
+box Body horn_40 -14 15 -4 1 1 6 dark
+box Body horn_41 -13 15 -4 1 1 6 accent#AF5D31
+box Body horn_42 -12 15 -4 4 1 6 accent
+box Body horn_43 -8 15 -4 1 1 6 light
+box Body horn_44 7 15 -4 1 1 6 light
+box Body horn_45 8 15 -4 4 1 6 accent
+box Body horn_46 12 15 -4 1 1 6 accent#AF5D31
+box Body horn_47 13 15 -4 1 1 6 dark
+box Body horn_48 -13 14 -4 1 1 6 dark
+box Body horn_49 -12 14 -4 1 1 6 accent#AF5D31
+box Body horn_50 -11 14 -4 4 1 6 accent
+box Body horn_51 -7 14 -4 1 1 6 light
+box Body horn_52 6 14 -4 1 1 6 light
+box Body horn_53 7 14 -4 4 1 6 accent
+box Body horn_54 11 14 -4 1 1 6 accent#AF5D31
+box Body horn_55 12 14 -4 1 1 6 dark
+box Body horn_56 -12 13 -4 1 1 6 dark
+box Body horn_57 -11 13 -4 2 1 6 accent#AF5D31
+box Body horn_58 -9 13 -4 3 1 6 accent
+box Body horn_59 -6 13 -4 1 1 6 light
+box Body horn_60 5 13 -4 1 1 6 light
+box Body horn_61 6 13 -4 3 1 6 accent
+box Body horn_62 9 13 -4 2 1 6 accent#AF5D31
+box Body horn_63 11 13 -4 1 1 6 dark
+box Body horn_64 -11 12 -4 1 1 6 dark
+box Body horn_65 -10 12 -4 2 1 6 accent#AF5D31
+box Body horn_66 -8 12 -4 3 1 6 accent
+box Body horn_67 5 12 -4 3 1 6 accent
+box Body horn_68 8 12 -4 2 1 6 accent#AF5D31
+box Body horn_69 10 12 -4 1 1 6 dark
+box Body horn_70 -10 11 -4 1 1 6 dark
+box Body horn_71 -9 11 -4 3 1 6 accent#AF5D31
+box Body horn_72 -6 11 -4 1 1 6 accent
+box Body horn_73 5 11 -4 1 1 6 accent
+box Body horn_74 6 11 -4 3 1 6 accent#AF5D31
+box Body horn_75 9 11 -4 1 1 6 dark
+box Body horn_76 -9 10 -4 2 1 6 dark
+box Body horn_77 -7 10 -4 2 1 6 accent#AF5D31
+box Body horn_78 5 10 -4 2 1 6 accent#AF5D31
+box Body horn_79 7 10 -4 2 1 6 dark
+box Body flame_0 -10 23 4 1 1 3 glow#B843F4 neon
+box Body flame_1 9 23 4 1 1 3 glow#B843F4 neon
+box Body flame_2 -11 22 4 2 1 3 glow#B843F4 neon
+box Body flame_3 9 22 4 2 1 3 glow#B843F4 neon
+box Body flame_4 -11 21 4 1 1 3 glow#B843F4 neon
+box Body flame_5 -10 21 3 1 1 4 glow#FFE4FF neon
+box Body flame_6 -9 21 4 1 1 3 glow#B843F4 neon
+box Body flame_7 8 21 4 1 1 3 glow#B843F4 neon
+box Body flame_8 9 21 3 1 1 4 glow#FFE4FF neon
+box Body flame_9 10 21 4 1 1 3 glow#B843F4 neon
+box Body flame_10 -12 18 4 1 3 3 glow#B843F4 neon
+box Body flame_11 -11 18 3 1 3 4 glow#FFE4FF neon
+box Body flame_12 -10 20 4 2 1 3 glow#B843F4 neon
+box Body flame_13 -7 20 4 1 1 3 glow#B843F4 neon
+box Body flame_14 6 20 4 1 1 3 glow#B843F4 neon
+box Body flame_15 8 20 4 2 1 3 glow#B843F4 neon
+box Body flame_16 10 18 3 1 3 4 glow#FFE4FF neon
+box Body flame_17 11 18 4 1 3 3 glow#B843F4 neon
+box Body flame_18 -10 19 4 1 1 3 glow#B843F4 neon
+box Body flame_19 -8 19 4 3 1 3 glow#B843F4 neon
+box Body flame_20 5 19 4 3 1 3 glow#B843F4 neon
+box Body flame_21 9 19 4 1 1 3 glow#B843F4 neon
+box Body flame_22 -10 18 4 6 1 3 glow#B843F4 neon
+box Body flame_23 4 18 4 6 1 3 glow#B843F4 neon
+box Body flame_24 -11 17 4 1 1 3 glow#B843F4 neon
+box Body flame_25 -10 17 3 1 1 4 glow#FFE4FF neon
+box Body flame_26 -9 17 4 2 1 3 glow#B843F4 neon
+box Body flame_27 -7 17 3 2 1 4 glow#FFE4FF neon
+box Body flame_28 -5 16 4 1 2 3 glow#B843F4 neon
+box Body flame_29 4 16 4 1 2 3 glow#B843F4 neon
+box Body flame_30 5 17 3 2 1 4 glow#FFE4FF neon
+box Body flame_31 7 17 4 2 1 3 glow#B843F4 neon
+box Body flame_32 9 17 3 1 1 4 glow#FFE4FF neon
+box Body flame_33 10 17 4 1 1 3 glow#B843F4 neon
+box Body flame_34 -10 16 4 1 1 3 glow#B843F4 neon
+box Body flame_35 -9 16 3 4 1 4 glow#FFE4FF neon
+box Body flame_36 5 16 3 4 1 4 glow#FFE4FF neon
+box Body flame_37 9 16 4 1 1 3 glow#B843F4 neon
+box Body flame_38 -9 15 4 4 1 3 glow#B843F4 neon
+box Body flame_39 5 15 4 4 1 3 glow#B843F4 neon

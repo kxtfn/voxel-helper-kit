@@ -1,0 +1,1524 @@
+{
+  "palette": "primary #343052 secondary #6963A1 dark #17152E light #FFE4A0 accent #E6A34C glow #FC58FF prop #572586",
+  "ink": {
+    "d": [
+      "dark",
+      1
+    ],
+    "p": [
+      "primary",
+      2
+    ],
+    "s": [
+      "secondary",
+      2
+    ],
+    "g": [
+      "accent",
+      3
+    ],
+    "h": [
+      "light",
+      3
+    ],
+    "v": [
+      "prop",
+      2
+    ],
+    "b": [
+      "accent#A65C36",
+      2
+    ],
+    "x": [
+      "glow",
+      3,
+      "neon"
+    ],
+    "w": [
+      "glow#FFE4FF",
+      4,
+      "neon"
+    ],
+    "m": [
+      "prop#AB45CB",
+      2
+    ],
+    "l": [
+      "light#C2AEFE",
+      2
+    ]
+  },
+  "templates": {
+    "solhelm": [
+      "octagon Body skull -9 0 -8 18 17 16 primary",
+      "octagon Body cap -8 17 -7 16 2 14 secondary",
+      "octagon Body crown -6 19 -5 12 2 10 primary",
+      "box Body abyss -7 1 -10 14 12 3 dark",
+      "boxm Body ears 8 4 -4 3 10 8 accent",
+      "boxm Body earstone 11 6 -2 1 5 4 glow neon",
+      {
+        "name": "visor",
+        "at": [
+          -9,
+          -2,
+          -10
+        ],
+        "rows": [
+          "........hh",
+          ".......ghhg",
+          "h.....ghgghg.....h",
+          "hh...ghxggxhg...hh",
+          ".gggghhwggwhhgggg",
+          ".hhgggxxggxxggghh",
+          ".gghhggghhggghhgg",
+          ".bbgghhhgghhhggbb",
+          ".ddddbbggggbbdddd",
+          ".dxxddddggddddxxd",
+          ".dxwwxxdggdxxwwxd",
+          ".gdddxxdggdxxdddg",
+          ".gggddddggddddggg",
+          "..bgggdgbbgdgggb",
+          "..bghggbddbgghgb",
+          "...ghggbddbgghg",
+          "....ghgbddbghg",
+          "....gggd..dggg",
+          ".....bg....gb",
+          "......b....b"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      },
+      {
+        "name": "horn",
+        "at": [
+          -17,
+          10,
+          2
+        ],
+        "rows": [
+          "h................................h",
+          "hh..............................hh",
+          "ghh............................hhg",
+          "gggh..........................hggg",
+          "bgggh........................hgggb",
+          ".bgggh......................hgggb",
+          ".bggggh....................hggggb",
+          "..bggggh..................hggggb",
+          "..dgggggh................hgggggd",
+          "...dbggggh..............hggggbd",
+          "....dbggggh............hggggbd",
+          ".....dbbgggh..........hgggbbd",
+          "......dbbggg..........gggbbd",
+          ".......dbbbg..........gbbbd",
+          "........ddbb..........bbdd"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "h": [
+            "light",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "b": [
+            "accent#AF5D31",
+            6
+          ],
+          "d": [
+            "dark",
+            6
+          ]
+        }
+      },
+      {
+        "name": "flame",
+        "at": [
+          -12,
+          15,
+          7
+        ],
+        "rows": [
+          "..x..................x",
+          ".xx..................xx",
+          ".xwx................xwx",
+          "xwxx.x............x.xxwx",
+          "xwx.xxx..........xxx.xwx",
+          "xwxxxxxx........xxxxxxwx",
+          ".xwxxwwx........xwwxxwx",
+          "..xwwwwx........xwwwwx",
+          "...xxxx..........xxxx"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "x": [
+            "glow#B843F4",
+            3,
+            "neon"
+          ]
+        }
+      }
+    ],
+    "solplate": [
+      "octagon Body frame -12 0 -8 24 13 16 primary",
+      "octagon Body ab -9 -6 -7 18 6 14 dark",
+      {
+        "name": "gorget",
+        "at": [
+          -13,
+          -7,
+          -8
+        ],
+        "rows": [
+          "hh......................hh",
+          "gghh..................hhgg",
+          "bggghh..............hhgggb",
+          "ppbggghh..........hhgggbpp",
+          "ssppbggghh......hhgggbppss",
+          "ssssppbggghh..hhgggbppssss",
+          "gpppssppbggghhgggbppsspppg",
+          "hggpppssppbggggbppsspppggh",
+          "bhhggpppsspbggbpsspppgghhb",
+          "ddbhhggpppppbbpppppgghhbdd",
+          "..ddbhhggpppddpppgghhbdd",
+          "....ddbhgggpddpggghbdd",
+          "....gpddbhgggggghbddpg",
+          "....ggpppdbhgghbdpppgg",
+          "....dbggpppdbbdpppggbd",
+          "....ddbgggppppppgggbdd",
+          "....gpddbgggppgggbddpg",
+          "....ggppddbggggbddppgg",
+          "....dbggppddbbddppggbd",
+          "....ddbgggppppppgggbdd",
+          "......dbggggppggggbd",
+          "........dbggggggbd"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      },
+      {
+        "name": "gem",
+        "at": [
+          -6,
+          0,
+          -12
+        ],
+        "rows": [
+          ".....hh",
+          "....ghhg",
+          "...gghhgg",
+          "..ggxggxgg",
+          ".ghwxggxwhg",
+          "ghwwxggxwwhg",
+          "ggxwxggxwxgg",
+          ".ggxxggxxgg",
+          "..ggxggxgg",
+          "...gggggg",
+          "....gggg",
+          ".....bb"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      },
+      {
+        "name": "tabard",
+        "at": [
+          -8,
+          -32,
+          -10
+        ],
+        "rows": [
+          "gggggggggggggggg",
+          "bggggghhhhgggggb",
+          ".bbbbbbbbbbbbbb",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvmvvvvmvvvg",
+          ".gvvmmvvvvmmvvg",
+          ".gvvvmvvvvmvvvg",
+          ".gvvmvvvvvvmvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvggvvvvvg",
+          ".gvvvvggggvvvvg",
+          ".gvvvggxxggvvvg",
+          ".gvvggxwwxggvvg",
+          ".gvvvggxxggvvvg",
+          ".ggvvvggggvvvgg",
+          "..ggvvvggvvvgg",
+          "...ggvvvvvvgg",
+          "....ggvvvvgg",
+          ".....ggvvgg",
+          "......gggg",
+          ".......gg"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "v": [
+            "prop",
+            1
+          ],
+          "m": [
+            "prop#7740A9",
+            1
+          ]
+        }
+      }
+    ],
+    "solblade": [
+      "box Body grip -1 -2 -7 2 4 16 dark",
+      "box Body pommel -2 -3 9 4 6 4 accent",
+      {
+        "name": "edge",
+        "at": [
+          3,
+          -16,
+          -53
+        ],
+        "rows": [
+          ".............................................h",
+          "............................................hh",
+          "...........................................hhg",
+          "..........................................hhgg",
+          ".........................................hhggb",
+          "........................................hhgggb",
+          ".......................................hhgggb",
+          "......................................hhgggbb",
+          ".................................hh..hhgggbb",
+          ".........................hhhhhhhhhhhhhgggbbd",
+          "..................hhhhhhhlsssssssspphgggbbdd",
+          "...........hhhhhhhlsssssspppppppppdgggbbddgg",
+          "........hhhllssssspppppppdddddddddgggbbdggxxg",
+          ".....hhhssssppppppdddddddxxxxxxxxdggbbdggxwwxg",
+          "..hhhsppppdddddxxxxxxxxxxwwwwwwxxdgbbdggxwwwwxg",
+          "hhhssddxxxxxxxxwwwwwwwwwwwwwwwwxxdgbbdggxwwwwxg",
+          "..hhhsppppdddddxxxxxxxxxxwwwwwwxxdgbbdggxwwwwxg",
+          ".....hhhssssppppppdddddddxxxxxxxxdggbbdggxwwxg",
+          "........hhhllssssspppppppdddddddddgggbbdggxxg",
+          "...........hhhhhhhlsssssspppppppppdgggbbddgg",
+          "..................hhhhhhhlsssssssspphgggbbdd",
+          ".........................hhhhhhhhhhhhhgggbbd",
+          ".................................hh..hhgggbb",
+          "......................................hhgggbb",
+          ".......................................hhgggb",
+          "........................................hhgggb",
+          ".........................................hhggb",
+          "..........................................hhgg",
+          "...........................................hhg",
+          "............................................hh",
+          ".............................................h"
+        ],
+        "axes": "zyx",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      }
+    ],
+    "solwing": [
+      "octagon Body shell -8 -6 -6 16 13 14 primary",
+      "octagon Body rim -9 3 -6 18 2 15 accent",
+      "dome Body arch -8 5 -6 16 7 14 secondary",
+      "octagon Body lower -6 -10 -6 12 4 12 primary",
+      {
+        "name": "wing",
+        "at": [
+          -11,
+          -10,
+          -6
+        ],
+        "rows": [
+          "......................h",
+          ".....................hh",
+          "....................hhg",
+          "...................hhgg",
+          ".................hhgggb",
+          "..............hhhggggb",
+          "...........hhhgggggbb",
+          ".........hhgggggbbbdd",
+          ".......hhggggbbddsssd",
+          ".....hhgggbbbddsspppd",
+          "....hgggbddssppppgggh",
+          "...hggbddssppgggghhhg",
+          "..hggbdssppgghhhhgggb",
+          ".hhgbdssppghgggggbbd",
+          ".hgbdssppghggbbbdppp",
+          "hgbdssppghgbdpplsspp",
+          "gbdssppghgbdplsspppd",
+          "bdssppghgbdpsspppggg",
+          "dssppghgbdppppggghhg",
+          ".pppghgbdppggghhgggb",
+          "..pghgbdggghhggggbbd",
+          "...hgbgghhgggbbbdd",
+          "....ggghggbbddpppg",
+          ".....gggbdppppgggb",
+          "......gbdppggghgb",
+          ".......bdgghhgbb",
+          "........ggggbbd",
+          ".........gbbd",
+          "..........bd"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "h": [
+            "light",
+            4
+          ],
+          "g": [
+            "accent",
+            4
+          ],
+          "b": [
+            "accent#AC5C31",
+            4
+          ],
+          "p": [
+            "primary",
+            3
+          ],
+          "s": [
+            "secondary",
+            3
+          ],
+          "d": [
+            "dark",
+            3
+          ]
+        }
+      },
+      {
+        "name": "jewel",
+        "at": [
+          -4,
+          -2,
+          -10
+        ],
+        "rows": [
+          "....hh",
+          "...ghhg",
+          "..gxggxg",
+          ".gwxggxwg",
+          "gxwxggxwxg",
+          ".gwxggxwg",
+          "..gxggxg",
+          "...gggg",
+          "....bb"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      },
+      "box Body spike 8 6 -4 5 5 8 accent",
+      "box Body tip 11 11 -3 2 4 5 light",
+      "box Body stud 9 -3 -3 1 6 6 accent",
+      "box Body inset 10 -2 -2 1 4 4 glow neon"
+    ],
+    "solveil": [
+      "octagon Body shell -7 -8 -7 14 14 14 primary",
+      "octagon Body trim -8 -6 -7 16 2 15 accent",
+      "dome Body arch -8 6 -7 16 6 15 prop",
+      "box Body cuff -6 -11 -5 12 3 10 secondary",
+      {
+        "name": "brand",
+        "at": [
+          -5,
+          -7,
+          -7
+        ],
+        "rows": [
+          "hh......hh",
+          "ghh....hhg",
+          "gghh..hhgg",
+          "bgghhhhggb",
+          "dbgghhggbd",
+          "pdbggggbdp",
+          "sppbggbpps",
+          "gggpbbpggg",
+          "ghhgppghhg",
+          "gxghgghgxg",
+          "gxgghhggxg",
+          "gxxggggxxg",
+          "ggxxggxxgg",
+          "bggxxxxggb",
+          ".bggxxggb",
+          "..bggggb",
+          "...bggb",
+          "....bb"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      }
+    ],
+    "sollinen": [
+      "box Body spine -10 -14 0 20 15 3 prop",
+      "box Body rib -12 -26 3 25 14 3 prop-",
+      "box Body skirt -13 -39 6 27 15 3 prop",
+      "box Body end -14 -40 6 29 2 3 accent",
+      "box Body tail -14 -45 8 10 5 2 prop",
+      "box Body tailrim -14 -46 8 10 1 2 accent",
+      {
+        "name": "ribbon",
+        "at": [
+          -67,
+          -39,
+          12
+        ],
+        "rows": [
+          "....................................vvvvvvv",
+          ".................................vvvvvvvvvvv",
+          "..............................vvvvvvvvvvvvvv",
+          "............................vvvmmmmvvvvvvvvv",
+          "........................vvvvmmmmvvvvvvvvvvvv",
+          "....................vvvvvvvvvvvvvvvvvvvvvvvv",
+          "..............vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+          ".....vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+          "..vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+          "......vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvgggggggg",
+          ".........vvvvvvvvvvvvvvvvvvvvvvvgggg",
+          "...........vvvvvvvvvvvvvvvvvgggg",
+          "............vvvvvvvvvvvggggg",
+          "...........vvvggggggggg",
+          "..........gggg"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "v": [
+            "prop",
+            2
+          ],
+          "g": [
+            "accent",
+            2
+          ]
+        }
+      },
+      {
+        "name": "wind",
+        "at": [
+          -54,
+          -49,
+          14
+        ],
+        "rows": [
+          "..............................vvv",
+          "............................vvvvv",
+          "..........................vvvvvvv",
+          "........................vvvvvvvvv",
+          "......................vvvvvvvvvvv",
+          "....................vvvvvvvvvvvvv",
+          ".................vvvvvvvvvvvvv",
+          "..............vvvvvvvvvvvvvv",
+          ".........vvvvvvvvvvvvvvvv",
+          "....vvvvvvvvvvvvvvvvvvv",
+          "vvvvvvvvvvvvvvvvvvvv",
+          "....vvvvvvvvvvvvv",
+          "......vvvvvvvv",
+          "....vvvvvvv",
+          "..vvvvvv"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "v": [
+            "prop#852B99",
+            2
+          ]
+        }
+      },
+      "box Body base -19 -19 10 18 10 3 prop",
+      "box Body foldwind -26 -27 13 19 10 3 prop-",
+      "box Body extension -30 -35 10 21 9 2 prop",
+      "box Body scarfTail -36 -41 11 19 6 2 prop-"
+    ],
+    "solboot": [
+      "octagon Body sole -6 0 -12 12 3 18 dark",
+      "octagon Body welt -6 3 -12 12 2 18 accent",
+      "octagon Body boot -5 5 -10 10 4 15 primary",
+      "octagon Body ankle -4 9 -5 8 3 10 secondary",
+      {
+        "name": "toe",
+        "at": [
+          -4,
+          4,
+          -12
+        ],
+        "rows": [
+          "h......h",
+          "gh....hg",
+          "ggh..hgg",
+          "bgghhggb",
+          ".bggggb",
+          "..bbbb"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      }
+    ],
+    "solshin": [
+      "octagon Body leg -5 -12 -6 10 13 11 primary",
+      "octagon Body knee -6 -2 -7 12 6 13 secondary",
+      {
+        "name": "greave",
+        "at": [
+          -5,
+          -12,
+          -7
+        ],
+        "rows": [
+          "h........h",
+          "hh......hh",
+          "ggh....hgg",
+          "bggh..hggb",
+          "pbgghhggbp",
+          "ppgxggxgpp",
+          "sppggggpps",
+          "ssppggppss",
+          "gsppggppsg",
+          "ggspggpsgg",
+          "bggpggpggb",
+          "pbggggggbp",
+          "ppbggggbpp",
+          "gppbggbppg",
+          "ggppbbppgg",
+          "bggppppggb",
+          "bbggggggbb"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      }
+    ],
+    "solhand": [
+      "octagon Body fist -5 -4 -6 10 9 12 dark",
+      "octagon Body band -6 4 -7 12 2 14 accent",
+      "octagon Body glove -5 6 -6 10 5 12 secondary",
+      {
+        "name": "plate",
+        "at": [
+          -5,
+          -3,
+          -7
+        ],
+        "rows": [
+          "gh......hg",
+          "ggh....hgg",
+          "bggh..hggb",
+          "pbgghhggbp",
+          "gpbggggbpg",
+          "ggpbggbpgg",
+          "bggpbbpggb",
+          ".bggppggb",
+          "..bggggb",
+          "...bggb"
+        ],
+        "axes": "xyz",
+        "ink": {}
+      },
+      "octagon Body brace -6 11 -7 12 4 14 primary",
+      "octagon Body bandtop -6 15 -7 12 2 14 accent"
+    ],
+    "solstar": [
+      "group Extra 0 15 -4 Body",
+      "octagon Extra crystal -3 13 -7 6 6 6 prop",
+      "taper Extra tip -3 19 -7 6 6 6 glow neon",
+      "box Body point 0 2 -6 1 5 4 light",
+      "box Body fire 12 15 -6 2 2 2 glow neon",
+      "box Body spark -12 12 -5 2 2 2 glow neon",
+      "box Body mote -6 23 -4 2 2 2 glow neon",
+      "box Extra core -2 14 -8 4 4 1 glow neon",
+      "box Extra blink -1 15 -9 2 2 1 light",
+      "box Extra coreSide 3 14 -6 1 4 4 glow neon",
+      "box Extra glint -4 14 -6 1 4 4 glow neon",
+      {
+        "name": "prong",
+        "at": [
+          -10,
+          2,
+          -3
+        ],
+        "rows": [
+          "h..................h",
+          "gh................hg",
+          ".gh..............hg",
+          ".ggh............hgg",
+          "..ggh..........hgg",
+          "...bg..........gb",
+          "...b............b",
+          "..b..............b",
+          "..gh............hg",
+          "..ggh..........hgg",
+          "..bggh........hggb",
+          "...bggh......hggb",
+          "....bggh....hggb",
+          ".....bggh..hggb",
+          "......bgghhggb",
+          ".......bggggb",
+          "........bggb",
+          ".........bb"
+        ],
+        "ink": {
+          "h": [
+            "light",
+            3
+          ],
+          "g": [
+            "accent",
+            3
+          ],
+          "b": [
+            "accent#AD6432",
+            3
+          ]
+        }
+      }
+    ],
+    "icehelm": [
+      "octagon Body skull -9 0 -8 18 17 16 primary",
+      "octagon Body cap -8 17 -7 16 2 14 secondary",
+      "octagon Body crown -6 19 -5 12 2 10 primary",
+      "box Body abyss -7 1 -10 14 12 3 dark",
+      "boxm Body ears 8 4 -4 3 10 8 accent",
+      "boxm Body earstone 11 6 -2 1 5 4 glow neon",
+      {
+        "name": "mask",
+        "at": [
+          -10,
+          -2,
+          -10
+        ],
+        "rows": [
+          ".........hh.........",
+          "........hggh........",
+          ".......hggggh.......",
+          "h.....hggssggh.....h",
+          "gh...hggssssggh...hg",
+          "sgh.hggssppssggh.hgs",
+          "ssghggssppppssgghgss",
+          "pssggssppddppssggssp",
+          "dpsssppddddddppssspd",
+          "ddpppddxxxxxxddpppdd",
+          "gddddxxxxxxxxxxddddg",
+          "sgddxxdddggdddxxddgs",
+          "psgdddddhgghdddddgsp",
+          ".psgdddhgssghdddgsp.",
+          ".dpsgdhgsppsghdgspd.",
+          "..dpsggspddpsggspd..",
+          "...dpsgspddpsgspd...",
+          "....dpgspddpsgpd....",
+          ".....dgsp..psgd.....",
+          "......dg....gd......"
+        ],
+        "axes": "xyz"
+      },
+      {
+        "name": "tiara",
+        "at": [
+          -14,
+          12,
+          0
+        ],
+        "rows": [
+          ".............hh.............",
+          "............hllh............",
+          "............hllh............",
+          ".......h...hlsslh...h.......",
+          "h......hl..hlsslh..lh......h",
+          "lh.....hl.hhlsslhh.lh.....hl",
+          "slh...hslhhlsssslhhlsh...hls",
+          "slhh..hslhlsssssslhlsh..hhls",
+          "sslhh.hslhsssggssshlsh.hhlss",
+          "psslhhsslgssggggssglsshhlssp",
+          ".psslhssgggggxxgggggsshlssp.",
+          "..ppssgggggxxxxxxgggggsspp..",
+          "...dpgghgxxxwwwwxxxghggpd...",
+          "....dggggggxxxxxxggggggd....",
+          ".....bbbggggggggggggbbb.....",
+          "......ddppppppppppppdd......"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      },
+      {
+        "name": "sigil",
+        "at": [
+          -3,
+          12,
+          -13
+        ],
+        "rows": [
+          "..hh..",
+          ".hggh.",
+          "hgxxgh",
+          "gxwwxg",
+          "bxwwxb",
+          ".bxxb.",
+          "..bb.."
+        ],
+        "axes": "xyz"
+      }
+    ],
+    "ashhelm": [
+      "octagon Body skull -9 0 -8 18 17 16 primary",
+      "octagon Body cap -8 17 -7 16 2 14 secondary",
+      "octagon Body crown -6 19 -5 12 2 10 primary",
+      "box Body abyss -7 1 -10 14 12 3 dark",
+      "boxm Body ears 8 4 -4 3 10 8 accent",
+      "boxm Body earstone 11 6 -2 1 5 4 glow neon",
+      {
+        "name": "face",
+        "at": [
+          -10,
+          -2,
+          -10
+        ],
+        "rows": [
+          "gg......hhhh......gg",
+          "bgg....hggggh....ggb",
+          "pggg..hggbbggh..gggp",
+          "ppggghggbppbgghgggpp",
+          "pppggggbppppbggggppp",
+          "dpppggbppddppbggpppd",
+          "gddppbpdxxxxdpbppddg",
+          "bgddddxxxxxxxxddddgb",
+          "pbgddxxxddddxxxddgbp",
+          "ppbgddddddddddddgbpp",
+          "dpbggdddhgghdddggbpd",
+          "dppbggdhgbbghdggbppd",
+          ".dppbgggbddbgggbppd.",
+          ".gdppbgbddddbgbppdg.",
+          ".bgdpbgbddddbgbpdgb.",
+          "..bgdpbpddddpbpdgb..",
+          "...bgdppddddppdgb...",
+          "....bgdppddppdgb....",
+          ".....bgdppppdgb.....",
+          "......bgdppdgb......"
+        ],
+        "axes": "xyz"
+      },
+      {
+        "name": "antler",
+        "at": [
+          -22,
+          7,
+          3
+        ],
+        "rows": [
+          "..h......................................h..",
+          "..hh....................................hh..",
+          ".hhg....................................ghh.",
+          ".hgg....................................ggh.",
+          "hhggb..................................bgghh",
+          "hgggb..................................bgggh",
+          "ggggb.....h......................h.....bgggg",
+          "ggggb.....gh....................hg.....bgggg",
+          "bgggb.....bgh..................hgb.....bgggb",
+          ".bgggh....bggg................gggb....hgggb.",
+          ".bbgggh...bgggg..............ggggb...hgggbb.",
+          "..bbggghhhbgggggh..........hgggggbhhhgggbb..",
+          "...bbgggggggggggggh......hgggggggggggggbb...",
+          "....bbggggbbbggggggh....hggggggbbbggggbb....",
+          "......bbbbbb..bbbbbb....bbbbbb..bbbbbb......"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      },
+      {
+        "name": "crest",
+        "at": [
+          -3,
+          15,
+          -9
+        ],
+        "rows": [
+          "..hh..",
+          ".hggh.",
+          ".gggg.",
+          "hggggh",
+          "gxxxxg",
+          "gxwwxg",
+          "gxwwxg",
+          "gxxxxg",
+          "bggggb",
+          ".bbbb."
+        ],
+        "axes": "xyz",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      }
+    ],
+    "ashaxe": [
+      "box Body grip -1 -2 -32 2 4 41 dark",
+      "box Body pommel -2 -3 9 4 6 4 accent",
+      "box Body band -2 -3 -12 4 6 4 accent",
+      "box Body cuff -2 -3 -23 4 6 3 light",
+      {
+        "name": "axe",
+        "at": [
+          3,
+          -15,
+          -48
+        ],
+        "rows": [
+          "h........................",
+          "hh.......................",
+          "hhl......................",
+          "hhlss....................",
+          ".hhlssss.................",
+          ".hhlssssppp...........ghh",
+          "..hhlssppdddpp......hggg.",
+          "..hhlsspdxxdddpg..hgggb..",
+          "...hhlsspdxxxxdghggggb...",
+          "....hhlsspddxxggggggb....",
+          ".....hhlssppdgggbbbb.....",
+          "......hhlssgggxxggb......",
+          ".......hhlgggxxxxggb.....",
+          ".........gggxxwwxxgg.....",
+          ".......hhggxxwwwwxxgg....",
+          ".....hhggggxxwwwwxxgg....",
+          ".......hhggxxwwwwxxgg....",
+          ".........gggxxwwxxgg.....",
+          ".......hhlgggxxxxggb.....",
+          "......hhlssgggxxggb......",
+          ".....hhlssppdgggbbbb.....",
+          "....hhlsspddxxggggggb....",
+          "...hhlsspdxxxxdghggggb...",
+          "..hhlsspdxxdddpg..hgggb..",
+          "..hhlssppdddpp......hggg.",
+          ".hhlssssppp...........ghh",
+          ".hhlssss.................",
+          "hhlss....................",
+          "hhl......................",
+          "hh.......................",
+          "h........................"
+        ],
+        "axes": "zyx",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      }
+    ],
+    "icehammer": [
+      "box Body grip -1 -2 -32 2 4 41 dark",
+      "box Body pommel -2 -3 9 4 6 4 accent",
+      "box Body band -2 -3 -12 4 6 4 accent",
+      "box Body cuff -2 -3 -23 4 6 3 light",
+      {
+        "name": "hammer",
+        "at": [
+          3,
+          -10,
+          -48
+        ],
+        "rows": [
+          "...hhhhhh..........hhhhhh...",
+          "..hhllllh..........hllllhh..",
+          ".hhllssshhhhhhhhhhhhsssllhh.",
+          ".hllsssggggggggggggggsssllh.",
+          ".hlsssggbbppppppppbbggssslh.",
+          ".hsssggbpppphhppppppbggsssh.",
+          ".hssggbpppphggghpppppbggssh.",
+          ".hssggbppphgxxghpppppbggssh.",
+          ".hssggbpphgxwwxghppppbggssh.",
+          ".hssggbphgxwwwwxghpppbggssh.",
+          ".hssggbphgxwwwwxghpppbggssh.",
+          ".hssggbphgxwwwwxghpppbggssh.",
+          ".hssggbpphgxwwxghppppbggssh.",
+          ".hssggbppphgxxghpppppbggssh.",
+          ".hssggbpppphggghpppppbggssh.",
+          ".hsssggbpppphhppppppbggsssh.",
+          ".hlsssggbbppppppppbbggssslh.",
+          ".hllsssggggggggggggggsssllh.",
+          ".hhllssshhhhhhhhhhhhsssllhh.",
+          "..hhllllh..........hllllhh..",
+          "...hhhhhh..........hhhhhh..."
+        ],
+        "axes": "zyx",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      },
+      "box Body core -5 -5 -39 10 10 10 primary",
+      {
+        "name": "rune",
+        "at": [
+          -5,
+          -4,
+          -34
+        ],
+        "rows": [
+          "...gg...",
+          "..gxxg..",
+          ".gxwwxg.",
+          "gxwwwwxg",
+          "gxwwwwxg",
+          ".gxwwxg.",
+          "..gxxg..",
+          "...gg..."
+        ],
+        "axes": "zyx"
+      }
+    ],
+    "icewing": [
+      "octagon Body shell -8 -6 -6 16 13 14 primary",
+      "octagon Body rim -9 3 -6 18 2 15 accent",
+      "dome Body arch -8 5 -6 16 7 14 secondary",
+      "octagon Body lower -6 -10 -6 12 4 12 primary",
+      {
+        "name": "spire",
+        "at": [
+          -9,
+          -8,
+          -6
+        ],
+        "rows": [
+          ".............h",
+          "............hl",
+          "...........hll",
+          "..........hhls",
+          "....h.....hlss",
+          "...hl....hhlss",
+          "...hl...hhlssp",
+          "..hls..hhlsspp..h",
+          "..hlshhhlsspp..hl",
+          ".hhlshhlsspp..hhl",
+          ".hlsshlsspp..hhls",
+          "hhlsslsppp..hhlss",
+          "hlssgggggghhhlssp",
+          "lssggbbggggglsspp",
+          "ssggbppbbgggggppp",
+          "sggbpppppbbggggpp",
+          "ggbpppggpppbbgggg",
+          "gbpppgxxgppppbbgg",
+          "bpppgxwwxgpppppbb",
+          "ppppgxwwxgppppppp",
+          "bppppgxxgppppppgb",
+          ".bgpppggpppppggb.",
+          "..bggppppppgggb..",
+          "...bbgggggggbb...",
+          ".....bbbbbbb....."
+        ],
+        "axes": "xyz",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      }
+    ],
+    "ashwing": [
+      "octagon Body shell -8 -6 -6 16 13 14 primary",
+      "octagon Body rim -9 3 -6 18 2 15 accent",
+      "dome Body arch -8 5 -6 16 7 14 secondary",
+      "octagon Body lower -6 -10 -6 12 4 12 primary",
+      "box Body crest 1 11 -2 6 4 5 accent",
+      "box Body tip 3 15 -1 3 3 3 light",
+      {
+        "name": "lion",
+        "at": [
+          -9,
+          -10,
+          -6
+        ],
+        "rows": [
+          "h.......hh.......h",
+          "gh.....hggh.....hg",
+          "bghhhhgggggghhhhgb",
+          "bgggggggbbgggggggb",
+          "pgghhhhbggbhhhhggp",
+          "pggggggggggggggggp",
+          "pgppppppppppppppgp",
+          "gppggpppggpppggppg",
+          "gpgbbggggggggbbgpg",
+          "gbppdbggggggbdppbg",
+          "bgpdxddbbbbddxdpgb",
+          "pbgdxxddddddxxdgbp",
+          "ppbgdxxdggdxxdgbpp",
+          ".pbgddggggggddgbp.",
+          ".gppgggbbbbgggppg.",
+          ".gbpbgddddddgbpbg.",
+          ".bgpbgdhddhdgbpgb.",
+          "..bggbdhddhdbggb..",
+          "...bgpdhddhdpgb...",
+          "....bgppppppgb....",
+          ".....bggggggb.....",
+          "......bbbbbb......"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "d": [
+            "dark",
+            6
+          ],
+          "p": [
+            "primary",
+            6
+          ],
+          "s": [
+            "secondary",
+            6
+          ],
+          "g": [
+            "accent",
+            6
+          ],
+          "h": [
+            "light",
+            6
+          ],
+          "v": [
+            "prop",
+            6
+          ],
+          "b": [
+            "accent#A65C36",
+            6
+          ],
+          "x": [
+            "glow",
+            6,
+            "neon"
+          ],
+          "w": [
+            "glow#FFE4FF",
+            6,
+            "neon"
+          ],
+          "m": [
+            "prop#AB45CB",
+            6
+          ],
+          "l": [
+            "light#C2AEFE",
+            6
+          ]
+        }
+      }
+    ],
+    "iceplate": [
+      "octagon Body frame -12 0 -8 24 13 16 primary",
+      "octagon Body ab -9 -6 -7 18 6 14 dark",
+      {
+        "name": "mail",
+        "at": [
+          -13,
+          -7,
+          -8
+        ],
+        "rows": [
+          "hh.........gggg.........hh",
+          "hhh.......ggbbgg.......hhh",
+          "lhhh.....ggbbbbgg.....hhhl",
+          "slhhh...ggbbppbbgg...hhhls",
+          "pslhhh.ggbbppppbbgg.hhhlsp",
+          "ppslhhhgbbppppppbbghhhlspp",
+          "dppslhhhbppppppppbhhhlsppd",
+          "gdppslhhhpppppppphhhlsppdg",
+          "bgdppslhhhppggpphhhlsppdgb",
+          "pbgdppslhhggbbgghhlsppdgbp",
+          "ppbgdppslggbppbgglsppdgbpp",
+          "dppbgdppggbppppbggppdgbppd",
+          ".dppbgdggbppppppbggdgbppd.",
+          "..gppbgghpppppppphggbppg..",
+          "..bgppbghpppppppphgbppgb..",
+          "...bgppghpppppppphgppgb...",
+          "....bggghpppppppphgggb....",
+          "....dbbggggggggggggbbd....",
+          "....ppppbbbbbbbbbbpppp....",
+          "....gggggggggggggggggg....",
+          "....bbbbbbbbbbbbbbbbbb....",
+          "....dddddddddddddddddd...."
+        ],
+        "axes": "xyz"
+      },
+      {
+        "name": "cross",
+        "at": [
+          -6,
+          0,
+          -12
+        ],
+        "rows": [
+          ".....hh.....",
+          "....hggh....",
+          "....gxxg....",
+          "....gxxg....",
+          "hhhggxxgghhh",
+          "gggxxwwxxggg",
+          "bbbxxwwxxbbb",
+          "...bgxxgb...",
+          "....gxxg....",
+          "....bggb....",
+          ".....bb....."
+        ],
+        "axes": "xyz"
+      },
+      {
+        "name": "tabard",
+        "at": [
+          -8,
+          -32,
+          -10
+        ],
+        "rows": [
+          "gggggggggggggggg",
+          "bggggghhhhgggggb",
+          ".bbbbbbbbbbbbbb",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvmvvvvmvvvg",
+          ".gvvmmvvvvmmvvg",
+          ".gvvvmvvvvmvvvg",
+          ".gvvmvvvvvvmvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvvvvvvvvg",
+          ".gvvvvvggvvvvvg",
+          ".gvvvvggggvvvvg",
+          ".gvvvggxxggvvvg",
+          ".gvvggxwwxggvvg",
+          ".gvvvggxxggvvvg",
+          ".ggvvvggggvvvgg",
+          "..ggvvvggvvvgg",
+          "...ggvvvvvvgg",
+          "....ggvvvvgg",
+          ".....ggvvgg",
+          "......gggg",
+          ".......gg"
+        ],
+        "axes": "xyz",
+        "ink": {
+          "v": [
+            "prop",
+            1
+          ],
+          "m": [
+            "prop#7740A9",
+            1
+          ]
+        }
+      }
+    ]
+  }
+}

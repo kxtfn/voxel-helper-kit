@@ -41,5 +41,5 @@ export function physique(recipe, def, profile, fail) {
     return {...box,cf:[...pos.map(v=>v*recipe.grid),...box.cf.slice(3)],
       size:box.size.map((v,k)=>v*scale[box.shape==="cylinder"&&k<2?1-k:k])};
   }
-  return {groups,sockets,resize};
+  return {groups,sockets,resize,factor};
 }

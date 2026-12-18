@@ -1,0 +1,157 @@
+model ashaxe
+palette primary #343052 secondary #6963A1 dark #17152E light #FFE4A0 accent #E6A34C glow #FC58FF prop #572586
+group Body 0 0 0
+box Body grip -1 -2 -32 2 4 41 dark
+box Body pommel -2 -3 9 4 6 4 accent
+box Body band -2 -3 -12 4 6 4 accent
+box Body cuff -2 -3 -23 4 6 3 light
+box Body axe_0 -3 15 -48 6 1 1 light
+box Body axe_1 -3 12 -48 6 3 2 light
+box Body axe_2 -3 12 -46 6 2 1 light#C2AEFE
+box Body axe_3 -3 12 -45 6 1 2 secondary
+box Body axe_4 -3 10 -47 6 2 2 light
+box Body axe_5 -3 10 -45 6 2 1 light#C2AEFE
+box Body axe_6 -3 10 -44 6 2 4 secondary
+box Body axe_7 -3 10 -40 6 1 3 primary
+box Body axe_8 -3 10 -26 6 1 1 accent
+box Body axe_9 -3 10 -25 6 1 2 light
+box Body axe_10 -3 8 -46 6 2 2 light
+box Body axe_11 -3 8 -44 6 2 1 light#C2AEFE
+box Body axe_12 -3 8 -43 6 2 2 secondary
+box Body axe_13 -3 9 -41 6 1 2 primary
+box Body axe_14 -3 9 -39 6 1 3 dark
+box Body axe_15 -3 9 -36 6 1 2 primary
+box Body axe_16 -3 9 -28 6 1 1 light
+box Body axe_17 -3 9 -27 6 1 3 accent
+box Body axe_18 -3 8 -41 6 1 1 primary
+box Body axe_19 -3 8 -40 6 1 1 dark
+box Body axe_20 -3 8 -39 6 1 2 glow neon
+box Body axe_21 -3 8 -37 6 1 3 dark
+box Body axe_22 -3 8 -34 6 1 1 primary
+box Body axe_23 -3 7 -33 6 2 1 accent
+box Body axe_24 -3 8 -30 6 1 1 light
+box Body axe_25 -3 8 -29 6 1 3 accent
+box Body axe_26 -3 8 -26 6 1 1 accent#A65C36
+box Body axe_27 -3 7 -45 6 1 2 light
+box Body axe_28 -3 7 -43 6 1 1 light#C2AEFE
+box Body axe_29 -3 7 -42 6 1 2 secondary
+box Body axe_30 -3 7 -40 6 1 1 primary
+box Body axe_31 -3 7 -39 6 1 1 dark
+box Body axe_32 -3 7 -38 6 1 4 glow neon
+box Body axe_33 -3 7 -34 6 1 1 dark
+box Body axe_34 -3 7 -32 6 1 1 light
+box Body axe_35 -3 7 -31 6 1 4 accent
+box Body axe_36 -3 7 -27 6 1 1 accent#A65C36
+box Body axe_37 -3 6 -44 6 1 2 light
+box Body axe_38 -3 6 -42 6 1 1 light#C2AEFE
+box Body axe_39 -3 6 -41 6 1 2 secondary
+box Body axe_40 -3 6 -39 6 1 1 primary
+box Body axe_41 -3 6 -38 6 1 2 dark
+box Body axe_42 -3 6 -36 6 1 2 glow neon
+box Body axe_43 -3 6 -34 6 1 6 accent
+box Body axe_44 -3 6 -28 6 1 1 accent#A65C36
+box Body axe_45 -3 5 -43 6 1 2 light
+box Body axe_46 -3 5 -41 6 1 1 light#C2AEFE
+box Body axe_47 -3 5 -40 6 1 2 secondary
+box Body axe_48 -3 5 -38 6 1 2 primary
+box Body axe_49 -3 5 -36 6 1 1 dark
+box Body axe_50 -3 5 -35 6 1 3 accent
+box Body axe_51 -3 5 -32 6 1 4 accent#A65C36
+box Body axe_52 -3 4 -42 6 1 2 light
+box Body axe_53 -3 4 -40 6 1 1 light#C2AEFE
+box Body axe_54 -3 4 -39 6 1 2 secondary
+box Body axe_55 -3 4 -37 6 1 3 accent
+box Body axe_56 -3 4 -34 6 1 2 glow neon
+box Body axe_57 -3 4 -32 6 1 2 accent
+box Body axe_58 -3 4 -30 6 1 1 accent#A65C36
+box Body axe_59 -3 3 -41 6 1 2 light
+box Body axe_60 -3 3 -39 6 1 1 light#C2AEFE
+box Body axe_61 -3 3 -38 6 1 3 accent
+box Body axe_62 -3 3 -35 6 1 4 glow neon
+box Body axe_63 -3 3 -31 6 1 2 accent
+box Body axe_64 -3 3 -29 6 1 1 accent#A65C36
+box Body axe_65 -3 2 -39 6 1 3 accent
+box Body axe_66 -3 2 -36 6 1 2 glow neon
+box Body axe_67 -3 2 -34 6 1 2 glow#FFE4FF neon
+box Body axe_68 -3 2 -32 6 1 2 glow neon
+box Body axe_69 -3 2 -30 6 1 2 accent
+box Body axe_70 -3 1 -41 6 1 2 light
+box Body axe_71 -3 1 -39 6 1 2 accent
+box Body axe_72 -3 -1 -37 6 3 2 glow neon
+box Body axe_73 -3 -1 -35 6 3 4 glow#FFE4FF neon
+box Body axe_74 -3 -1 -31 6 3 2 glow neon
+box Body axe_75 -3 -1 -29 6 3 2 accent
+box Body axe_76 -3 0 -43 6 1 2 light
+box Body axe_77 -3 0 -41 6 1 4 accent
+box Body axe_78 -3 -1 -41 6 1 2 light
+box Body axe_79 -3 -1 -39 6 1 2 accent
+box Body axe_80 -3 -2 -39 6 1 3 accent
+box Body axe_81 -3 -2 -36 6 1 2 glow neon
+box Body axe_82 -3 -2 -34 6 1 2 glow#FFE4FF neon
+box Body axe_83 -3 -2 -32 6 1 2 glow neon
+box Body axe_84 -3 -2 -30 6 1 2 accent
+box Body axe_85 -3 -3 -41 6 1 2 light
+box Body axe_86 -3 -3 -39 6 1 1 light#C2AEFE
+box Body axe_87 -3 -3 -38 6 1 3 accent
+box Body axe_88 -3 -3 -35 6 1 4 glow neon
+box Body axe_89 -3 -3 -31 6 1 2 accent
+box Body axe_90 -3 -3 -29 6 1 1 accent#A65C36
+box Body axe_91 -3 -4 -42 6 1 2 light
+box Body axe_92 -3 -4 -40 6 1 1 light#C2AEFE
+box Body axe_93 -3 -4 -39 6 1 2 secondary
+box Body axe_94 -3 -4 -37 6 1 3 accent
+box Body axe_95 -3 -4 -34 6 1 2 glow neon
+box Body axe_96 -3 -4 -32 6 1 2 accent
+box Body axe_97 -3 -4 -30 6 1 1 accent#A65C36
+box Body axe_98 -3 -5 -43 6 1 2 light
+box Body axe_99 -3 -5 -41 6 1 1 light#C2AEFE
+box Body axe_100 -3 -5 -40 6 1 2 secondary
+box Body axe_101 -3 -5 -38 6 1 2 primary
+box Body axe_102 -3 -5 -36 6 1 1 dark
+box Body axe_103 -3 -5 -35 6 1 3 accent
+box Body axe_104 -3 -5 -32 6 1 4 accent#A65C36
+box Body axe_105 -3 -6 -44 6 1 2 light
+box Body axe_106 -3 -6 -42 6 1 1 light#C2AEFE
+box Body axe_107 -3 -6 -41 6 1 2 secondary
+box Body axe_108 -3 -6 -39 6 1 1 primary
+box Body axe_109 -3 -6 -38 6 1 2 dark
+box Body axe_110 -3 -6 -36 6 1 2 glow neon
+box Body axe_111 -3 -6 -34 6 1 6 accent
+box Body axe_112 -3 -6 -28 6 1 1 accent#A65C36
+box Body axe_113 -3 -7 -45 6 1 2 light
+box Body axe_114 -3 -7 -43 6 1 1 light#C2AEFE
+box Body axe_115 -3 -7 -42 6 1 2 secondary
+box Body axe_116 -3 -7 -40 6 1 1 primary
+box Body axe_117 -3 -7 -39 6 1 1 dark
+box Body axe_118 -3 -7 -38 6 1 4 glow neon
+box Body axe_119 -3 -7 -34 6 1 1 dark
+box Body axe_120 -3 -8 -33 6 2 1 accent
+box Body axe_121 -3 -7 -32 6 1 1 light
+box Body axe_122 -3 -7 -31 6 1 4 accent
+box Body axe_123 -3 -7 -27 6 1 1 accent#A65C36
+box Body axe_124 -3 -9 -46 6 2 2 light
+box Body axe_125 -3 -9 -44 6 2 1 light#C2AEFE
+box Body axe_126 -3 -9 -43 6 2 2 secondary
+box Body axe_127 -3 -8 -41 6 1 1 primary
+box Body axe_128 -3 -8 -40 6 1 1 dark
+box Body axe_129 -3 -8 -39 6 1 2 glow neon
+box Body axe_130 -3 -8 -37 6 1 3 dark
+box Body axe_131 -3 -8 -34 6 1 1 primary
+box Body axe_132 -3 -8 -30 6 1 1 light
+box Body axe_133 -3 -8 -29 6 1 3 accent
+box Body axe_134 -3 -8 -26 6 1 1 accent#A65C36
+box Body axe_135 -3 -9 -41 6 1 2 primary
+box Body axe_136 -3 -9 -39 6 1 3 dark
+box Body axe_137 -3 -9 -36 6 1 2 primary
+box Body axe_138 -3 -9 -28 6 1 1 light
+box Body axe_139 -3 -9 -27 6 1 3 accent
+box Body axe_140 -3 -11 -47 6 2 2 light
+box Body axe_141 -3 -11 -45 6 2 1 light#C2AEFE
+box Body axe_142 -3 -11 -44 6 2 4 secondary
+box Body axe_143 -3 -10 -40 6 1 3 primary
+box Body axe_144 -3 -10 -26 6 1 1 accent
+box Body axe_145 -3 -10 -25 6 1 2 light
+box Body axe_146 -3 -14 -48 6 3 2 light
+box Body axe_147 -3 -13 -46 6 2 1 light#C2AEFE
+box Body axe_148 -3 -12 -45 6 1 2 secondary
+box Body axe_149 -3 -15 -48 6 1 1 light

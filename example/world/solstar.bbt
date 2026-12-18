@@ -1,0 +1,82 @@
+model solstar
+palette primary #343052 secondary #6963A1 dark #17152E light #FFE4A0 accent #E6A34C glow #FC58FF prop #572586
+group Body 0 0 0
+group Extra 0 15 -4 Body
+octagon Extra crystal -3 13 -7 6 6 6 prop
+taper Extra tip -3 19 -7 6 6 6 glow neon
+box Body point 0 2 -6 1 5 4 light
+box Body fire 12 15 -6 2 2 2 glow neon
+box Body spark -12 12 -5 2 2 2 glow neon
+box Body mote -6 23 -4 2 2 2 glow neon
+box Extra core -2 14 -8 4 4 1 glow neon
+box Extra blink -1 15 -9 2 2 1 light
+box Extra coreSide 3 14 -6 1 4 4 glow neon
+box Extra glint -4 14 -6 1 4 4 glow neon
+box Body prong_0 -10 19 -6 1 1 3 light
+box Body prong_1 9 19 -6 1 1 3 light
+box Body prong_2 -10 18 -6 1 1 3 accent
+box Body prong_3 -9 18 -6 1 1 3 light
+box Body prong_4 8 18 -6 1 1 3 light
+box Body prong_5 9 18 -6 1 1 3 accent
+box Body prong_6 -9 17 -6 1 1 3 accent
+box Body prong_7 -8 17 -6 1 1 3 light
+box Body prong_8 7 17 -6 1 1 3 light
+box Body prong_9 8 17 -6 1 1 3 accent
+box Body prong_10 -9 16 -6 2 1 3 accent
+box Body prong_11 -7 16 -6 1 1 3 light
+box Body prong_12 6 16 -6 1 1 3 light
+box Body prong_13 7 16 -6 2 1 3 accent
+box Body prong_14 -8 15 -6 2 1 3 accent
+box Body prong_15 -6 15 -6 1 1 3 light
+box Body prong_16 5 15 -6 1 1 3 light
+box Body prong_17 6 15 -6 2 1 3 accent
+box Body prong_18 -7 13 -6 1 2 3 accent#AD6432
+box Body prong_19 -6 14 -6 1 1 3 accent
+box Body prong_20 5 14 -6 1 1 3 accent
+box Body prong_21 6 13 -6 1 2 3 accent#AD6432
+box Body prong_22 -8 12 -6 1 1 3 accent#AD6432
+box Body prong_23 7 12 -6 1 1 3 accent#AD6432
+box Body prong_24 -8 11 -6 1 1 3 accent
+box Body prong_25 -7 11 -6 1 1 3 light
+box Body prong_26 6 11 -6 1 1 3 light
+box Body prong_27 7 11 -6 1 1 3 accent
+box Body prong_28 -8 10 -6 2 1 3 accent
+box Body prong_29 -6 10 -6 1 1 3 light
+box Body prong_30 5 10 -6 1 1 3 light
+box Body prong_31 6 10 -6 2 1 3 accent
+box Body prong_32 -8 9 -6 1 1 3 accent#AD6432
+box Body prong_33 -7 9 -6 2 1 3 accent
+box Body prong_34 -5 9 -6 1 1 3 light
+box Body prong_35 4 9 -6 1 1 3 light
+box Body prong_36 5 9 -6 2 1 3 accent
+box Body prong_37 7 9 -6 1 1 3 accent#AD6432
+box Body prong_38 -7 8 -6 1 1 3 accent#AD6432
+box Body prong_39 -6 8 -6 2 1 3 accent
+box Body prong_40 -4 8 -6 1 1 3 light
+box Body prong_41 3 8 -6 1 1 3 light
+box Body prong_42 4 8 -6 2 1 3 accent
+box Body prong_43 6 8 -6 1 1 3 accent#AD6432
+box Body prong_44 -6 7 -6 1 1 3 accent#AD6432
+box Body prong_45 -5 7 -6 2 1 3 accent
+box Body prong_46 -3 7 -6 1 1 3 light
+box Body prong_47 2 7 -6 1 1 3 light
+box Body prong_48 3 7 -6 2 1 3 accent
+box Body prong_49 5 7 -6 1 1 3 accent#AD6432
+box Body prong_50 -5 6 -6 1 1 3 accent#AD6432
+box Body prong_51 -4 6 -6 2 1 3 accent
+box Body prong_52 -2 6 -6 1 1 3 light
+box Body prong_53 1 6 -6 1 1 3 light
+box Body prong_54 2 6 -6 2 1 3 accent
+box Body prong_55 4 6 -6 1 1 3 accent#AD6432
+box Body prong_56 -4 5 -6 1 1 3 accent#AD6432
+box Body prong_57 -3 5 -6 2 1 3 accent
+box Body prong_58 -1 5 -6 2 1 3 light
+box Body prong_59 1 5 -6 2 1 3 accent
+box Body prong_60 3 5 -6 1 1 3 accent#AD6432
+box Body prong_61 -3 4 -6 1 1 3 accent#AD6432
+box Body prong_62 -2 4 -6 4 1 3 accent
+box Body prong_63 2 4 -6 1 1 3 accent#AD6432
+box Body prong_64 -2 3 -6 1 1 3 accent#AD6432
+box Body prong_65 -1 3 -6 2 1 3 accent
+box Body prong_66 1 3 -6 1 1 3 accent#AD6432
+box Body prong_67 -1 2 -6 2 1 3 accent#AD6432

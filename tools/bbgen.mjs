@@ -73,10 +73,10 @@ function mirrorBlock(b, fail) {
   const tags = { ...b.tags };
   if (tags.flat === "left") tags.flat = "right";
   else if (tags.flat === "right") tags.flat = "left";
-  return { ...b, name: swapSide(b.name), at: [0 - (b.at[0] + b.size[0]), b.at[1], b.at[2]], size: [...b.size], tags };
+  return { ...b, ...(b.pick?{pick:{...b.pick,mirror:!b.pick.mirror}}:{}), name: swapSide(b.name), at: [0 - (b.at[0] + b.size[0]), b.at[1], b.at[2]], size: [...b.size], tags };
 }
 
-export function parseBBT(text, file = "<bbt>") {
+export function parseBBT(text, file = "<bbt>", trace) {
   let id = null;
   const palette = {};
   const groups = [];
@@ -130,7 +130,7 @@ export function parseBBT(text, file = "<bbt>") {
       if (!colour) fail(`bad colour "${args[8]}" (${COLOUR_FORMS}; slots: ${SLOTS.join(", ")})`);
       // a slot and its tones need the slot in the palette; an own colour only names its class
       if (!colour.rgb && !(colour.slot in palette)) fail(`slot "${colour.slot}" is not in the palette (${Object.keys(palette).join(", ") || "palette is empty"})`);
-      return { name, at, size, ...colour, tags: parseTags(args.slice(9), fail) };
+      return { name, at, size, ...colour, tags: parseTags(args.slice(9), fail), ...(trace?{pick:trace(id,lineNo)}:{}) };
     };
 
     if (FORMS.includes(kw)) {

@@ -22,6 +22,10 @@ button:disabled{opacity:.5;cursor:default}#build{width:100%;background:#116b61;c
 @media(max-width:980px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1}#list{display:flex;max-height:110px}#list button{min-width:185px}aside select,aside input[type=search]{width:47%}}
 @media(max-width:670px){main{display:block}main>*{margin-bottom:14px}nav{gap:4px}nav a{font-size:13px}#view{max-height:46vh}}
 #partPanel{border-block:1px solid #e1e6ed;padding:12px 0;margin-top:8px}summary{font-weight:650;cursor:pointer}#fields{margin-top:12px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#fields input[type=color]{width:54px;height:34px;padding:2px;margin:6px 0}#fields button,#partPanel button{padding:6px 9px;font-size:13px}
+#view[hidden],#editSpace[hidden]{display:none}
+#shapeView{display:block;width:min(100%,61vh);aspect-ratio:1;margin:auto;touch-action:none;cursor:grab}
+#shapeView:active{cursor:grabbing}#editSpace{background:#e8edf2;border-radius:12px;padding:8px}#editSpace p{margin:8px;font-size:13px}
+#togglePick{color:white;background:#1a635b}#togglePick:hover{background:#0d4945}#togglePick[hidden]{display:none}
 </style>
 <header><strong>Voxel Helper <span style="color:#6c7f95">/ Студия</span></strong>
 <nav><a href="Gallery.html">3D-галерея</a><a href="Effects.html">Эффекты</a><a href="loot/Loot.html">Иконки</a><a href="DungeonEditor.html">Подземелья</a><a href="Roadmap.html">План</a></nav></header>
@@ -29,16 +33,20 @@ button:disabled{opacity:.5;cursor:default}#build{width:100%;background:#116b61;c
 <main><aside><h2>Библиотека</h2><input id="query" type="search" placeholder="Поиск по названию" aria-label="Поиск">
 <select id="type" aria-label="Категория"><option value="">Все категории</option></select><small id="count"></small><div id="list"></div></aside>
 <article><div class="bar"><h1 id="name"></h1><small id="key"></small></div>
-<img id="view" alt="Модель"><div class="bar" style="margin-top:12px"><button id="compare" disabled>Сравнить с исходной</button><span id="meta"></span></div>
+<div id="editSpace" hidden><canvas id="shapeView" width="640" height="640" aria-label="Выбор блоков в исходной позе"></canvas>
+<p>Выберите деталь и тяните за X, Y или Z. Вращение мышью, колесо для масштаба, Shift для сдвига камеры. Показана исходная поза без текстур. После перемещения пересоберите модель.</p>
+<div class="bar"><button id="homePick">Сброс камеры</button><button id="exportPick">Пересобрать</button></div></div>
+<img id="view" alt="Модель"><div class="bar" style="margin-top:12px"><button id="togglePick">Править в 3D</button><button id="compare" disabled>Сравнить с исходной</button><span id="meta"></span></div>
 <div id="status" role="status"></div><div class="actions"><a id="viewer" hidden target="_blank" rel="noopener">Открыть в 3D ↗</a></div><div class="actions" id="downloads"></div><details id="versions" hidden><summary>Текстуры и дополнительные файлы</summary><div id="extra" class="actions"></div></details></article>
 <section><h2>Параметры модели</h2>
-<label>Ракурс<select id="angle"><option value="34">Три четверти</option><option value="front">Спереди</option><option value="side">Сбоку</option></select></label>
+<label>Ракурс<select id="angle"><option value="portrait">Портрет</option><option value="34">Три четверти</option><option value="front">Спереди</option><option value="side">Сбоку</option></select></label>
 <label>Обработка граней<select id="mode"><option value="sharp">Sharp · острые</option><option value="micro">Micro · узкие фаски</option><option value="soft">Soft · по материалу</option><option value="custom">Custom · свои фаски</option></select></label>
 <label id="cut">Фаска <output id="cutValue"></output><input type="range" id="bevel" min="0" max=".99" step=".01"></label>
 <label><input type="checkbox" id="noise"> Изменить зерно материала</label>
 <label id="grain">Интенсивность <output id="grainValue"></output><input id="detail" type="range" min="0" max="1" step=".001" value=".08"></label>
 <label id="seedLabel">Сид генерации<input id="seed" type="number" step="1"></label>
-<label id="fitting">Комплектация<select id="set"></select></label><div id="gear"></div>
+<label id="theme">Палитра комплекта<select id="colorway"></select></label>
+<label id="fitting">Комплектация<select id="set"></select></label><div id="gear"></div><div id="cycle" hidden><div class="actions"><button id="prevKit">Назад</button><button id="nextKit">Следующий комплект</button></div><small id="kitCount"></small></div>
 <details id="partPanel"><summary>Редактор деталей <span id="changes"></span></summary>
 <p id="help">Соберите вариант, чтобы загрузить список блоков.</p>
 <div id="fields" hidden>
@@ -64,7 +72,7 @@ button:disabled{opacity:.5;cursor:default}#build{width:100%;background:#116b61;c
 const data=/*DATA*/;
 const $=id=>document.getElementById(id);
 const online=location.protocol==="http:";
-const names={loadout:"Комплекты",character:"Персонажи",prop:"Объекты",equipment:"Экипировка",layout:"Сборки",ruins:"Руины",assembly:"Композиции",wardrobe:"Оружие",armory:"Броня",figures:"Телосложение"};
+const names={eclipse:"Арсенал затмения",loadout:"Комплекты",character:"Персонажи",prop:"Объекты",equipment:"Экипировка",layout:"Сборки",ruins:"Руины",assembly:"Композиции",wardrobe:"Оружие",armory:"Броня",figures:"Телосложение"};
 let current,original,result,version=0,comparing=false;
 const urls=[];
 function clearLinks(){
@@ -85,6 +93,27 @@ function settings(){
   $("cutValue").value=$("bevel").value;$("grain").hidden=!$("noise").checked;
   $("grainValue").value=$("detail").value;
 }
+/*CYCLE*/
+function kitFields(){
+  return [...$("gear").querySelectorAll("select")].map(s=>({
+    locked:s.lock.checked,length:s.options.length,selectedIndex:s.selectedIndex,select:s
+  }));
+}
+function kitCount(){
+  const count=kitFields().reduce((n,f)=>n*(f.locked?1:f.length),1);
+  $("kitCount").textContent="Доступно сочетаний · "+count;
+  $("prevKit").disabled=$("nextKit").disabled=count<2;
+}
+async function cycle(direction){
+  if($("build").disabled)return;
+  if(edits.length){$("status").textContent="Сохраните пресет с правками деталей и сбросьте правки перед перебором.";return}
+  const fields=kitFields();
+  if(cycleGear(fields,direction)<2)return;
+  for(const f of fields)f.select.selectedIndex=f.selectedIndex;
+  await $("build").onclick();
+}
+$("nextKit").onclick=()=>cycle(1);
+$("prevKit").onclick=()=>cycle(-1);
 function gear(values={}){
   $("gear").replaceChildren();
   for(const slot of data.fittings[$("set").value]?.slots??[]){
@@ -92,8 +121,12 @@ function gear(values={}){
     label.append(slot.title||slot.key,s);s.dataset.key=slot.key;
     for(const o of slot.options)s.add(new Option(o.title,o.id));
     if(Object.hasOwn(values,slot.key))s.value=values[slot.key];
-    $("gear").append(label);
+    const pin=document.createElement("label"),lock=document.createElement("input");
+    lock.type="checkbox";lock.style.width="auto";lock.onchange=kitCount;s.lock=lock;
+    pin.append(lock," Закрепить · "+(slot.title||slot.key));
+    $("gear").append(label,pin);
   }
+  $("cycle").hidden=!online||!$("set").value;kitCount();
 }
 let parts=[],edits=[],undo=[],redo=[];
 const inputs=Array.from({length:6},(_,i)=>$("n"+i));
@@ -102,7 +135,57 @@ function updateButtons(){
   $("undo").disabled=!undo.length;$("redo").disabled=!redo.length;
   $("clearParts").disabled=!edits.length;
 }
+/*PICKER*/
+let picker=null,geometry=null,applied=[];
+function picking(active){
+  $("editSpace").hidden=!active;$("view").hidden=active;
+  $("togglePick").textContent=active?"Показать рендер":"Править в 3D";
+  $("compare").disabled=active||!result;
+  if(!active)return;
+  $("partPanel").open=true;
+  if(!picker){
+    picker=pickCanvas($("shapeView"),geometry,h=>{
+      const part=parts[h.part];
+      $("module").value=part.id;
+      $("copy").checked=h.copy;
+      listParts(part.key);
+    },(h,k,n)=>{
+      const part=parts[h.part];
+      const prev=edits.find(e=>e.key===part.key);
+      if(h.copy&&!prev?.copy||!h.copy&&prev?.hidden)return false;
+      const value=h.copy?prev.copy:prev;
+      const xyz=[...(value?.xyz??part.xyz)];
+      xyz[k]+=n;
+      if(Math.abs(xyz[k])>4096)return false;
+      const next={...prev,key:part.key,...(h.copy?{copy:{...value,xyz}}:{xyz})};
+      changeParts([...edits.filter(e=>e.key!==part.key),next]);
+      $("status").textContent=part.name+" · "+"XYZ"[k]+" "+xyz[k]+" · Пересоберите для экспорта";
+      return true;
+    });
+  }
+}
+function syncPick(){
+  if(!picker)return;
+  const position=(part,copy,edits)=>{
+    const edit=edits.find(e=>e.key===part.key);
+    return (copy?edit?.copy:edit)?.xyz??part.xyz;
+  };
+  picker.sync(parts.indexOf(selectedPart()),$("copy").checked,(i,copy)=>{
+    const p=parts[i],start=position(p,copy,applied);
+    return position(p,copy,edits).slice(0,3).map((v,k)=>v-start[k]);
+  });
+}
+$("togglePick").hidden=!online;
+$("togglePick").onclick=async()=>{
+  if(!$("editSpace").hidden)return picking(false);
+  if(!geometry)await $("build").onclick();
+  if(geometry)picking(true);
+};
+$("homePick").onclick=()=>picker?.reset();
+$("exportPick").onclick=()=>$("build").onclick();
+
 function resetParts(next=[]){
+  geometry=picker=null;applied=[];picking(false);
   parts=[];edits=structuredClone(next);undo=[];redo=[];
   $("fields").hidden=true;$("help").hidden=false;
   $("help").textContent="Соберите вариант, чтобы загрузить список блоков.";
@@ -110,6 +193,7 @@ function resetParts(next=[]){
 }
 const selectedPart=()=>parts.find(p=>p.key===$("piece").value);
 function inspect(){
+  syncPick();
   updateButtons();
   const part=selectedPart();if(!part)return;
   const change=edits.find(e=>e.key===part.key)??{};
@@ -181,7 +265,11 @@ function select(item,p={}){
   $("compare").disabled=true;$("compare").textContent="Сравнить с исходной";$("meta").textContent="";
   $("status").textContent="Исходная сборка";$("build").disabled=!online;
   for(const ext of [".glb",".vhkscene",".png"])link(item.id+ext,"catalog/"+item.id+ext);
-  $("angle").value=p.view??"34";$("mode").value=p.mode??data.edges.mode;
+  $("theme").hidden=!item.colorways.length;
+  $("colorway").replaceChildren(new Option("Исходная",""));
+  for(const c of item.colorways)$("colorway").add(new Option(c.title,c.id));
+  $("colorway").value=p.colorway??"";
+  $("angle").value=p.view??item.view??"34";$("mode").value=p.mode??data.edges.mode;
   $("bevel").value=p.bevel??data.edges[$("mode").value]??0;
   $("noise").checked=p.detail!=null;$("detail").value=p.detail??.08;
   $("seedLabel").hidden=item.seed==null;$("seed").value=p.seed??item.seed??"";
@@ -203,7 +291,7 @@ function list(){
 }
 function params(){
   const selection=Object.fromEntries([...$("gear").querySelectorAll("select")].map(s=>[s.dataset.key,s.value]));
-  return {edits,id:current.id,view:$("angle").value,mode:$("mode").value,bevel:$("bevel").valueAsNumber,
+  return {edits,colorway:$('colorway').value,id:current.id,view:$("angle").value,mode:$("mode").value,bevel:$("bevel").valueAsNumber,
     detail:$("noise").checked?$("detail").valueAsNumber:null,seed:current.seed==null?null:$("seed").valueAsNumber,set:$("set").value,selection};
 }
 $("build").onclick=async()=>{
@@ -215,6 +303,8 @@ $("build").onclick=async()=>{
     const response=await fetch("/build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(options)});
     if(!response.ok)throw Error(await response.text());
     const built=await response.json();if(ticket!==version)return;
+    const editing=!$("editSpace").hidden;
+    picker=null;geometry=built.geometry;applied=structuredClone(options.edits);
     clearLinks();showParts(built.parts);
     for(const [name,encoded] of Object.entries(built.files)){
       const raw=atob(encoded),bytes=new Uint8Array(raw.length);
@@ -238,6 +328,7 @@ $("build").onclick=async()=>{
     exportPage.href=$("viewer").href;exportPage.download=key+".html";exportPage.textContent="3D-страница";
     $("extra").append(exportPage);$("versions").hidden=false;
     $("view").src=result;comparing=false;$("compare").disabled=false;$("compare").textContent="Сравнить с исходной";
+    if(editing){picking(true);syncPick()}
     $("meta").textContent=built.blocks+" блоков · "+built.triangles+" треугольников";
     $("status").textContent=built.id+(built.clips.length?" · "+built.clips.join(", "):"");
   }catch(e){if(ticket===version)$("status").textContent=e.message}
@@ -257,7 +348,7 @@ $("file").onchange=async()=>{
     const file=$("file").files[0];if(!file)return;
     if(file.size>65536)throw Error("Слишком большой пресет");
     const p=JSON.parse(await file.text()),item=data.items.find(x=>x.id===p.id);
-    if((p.edits!==undefined&&!Array.isArray(p.edits))||!item||!["sharp","micro","custom","soft"].includes(p.mode)||!["34","front","side"].includes(p.view))throw Error("Неизвестный пресет");
+    if((p.edits!==undefined&&!Array.isArray(p.edits))||!item||!["sharp","micro","custom","soft"].includes(p.mode)||!["34","front","side","portrait"].includes(p.view))throw Error("Неизвестный пресет");
     select(item,p);$("status").textContent="Параметры загружены. Нажмите «Собрать вариант».";
   }catch(e){$("status").textContent=e.message}
   $("file").value="";

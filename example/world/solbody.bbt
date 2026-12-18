@@ -1,0 +1,43 @@
+model solbody
+palette primary #343052 secondary #6963A1 dark #17152E light #FFE4A0 accent #E6A34C glow #FC58FF prop #572586
+group Body 0 42 0 Legs
+box Body waist -7 40 -5 14 11 10 dark
+octagon Body rib -10 51 -5 20 12 10 dark
+octagon Body belt -9 43 -7 18 4 14 dark
+box Body buckle -3 43 -9 6 4 2 accent
+box Body neck -5 63 -5 10 7 10 dark
+octagon Body scarf -10 63 -8 20 4 16 prop
+group Head 0 68 0 Body
+box Head hood -5 66 -4 10 12 9 dark
+group Legs 0 41 0 Root
+box Legs hip -9 36 -5 18 6 11 dark
+group ThighL -5 40 -2 Legs
+box ThighL thighL -11 20 -6 8 20 8 dark
+box ThighL tassetL -12 31 -8 10 11 12 primary
+box ThighL hemL -12 30 -8 10 1 12 accent
+group ShinL -7 20 -2 ThighL
+box ShinL calfL -10 5 -5 6 16 7 dark
+group FootL -7 5 -2 ShinL
+box FootL heelL -10 0 -11 6 4 14 dark
+group ArmL -13 60 0 Body
+box ArmL armL -19 46 -4 6 17 8 dark
+group ForearmL -16 46 0 ArmL
+box ForearmL vambraceL -20 34 -5 8 12 10 primary
+box ForearmL cuffL -21 35 -6 10 2 12 accent
+group HandL -16 34 0 ForearmL
+box HandL fistL -19 28 -5 6 7 8 dark
+group ThighR 5 40 2 Legs
+box ThighR thighR 3 20 -2 8 20 8 dark
+box ThighR tassetR 2 31 -4 10 11 12 primary
+box ThighR hemR 2 30 -4 10 1 12 accent
+group ShinR 7 20 2 ThighR
+box ShinR calfR 4 5 -1 6 16 7 dark
+group FootR 7 5 2 ShinR
+box FootR heelR 4 0 -7 6 4 14 dark
+group ArmR 13 60 0 Body
+box ArmR armR 13 46 -4 6 17 8 dark
+group ForearmR 16 46 0 ArmR
+box ForearmR vambraceR 12 34 -5 8 12 10 primary
+box ForearmR cuffR 11 35 -6 10 2 12 accent
+group HandR 16 34 0 ForearmR
+box HandR fistR 13 28 -5 6 7 8 dark

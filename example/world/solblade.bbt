@@ -1,0 +1,164 @@
+model solblade
+palette primary #343052 secondary #6963A1 dark #17152E light #FFE4A0 accent #E6A34C glow #FC58FF prop #572586
+group Body 0 0 0
+box Body grip -1 -2 -7 2 4 16 dark
+box Body pommel -2 -3 9 4 6 4 accent
+box Body edge_0 -3 14 -8 6 1 1 light
+box Body edge_1 -3 13 -9 6 1 2 light
+box Body edge_2 -3 12 -10 6 1 2 light
+box Body edge_3 -3 12 -8 6 1 1 accent
+box Body edge_4 -3 11 -11 6 1 2 light
+box Body edge_5 -3 11 -9 6 1 2 accent
+box Body edge_6 -3 10 -12 6 1 2 light
+box Body edge_7 -3 10 -10 6 1 2 accent
+box Body edge_8 -3 9 -8 6 2 1 accent#A65C36
+box Body edge_9 -3 9 -13 6 1 2 light
+box Body edge_10 -3 9 -11 6 1 3 accent
+box Body edge_11 -3 8 -14 6 1 2 light
+box Body edge_12 -3 8 -12 6 1 3 accent
+box Body edge_13 -3 8 -9 6 1 1 accent#A65C36
+box Body edge_14 -3 7 -15 6 1 2 light
+box Body edge_15 -3 7 -13 6 1 3 accent
+box Body edge_16 -3 7 -10 6 1 2 accent#A65C36
+box Body edge_17 -3 6 -20 6 1 2 light
+box Body edge_18 -3 6 -16 6 1 2 light
+box Body edge_19 -3 6 -14 6 1 3 accent
+box Body edge_20 -3 6 -11 6 1 2 accent#A65C36
+box Body edge_21 -3 5 -28 6 1 13 light
+box Body edge_22 -3 5 -15 6 1 3 accent
+box Body edge_23 -3 5 -12 6 1 2 accent#A65C36
+box Body edge_24 -3 5 -10 6 1 1 dark
+box Body edge_25 -3 4 -35 6 1 7 light
+box Body edge_26 -3 4 -28 6 1 1 light#C2AEFE
+box Body edge_27 -3 4 -27 6 1 8 secondary
+box Body edge_28 -3 4 -19 6 1 2 primary
+box Body edge_29 -3 4 -17 6 1 1 light
+box Body edge_30 -3 4 -16 6 1 3 accent
+box Body edge_31 -3 4 -13 6 1 2 accent#A65C36
+box Body edge_32 -3 4 -11 6 1 2 dark
+box Body edge_33 -3 3 -42 6 1 7 light
+box Body edge_34 -3 3 -35 6 1 1 light#C2AEFE
+box Body edge_35 -3 3 -34 6 1 6 secondary
+box Body edge_36 -3 3 -28 6 1 9 primary
+box Body edge_37 -3 3 -19 6 1 1 dark
+box Body edge_38 -3 3 -18 6 1 3 accent
+box Body edge_39 -3 3 -15 6 1 2 accent#A65C36
+box Body edge_40 -3 3 -13 6 1 2 dark
+box Body edge_41 -3 3 -11 6 1 2 accent
+box Body edge_42 -3 2 -45 6 1 3 light
+box Body edge_43 -3 2 -42 6 1 2 light#C2AEFE
+box Body edge_44 -3 2 -40 6 1 5 secondary
+box Body edge_45 -3 2 -35 6 1 7 primary
+box Body edge_46 -3 2 -28 6 1 9 dark
+box Body edge_47 -3 2 -19 6 1 3 accent
+box Body edge_48 -3 2 -16 6 1 2 accent#A65C36
+box Body edge_49 -3 2 -14 6 1 1 dark
+box Body edge_50 -3 2 -13 6 1 2 accent
+box Body edge_51 -3 2 -11 6 1 2 glow neon
+box Body edge_52 -3 2 -9 6 1 1 accent
+box Body edge_53 -3 1 -48 6 1 3 light
+box Body edge_54 -3 1 -45 6 1 4 secondary
+box Body edge_55 -3 1 -41 6 1 6 primary
+box Body edge_56 -3 1 -35 6 1 7 dark
+box Body edge_57 -3 1 -28 6 1 8 glow neon
+box Body edge_58 -3 -3 -20 6 5 1 dark
+box Body edge_59 -3 1 -19 6 1 2 accent
+box Body edge_60 -3 1 -17 6 1 2 accent#A65C36
+box Body edge_61 -3 1 -15 6 1 1 dark
+box Body edge_62 -3 1 -14 6 1 2 accent
+box Body edge_63 -3 1 -12 6 1 1 glow neon
+box Body edge_64 -3 1 -11 6 1 2 glow#FFE4FF neon
+box Body edge_65 -3 1 -9 6 1 1 glow neon
+box Body edge_66 -3 1 -8 6 1 1 accent
+box Body edge_67 -3 0 -51 6 1 3 light
+box Body edge_68 -3 0 -48 6 1 1 secondary
+box Body edge_69 -3 0 -47 6 1 4 primary
+box Body edge_70 -3 0 -43 6 1 5 dark
+box Body edge_71 -3 0 -38 6 1 10 glow neon
+box Body edge_72 -3 0 -28 6 1 6 glow#FFE4FF neon
+box Body edge_73 -3 -2 -22 6 3 2 glow neon
+box Body edge_74 -3 -2 -19 6 3 1 accent
+box Body edge_75 -3 -2 -18 6 3 2 accent#A65C36
+box Body edge_76 -3 -2 -16 6 3 1 dark
+box Body edge_77 -3 -2 -15 6 3 2 accent
+box Body edge_78 -3 -2 -13 6 3 1 glow neon
+box Body edge_79 -3 -2 -12 6 3 4 glow#FFE4FF neon
+box Body edge_80 -3 -2 -8 6 3 1 glow neon
+box Body edge_81 -3 -2 -7 6 3 1 accent
+box Body edge_82 -3 -1 -53 6 1 3 light
+box Body edge_83 -3 -1 -50 6 1 2 secondary
+box Body edge_84 -3 -1 -48 6 1 2 dark
+box Body edge_85 -3 -1 -46 6 1 8 glow neon
+box Body edge_86 -3 -1 -38 6 1 16 glow#FFE4FF neon
+box Body edge_87 -3 -2 -51 6 1 3 light
+box Body edge_88 -3 -2 -48 6 1 1 secondary
+box Body edge_89 -3 -2 -47 6 1 4 primary
+box Body edge_90 -3 -2 -43 6 1 5 dark
+box Body edge_91 -3 -2 -38 6 1 10 glow neon
+box Body edge_92 -3 -2 -28 6 1 6 glow#FFE4FF neon
+box Body edge_93 -3 -3 -48 6 1 3 light
+box Body edge_94 -3 -3 -45 6 1 4 secondary
+box Body edge_95 -3 -3 -41 6 1 6 primary
+box Body edge_96 -3 -3 -35 6 1 7 dark
+box Body edge_97 -3 -3 -28 6 1 8 glow neon
+box Body edge_98 -3 -3 -19 6 1 2 accent
+box Body edge_99 -3 -3 -17 6 1 2 accent#A65C36
+box Body edge_100 -3 -3 -15 6 1 1 dark
+box Body edge_101 -3 -3 -14 6 1 2 accent
+box Body edge_102 -3 -3 -12 6 1 1 glow neon
+box Body edge_103 -3 -3 -11 6 1 2 glow#FFE4FF neon
+box Body edge_104 -3 -3 -9 6 1 1 glow neon
+box Body edge_105 -3 -3 -8 6 1 1 accent
+box Body edge_106 -3 -4 -45 6 1 3 light
+box Body edge_107 -3 -4 -42 6 1 2 light#C2AEFE
+box Body edge_108 -3 -4 -40 6 1 5 secondary
+box Body edge_109 -3 -4 -35 6 1 7 primary
+box Body edge_110 -3 -4 -28 6 1 9 dark
+box Body edge_111 -3 -4 -19 6 1 3 accent
+box Body edge_112 -3 -4 -16 6 1 2 accent#A65C36
+box Body edge_113 -3 -4 -14 6 1 1 dark
+box Body edge_114 -3 -4 -13 6 1 2 accent
+box Body edge_115 -3 -4 -11 6 1 2 glow neon
+box Body edge_116 -3 -4 -9 6 1 1 accent
+box Body edge_117 -3 -5 -42 6 1 7 light
+box Body edge_118 -3 -5 -35 6 1 1 light#C2AEFE
+box Body edge_119 -3 -5 -34 6 1 6 secondary
+box Body edge_120 -3 -5 -28 6 1 9 primary
+box Body edge_121 -3 -5 -19 6 1 1 dark
+box Body edge_122 -3 -5 -18 6 1 3 accent
+box Body edge_123 -3 -5 -15 6 1 2 accent#A65C36
+box Body edge_124 -3 -5 -13 6 1 2 dark
+box Body edge_125 -3 -5 -11 6 1 2 accent
+box Body edge_126 -3 -6 -35 6 1 7 light
+box Body edge_127 -3 -6 -28 6 1 1 light#C2AEFE
+box Body edge_128 -3 -6 -27 6 1 8 secondary
+box Body edge_129 -3 -6 -19 6 1 2 primary
+box Body edge_130 -3 -6 -17 6 1 1 light
+box Body edge_131 -3 -6 -16 6 1 3 accent
+box Body edge_132 -3 -6 -13 6 1 2 accent#A65C36
+box Body edge_133 -3 -6 -11 6 1 2 dark
+box Body edge_134 -3 -7 -28 6 1 13 light
+box Body edge_135 -3 -7 -15 6 1 3 accent
+box Body edge_136 -3 -7 -12 6 1 2 accent#A65C36
+box Body edge_137 -3 -7 -10 6 1 1 dark
+box Body edge_138 -3 -8 -20 6 1 2 light
+box Body edge_139 -3 -8 -16 6 1 2 light
+box Body edge_140 -3 -8 -14 6 1 3 accent
+box Body edge_141 -3 -8 -11 6 1 2 accent#A65C36
+box Body edge_142 -3 -9 -15 6 1 2 light
+box Body edge_143 -3 -9 -13 6 1 3 accent
+box Body edge_144 -3 -9 -10 6 1 2 accent#A65C36
+box Body edge_145 -3 -10 -14 6 1 2 light
+box Body edge_146 -3 -10 -12 6 1 3 accent
+box Body edge_147 -3 -10 -9 6 1 1 accent#A65C36
+box Body edge_148 -3 -11 -13 6 1 2 light
+box Body edge_149 -3 -11 -11 6 1 3 accent
+box Body edge_150 -3 -12 -8 6 2 1 accent#A65C36
+box Body edge_151 -3 -12 -12 6 1 2 light
+box Body edge_152 -3 -12 -10 6 1 2 accent
+box Body edge_153 -3 -13 -11 6 1 2 light
+box Body edge_154 -3 -13 -9 6 1 2 accent
+box Body edge_155 -3 -14 -10 6 1 2 light
+box Body edge_156 -3 -14 -8 6 1 1 accent
+box Body edge_157 -3 -15 -9 6 1 2 light
+box Body edge_158 -3 -16 -8 6 1 1 light

@@ -1,3 +1,4 @@
+import { pickCanvas,pickingData } from "./picking.mjs";
 import { partEditor } from "./parts.mjs";
 import { sprite } from "./loot.mjs";
 import { encodePNG } from "./png.mjs";
@@ -7,7 +8,7 @@ import { readFileSync,existsSync } from "node:fs";
 import { basename,join } from "node:path";
 import { configOf } from "./config.mjs";
 import { assetFiles,loadCatalog } from "./catalog.mjs";
-import { outfits } from "./wardrobe.mjs";
+import { outfits,cycleGear } from "./wardrobe.mjs";
 import { VIEWS } from "./art_preview.mjs";
 import { readText,writeOrCheck } from "./files.mjs";
 
@@ -18,7 +19,7 @@ export function inventory(cfgOrPath){
   const catalog=loadCatalog(cfg);
   const items=catalog.ids.filter(id=>!id.endsWith("-pose")).map(id=>{
     const job=g.jobs?.[id],model=models[id];
-    return {id,title:job?.title??id,type:job?.category??job?.kind??model?.kind??"layout",seed:job?.seed};
+    return {id,colorways:Object.entries(job?.colorways??{}).map(([id,c])=>({id,title:c.title})),view:job?.preview?.view,title:job?.title??id,type:job?.category??job?.kind??model?.kind??"layout",seed:job?.seed};
   });
   const fittings=Object.fromEntries(Object.entries({wardrobe:g.wardrobe,...g.fittings})
     .filter(([,v])=>v).map(([k,v])=>[k,{heroes:v.heroes,slots:Object.entries(v.slots).map(([key,s])=>
@@ -27,14 +28,14 @@ export function inventory(cfgOrPath){
     if(!/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.preset\.json$/i.test(file))throw Error(cfg.file+": invalid preset "+file);
     return {title,value:JSON.parse(readText(join(cfg.root,file)))};
   });
-  return {items,presets,fittings,edges:cfg.edges,initial:g.roadmap?.hero??items[0].id};
+  return {items,presets,fittings,edges:cfg.edges,initial:g.studioInitial??g.roadmap?.hero??items[0].id};
 }
 
 export function buildVariant(params,cfgOrPath){
   let cfg=configOf(cfgOrPath);
   const {id,view,mode,detail,bevel,seed,set,selection}=params??{};
   const fail=why=>{throw Error("Studio / "+id+": "+why)};
-  if(!VIEWS.includes(view)||!["sharp","micro","custom","soft"].includes(mode))fail("invalid view or edges");
+  if((view!=="portrait"&&!VIEWS.includes(view))||!["sharp","micro","custom","soft"].includes(mode))fail("invalid view or edges");
   if(detail!=null&&(!Number.isFinite(detail)||detail<0||detail>1))fail("invalid detail");
   if(["micro","custom"].includes(mode)&&(!Number.isFinite(bevel)||bevel<0||bevel>=1))fail("invalid bevel");
   if(typeof id!=="string"||!loadCatalog(cfg).ids.includes(id))fail("unknown asset");
@@ -51,15 +52,19 @@ export function buildVariant(params,cfgOrPath){
   let key=id;
   if(set){
     if(typeof set!=="string"||!(set==="wardrobe"||Object.hasOwn(generation.fittings??{},set)))fail("unknown fitting");
-    cfg=outfits(cfg,set);
+    cfg=outfits(cfg,set,{hero:id,selection});
     key=Object.keys(cfg.generation.jobs).find(k=>{
       const v=cfg.generation.jobs[k];
       return v.hero===id&&Object.entries(v.selection).every(([s,value])=>selection?.[s]===value);
     });
     if(!key)fail("incompatible outfit");
   }
-  const editor=partEditor(params.edits,fail);
-  const {files,base,blocks,scene:source,mesh}=assetFiles(key,loadCatalog(cfg,editor.transform),cfg,view);
+  const colors=generation.jobs?.[id]?.colorways??{};
+  if(params.colorway&&!Object.hasOwn(colors,params.colorway))fail("unknown colorway");
+  const tones=colors[params.colorway]?.tones;
+  if(tones&&Object.values(tones).some(v=>typeof v!=="string"||!/^#[0-9a-f]{6}$/i.test(v)))fail("invalid colorway");
+  const editor=partEditor(params.edits,fail,tones);
+  const {files,base,blocks,scene:source,mesh}=assetFiles(key,loadCatalog(cfg,editor.transform,editor.trace),cfg,view);
   const {parts,sources}=editor.finish();
   for(const [name,text] of sources)files[name+".bbt"]=Buffer.from(text);
   const loot=cfg.generation.loot;
@@ -70,13 +75,13 @@ export function buildVariant(params,cfgOrPath){
     files[base+".icon.png"]=encodePNG(size,size,sprite(source,rotation,size,mesh));
   }
   const scene=JSON.parse(files[base+".vhkscene"].toString());
-  return {id:key,parts,blocks,triangles:scene.triangles,clips:scene.clips?.map(c=>c.name)??[],
+  return {id:key,parts,blocks,geometry:pickingData(source,mesh),triangles:scene.triangles,clips:scene.clips?.map(c=>c.name)??[],
     files:Object.fromEntries(Object.entries(files).map(([name,bytes])=>[basename(name),bytes.toString("base64")]))};
 }
 
 export function workbench(cfgOrPath,check=false){
   const cfg=configOf(cfgOrPath),file=cfg.paths.export+"/Studio.html";
-  const page=readText(new URL("workbench.html",import.meta.url)).replace("/*DATA*/",()=>
+  const page=readText(new URL("workbench.html",import.meta.url)).replace("/*CYCLE*/",()=>cycleGear.toString().replaceAll("\r\n","\n")).replace("/*PICKER*/",()=>pickCanvas.toString().replaceAll("\r\n","\n")).replace("/*DATA*/",()=>
     JSON.stringify({...inventory(cfg),viewer:readText(new URL("gallery.html",import.meta.url)).replace("/*SLOTS*/","null")}).replaceAll("<","\\u003c"));
   if(writeOrCheck({[file]:page},check).length&&check)throw Error("Out of date: "+file);
   return file;

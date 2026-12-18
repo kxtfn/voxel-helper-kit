@@ -1,0 +1,26 @@
+model solboot
+palette primary #343052 secondary #6963A1 dark #17152E light #FFE4A0 accent #E6A34C glow #FC58FF prop #572586
+group Body 0 0 0
+octagon Body sole -6 0 -12 12 3 18 dark
+octagon Body welt -6 3 -12 12 2 18 accent
+octagon Body boot -5 5 -10 10 4 15 primary
+octagon Body ankle -4 9 -5 8 3 10 secondary
+box Body toe_0 -4 9 -15 1 1 3 light
+box Body toe_1 3 9 -15 1 1 3 light
+box Body toe_2 -4 8 -15 1 1 3 accent
+box Body toe_3 -3 8 -15 1 1 3 light
+box Body toe_4 2 8 -15 1 1 3 light
+box Body toe_5 3 8 -15 1 1 3 accent
+box Body toe_6 -4 7 -15 2 1 3 accent
+box Body toe_7 -2 7 -15 1 1 3 light
+box Body toe_8 1 7 -15 1 1 3 light
+box Body toe_9 2 7 -15 2 1 3 accent
+box Body toe_10 -4 6 -14 1 1 2 accent#A65C36
+box Body toe_11 -3 6 -15 2 1 3 accent
+box Body toe_12 -1 6 -15 2 1 3 light
+box Body toe_13 1 6 -15 2 1 3 accent
+box Body toe_14 3 6 -14 1 1 2 accent#A65C36
+box Body toe_15 -3 5 -14 1 1 2 accent#A65C36
+box Body toe_16 -2 5 -15 4 1 3 accent
+box Body toe_17 2 5 -14 1 1 2 accent#A65C36
+box Body toe_18 -2 4 -14 4 1 2 accent#A65C36

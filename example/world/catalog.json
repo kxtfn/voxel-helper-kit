@@ -690,6 +690,268 @@
       "file": "highgate.bbt",
       "subdivision": 1,
       "finish": "hall"
+    },
+    "solbody": {
+      "kind": "character",
+      "file": "solbody.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "sockets": {
+        "head": {
+          "slot": "head",
+          "group": "Head",
+          "at": [
+            0,
+            68,
+            0
+          ]
+        },
+        "back": {
+          "slot": "back",
+          "group": "Body",
+          "at": [
+            0,
+            63,
+            7
+          ]
+        },
+        "hand": {
+          "slot": "hand",
+          "group": "HandL",
+          "at": [
+            -16,
+            31,
+            -2
+          ]
+        },
+        "blade": {
+          "slot": "weapon",
+          "group": "HandR",
+          "at": [
+            16,
+            31,
+            -2
+          ]
+        },
+        "chest": {
+          "slot": "chest",
+          "group": "Body",
+          "at": [
+            0,
+            51,
+            0
+          ]
+        },
+        "pauldronL": {
+          "slot": "pauldron",
+          "group": "ArmL",
+          "at": [
+            -16,
+            60,
+            0
+          ]
+        },
+        "gloveL": {
+          "slot": "glove",
+          "group": "HandL",
+          "at": [
+            -16,
+            31,
+            -1
+          ]
+        },
+        "bootL": {
+          "slot": "boot",
+          "group": "FootL",
+          "at": [
+            -7,
+            0,
+            -2
+          ]
+        },
+        "greaveL": {
+          "slot": "greave",
+          "group": "ShinL",
+          "at": [
+            -7,
+            20,
+            -2
+          ]
+        },
+        "pauldronR": {
+          "slot": "pauldron",
+          "group": "ArmR",
+          "at": [
+            16,
+            60,
+            0
+          ]
+        },
+        "gloveR": {
+          "slot": "glove",
+          "group": "HandR",
+          "at": [
+            16,
+            31,
+            -1
+          ]
+        },
+        "bootR": {
+          "slot": "boot",
+          "group": "FootR",
+          "at": [
+            7,
+            0,
+            2
+          ]
+        },
+        "greaveR": {
+          "slot": "greave",
+          "group": "ShinR",
+          "at": [
+            7,
+            20,
+            2
+          ]
+        }
+      },
+      "inlay": true
+    },
+    "solhelm": {
+      "kind": "equipment",
+      "file": "solhelm.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "head",
+      "inlay": true
+    },
+    "solwing": {
+      "kind": "equipment",
+      "file": "solwing.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "pauldron",
+      "inlay": true
+    },
+    "sollinen": {
+      "kind": "equipment",
+      "file": "sollinen.bbt",
+      "finish": "eclipse",
+      "slot": "back",
+      "subdivision": 2,
+      "inlay": true
+    },
+    "solblade": {
+      "kind": "equipment",
+      "file": "solblade.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "weapon",
+      "inlay": true
+    },
+    "solplate": {
+      "kind": "equipment",
+      "file": "solplate.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "chest",
+      "inlay": true
+    },
+    "solboot": {
+      "kind": "equipment",
+      "file": "solboot.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "boot",
+      "inlay": true
+    },
+    "solshin": {
+      "kind": "equipment",
+      "file": "solshin.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "greave",
+      "inlay": true
+    },
+    "solhand": {
+      "kind": "equipment",
+      "file": "solhand.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "glove",
+      "inlay": true
+    },
+    "solveil": {
+      "kind": "equipment",
+      "file": "solveil.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "pauldron",
+      "inlay": true
+    },
+    "solstar": {
+      "kind": "equipment",
+      "file": "solstar.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "hand",
+      "inlay": true
+    },
+    "icehelm": {
+      "kind": "equipment",
+      "file": "icehelm.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "head",
+      "inlay": true
+    },
+    "ashhelm": {
+      "kind": "equipment",
+      "file": "ashhelm.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "head",
+      "inlay": true
+    },
+    "iceplate": {
+      "kind": "equipment",
+      "file": "iceplate.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "chest",
+      "inlay": true
+    },
+    "icewing": {
+      "kind": "equipment",
+      "file": "icewing.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "pauldron",
+      "inlay": true
+    },
+    "ashwing": {
+      "kind": "equipment",
+      "file": "ashwing.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "pauldron",
+      "inlay": true
+    },
+    "icehammer": {
+      "kind": "equipment",
+      "file": "icehammer.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "weapon",
+      "inlay": true
+    },
+    "ashaxe": {
+      "kind": "equipment",
+      "file": "ashaxe.bbt",
+      "subdivision": 2,
+      "finish": "eclipse",
+      "slot": "weapon",
+      "inlay": true
     }
   },
   "animationSets": {

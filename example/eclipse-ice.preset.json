@@ -1,0 +1,14 @@
+{
+  "id": "eclipse",
+  "view": "portrait",
+  "mode": "sharp",
+  "seed": 8,
+  "colorway": "frost",
+  "set": "eclipse",
+  "selection": {
+    "helm": "icehelm",
+    "chest": "iceplate",
+    "pauldronR": "icewing",
+    "blade": "icehammer"
+  }
+}
