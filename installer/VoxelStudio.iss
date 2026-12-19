@@ -1,6 +1,6 @@
 ; Compile with ISCC /DKitDir=... /DNodeDir=... /DOutputDirPath=... VoxelStudio.iss
 #define Title "Voxel Studio"
-#define Release "1.0 RC3.1"
+#define Release "1.1.0"
 
 [Setup]
 AppId={{39D02765-C509-4C5E-89F4-9E408C837382}
@@ -8,8 +8,8 @@ AppName={#Title}
 AppVersion={#Release}
 AppPublisher=kxtfn
 AppPublisherURL=https://github.com/kxtfn/voxel-helper-kit
-VersionInfoVersion=1.0.0.4
-VersionInfoProductVersion=1.0.0.4
+VersionInfoVersion={#Release}.0
+VersionInfoProductVersion={#Release}.0
 VersionInfoDescription=Voxel Studio Setup
 DefaultDirName={%LOCALAPPDATA}\Programs\VoxelStudio
 PrivilegesRequired=lowest
@@ -19,7 +19,7 @@ DisableProgramGroupPage=yes
 AllowNoIcons=yes
 WizardStyle=modern
 OutputDir={#OutputDirPath}
-OutputBaseFilename=VoxelStudio-Setup-1.0-RC3.1-x64
+OutputBaseFilename=VoxelStudio-Setup-{#Release}-x64
 SetupIconFile={#KitDir}\desktop\VoxelStudio.ico
 Compression=lzma2/fast
 SolidCompression=yes

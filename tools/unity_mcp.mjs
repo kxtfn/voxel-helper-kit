@@ -110,7 +110,7 @@ export async function respond(message,cfgOrPath){
   if(method==="initialize"){
     const versions=["2025-11-25","2025-06-18","2025-03-26","2024-11-05"];
     return ok({protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
-      capabilities:{tools:{}},serverInfo:{name:"voxel-helper-unity",version:"1.0.0"}});
+      capabilities:{tools:{}},serverInfo:{name:"voxel-helper-unity",version:"1.1.0"}});
   }
   if(method==="ping")return ok({});
   if(method==="tools/list")return ok({tools});
