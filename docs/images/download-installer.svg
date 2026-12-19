@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="66" viewBox="0 0 228 66">
+  <title>Windows installer</title>
+  <rect x="2.5" y="2.5" width="223" height="61" rx="11" fill="#121c28" stroke="#394857"/>
+  <g color="#59ead0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(18 20)"><path fill="currentColor" stroke="none" d="M2 3h9v9H2zm11 0h9v9h-9zM2 14h9v9H2zm11 0h9v9h-9z"/></g>
+    <path d="M203 24v12m-5-5 5 5 5-5m-12 8v3h14v-3"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="54" y="30" fill="#f3f8ff" font-size="14" font-weight="bold">Windows installer</text>
+    <text x="54" y="47" fill="#59ead0" font-size="12">Setup  /  x64</text>
+  </g>
+</svg>

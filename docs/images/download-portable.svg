@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="66" viewBox="0 0 228 66">
+  <title>Portable app</title>
+  <rect x="2.5" y="2.5" width="223" height="61" rx="11" fill="#121c28" stroke="#394857"/>
+  <g color="#50bbff" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(18 20)"><path d="M2 7V5a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7zm0 3h20"/></g>
+    <path d="M203 24v12m-5-5 5 5 5-5m-12 8v3h14v-3"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="54" y="30" fill="#f3f8ff" font-size="14" font-weight="bold">Portable app</text>
+    <text x="54" y="47" fill="#50bbff" font-size="12">ZIP  /  Windows x64</text>
+  </g>
+</svg>
