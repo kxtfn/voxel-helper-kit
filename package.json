@@ -16,7 +16,7 @@
     "webgl:page": "node tools/webgl_check.mjs",
     "build": "node tools/project_build.mjs",
     "build:check": "node tools/project_build.mjs --check",
-    "test": "node --test",
+    "test": "node tools/run_tests.mjs",
     "bbgen": "node tools/bbgen.mjs",
     "recipes": "node tools/bb2recipe.mjs",
     "clips": "node tools/bb2anim.mjs",

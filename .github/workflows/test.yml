@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
-      - run: node --test
+      - run: npm test
       - name: The example builds from a clean clone
         run: |
           node tools/bb2recipe.mjs

@@ -114,7 +114,7 @@ flowchart LR
 ```powershell
 git clone https://github.com/kxtfn/voxel-helper-kit.git
 cd voxel-helper-kit
-node --test
+npm test
 ```
 
 Соберите образец — песца из `example/`:
@@ -163,7 +163,7 @@ voxel-helper-kit/
 ├── SKILL.md                 навык для ИИ: промпты, бриф (раздел 13), разбор картинок (раздел 14)
 ├── AGENTS.md                правила для агентов, которые правят сам набор
 ├── docs/                    картинки README и шаблон правил для вашего проекта
-└── tests/                   node --test
+└── tests/                   npm test
 ```
 
 Всё, что делают скрипты, идёт в `out/` (он в `.gitignore`). В своей игре вы направите выход куда нужно —
@@ -628,8 +628,14 @@ node <набор>/tools/art_brief.mjs <id> --check; node <набор>/tools/art_
 ## 15. Тесты
 
 ```powershell
-node --test
+npm test
+npm test -- tests/glb.test.mjs
+npm test -- --test-name-pattern="Unity"
 ```
+
+Команда `npm test` берёт только файлы `tests/*.test.mjs` из корня набора. Копии проектов в `out/`
+и вложенные каталоги не участвуют в поиске. После `--` можно указать один или несколько файлов
+из `tests/` и параметры встроенного тестового раннера Node.js.
 
 Тесты проверяют чтение и запись Blockbench, бюджеты, габариты, позы, клипы, растеризацию, экспорт GLB,
 Unity и Roblox, генерацию по правилам проекта и повторяемость сборки. GitHub Actions запускает их на Linux

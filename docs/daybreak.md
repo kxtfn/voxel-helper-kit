@@ -12,7 +12,7 @@ node tools/gallery.mjs
 node tools/wardrobe.mjs
 node tools/wardrobe.mjs armory
 node tools/quality.mjs --all
-node --test
+npm test
 ```
 
 Команды сборки поддерживают --check. Для создания видеопревью нужен ffmpeg. Пример команды для удара мечом — `node tools/catalog_video.mjs dawn Cleave`.
