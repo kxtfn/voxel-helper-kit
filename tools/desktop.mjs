@@ -10,22 +10,45 @@ import {viewFor} from "./art_preview.mjs";
 import {buildMesh} from "./scene.mjs";
 import {movingBoxes} from "./orbit.mjs";
 import {studioFrame} from "./studio.mjs";
+import {applyDesktopAnimation} from "./desktop_animation.mjs";
+import {previewMaterials} from "./desktop_material.mjs";
 
 const views = {front:"front", side:"side", iso:"34", back:"rear"};
 const extensions = {glb:".glb", unity:".vhkscene", roblox:".rbxmx"};
 
-function preview(scene, view, parts, pick, selected) {
-  const boxes = scene.clipName ? movingBoxes(scene, 0) : scene.restBoxes;
-  const camera = viewFor(boxes, views[view]);
+function preview(scene, view, parts, edited, {pick,selected,time,frames}) {
+  const name=time?.[0]??frames?.[0];
+  const clip=scene.clips?.find(c=>c.name===name)??(!scene.clips&&scene.motion?.length&&
+    (scene.clipName??"Orbit")===name?{motion:scene.motion,loop:true}:null);
+  if(name!==undefined&&!clip)throw Error(scene.id+": unknown clip "+name);
+  const duration=clip?.motion[0].times.at(-1);
+  const seconds=Number(time?.[1]??0);
+  if(time&&(!time[1].trim()||!Number.isFinite(seconds)||seconds<0||seconds>duration+1e-6))
+    throw Error(name+": expected time between 0 and "+duration+" seconds");
+  const camera = viewFor(scene.restBoxes, views[view]);
   const mesh=buildMesh(scene);
+  if(edited.size)previewMaterials(scene,mesh,edited,camera);
   const outlineFaces=new Set();
   if(selected)mesh.faces.forEach(({box},i)=>{
     if(parts[scene.restBoxes[box].pick?.part]?.key===selected)outlineFaces.add(i);
   });
-  const {rgba,face} = studioFrame(mesh, scene.restBoxes, boxes, camera, {
+  const pose=clip?{...scene,motion:clip.motion}:scene;
+  const draw=t=>studioFrame(mesh, scene.restBoxes, clip||scene.clipName?movingBoxes(pose,t):scene.restBoxes, camera, {
     width:512, height:512, background:"#161c26", edges:false, shadow:false, pick, outlineFaces,
   });
+  if(frames){
+    const count=Number(frames[1]),stride=512*512*4;
+    const buffer=Buffer.alloc(count*stride);
+    for(let i=0;i<count;i++)
+      bgra(draw(duration*i/(clip.loop?count:count-1)).rgba).copy(buffer,i*stride);
+    return buffer;
+  }
+  const {rgba,face}=draw(time?Math.min(seconds,duration):0);
   if(pick) return (parts[scene.restBoxes[mesh.faces[face]?.box]?.pick?.part]?.key??"")+"\n";
+  return bgra(rgba);
+}
+
+function bgra(rgba){
   const pixels = Buffer.from(rgba.buffer, rgba.byteOffset, rgba.byteLength);
   for (let i=0; i<pixels.length; i+=4) {
     const r = pixels[i];
@@ -41,15 +64,34 @@ function readDraft(file){
   catch(e){if(e.code==="ENOENT")return "";throw e}
 }
 
+const finishKeys=["metal","rough","opacity","wear","detail","bevel"];
 function edits(text,file){
-  if(!text.trim())return [];
-  return text.replace(/\r?\n$/,"").split(/\r?\n/).map((line,i)=>{
+  const patches=new Map(),finishes=new Map(),tracks=[];
+  if(text.trim())text.replace(/\r?\n$/,"").split(/\r?\n/).forEach((line,i)=>{
     const fields=line.split("\t"),key=fields[0],color=fields[7];
+    if(key==="@edit"){tracks.push(fields);return}
+    if(key==="@finish"){
+      const part=fields[1];
+      if(fields.length!==8||!part||finishes.has(part))throw Error(file+":"+(i+1)+": invalid or duplicate finish "+part);
+      const finish={};
+      finishKeys.forEach((field,k)=>{
+        const value=fields[k+2];
+        if(value==="-")return;
+        if(!/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value))
+          throw Error(file+":"+(i+1)+": "+part+": invalid "+field);
+        finish[field]=Number(value);
+      });
+      finishes.set(part,finish);
+      return;
+    }
     if(fields.length!==8||!key||fields.slice(1,7).some(v=>!/^[-+]?\d+$/.test(v))||
         !/^(?:-|#[a-f0-9]{6})$/i.test(color))
       throw Error(file+":"+(i+1)+": expected part key, six integers and #RRGGBB or -");
-    return {key,xyz:fields.slice(1,7).map(Number),...(color!=="-"&&{color:color.toUpperCase()})};
+    if(patches.has(key))throw Error(file+":"+(i+1)+": duplicate part "+key);
+    patches.set(key,{key,xyz:fields.slice(1,7).map(Number),...(color!=="-"&&{color:color.toUpperCase()})});
   });
+  for(const [key,finish] of finishes)patches.set(key,{...patches.get(key),key,finish});
+  return {patches,tracks,finishes};
 }
 
 function saveDraft(folder,file,text){
@@ -64,15 +106,18 @@ export function desktop(argv, cfgOrPath, input="") {
   const cfg = configOf(cfgOrPath);
   const draft=argv.at(-1)==="--draft";
   const args=draft?argv.slice(0,-1):argv.slice();
-  const selected=args[0]==="preview"&&args.length===5&&args[3]==="--selected"?args.splice(3)[1]:undefined;
+  const selected=args[0]==="preview"&&args.length>=5&&args.at(-2)==="--selected"?args.splice(-2)[1]:undefined;
+  const timeAt=args[0]==="preview"?3:args[0]==="pick"?5:null;
+  const time=timeAt&&args.length===timeAt+3&&args[timeAt]==="--time"?args.splice(timeAt).slice(1):undefined;
   const [command,id,view,x,y] = args;
   if (command==="list" && argv.length===1)
     return loadCatalog(cfg).ids.map(key=>key+"\n").join("");
-  const pick=command==="pick",isPreview=command==="preview"||pick;
-  if ((isPreview ? args.length!==(pick?5:3)||!Object.hasOwn(views,view)
+  const pick=command==="pick",frames=command==="frames",isPreview=command==="preview"||pick||frames;
+  if ((isPreview ? args.length!==(pick||frames?5:3)||!Object.hasOwn(views,view)
                 : args.length!==2||!(Object.hasOwn(extensions,command)||["save","reset","parts"].includes(command)))||
       (command==="save"&&!draft)||(draft&&["parts","reset"].includes(command)))
-    throw Error("desktop.mjs: list | parts|reset ID | save ID --draft | preview ID VIEW | pick ID VIEW X Y | glb|unity|roblox ID [--draft]");
+    throw Error("desktop.mjs: list | parts|reset ID | save ID --draft | preview ID VIEW [--time CLIP SECONDS] [--selected KEY] | pick ID VIEW X Y [--time CLIP SECONDS] | frames ID VIEW CLIP COUNT | glb|unity|roblox ID [--draft]");
+  if(frames&&(!/^\d+$/.test(y)||Number(y)<2||Number(y)>32))throw Error(id+": expected 2..32 frames");
   if(pick&&[x,y].some(v=>!/^\d+$/.test(v)||Number(v)>511))throw Error(id+": expected pixel coordinates 0..511");
   const folder = resolve(cfg.paths.export,"desktop");
   const target = resolve(folder,id);
@@ -82,22 +127,32 @@ export function desktop(argv, cfgOrPath, input="") {
   const catalog=loadCatalog(cfg,(...a)=>editor.transform(...a),(...a)=>editor.trace(...a));
   if(!catalog.ids.includes(id))throw Error(cfg.paths.catalog+": unknown asset "+id);
   if(command==="reset"){saveDraft(folder,file,"");return file+"\n"}
-  const changes=edits(draft?input:readDraft(file),draft?id:file);
-  editor = partEditor(changes,reason=>{throw Error(id+": "+reason)});
+  const {patches,tracks,finishes}=edits(draft?input:readDraft(file),draft?id:file);
+  const fail=reason=>{throw Error(id+": "+reason)};
+  editor = partEditor([...patches.values()],fail);
   const scene = catalog.build(id);
   const {parts}=editor.finish();
-  if (isPreview) return preview(scene,view,parts,pick?[Number(x),Number(y)]:undefined,selected);
+  const animation=applyDesktopAnimation(scene,tracks,fail);
+  if (isPreview){
+    const edited=new Set();
+    parts.forEach(({key},i)=>{if(finishes.has(key))edited.add(i)});
+    return preview(scene,view,parts,edited,{pick:pick?[Number(x),Number(y)]:undefined,selected,time,frames:frames?[x,y]:undefined});
+  }
   if(command==="parts"||command==="save"){
-    const patches=new Map(changes.map(p=>[p.key,p]));
     let rows="",saved="";
-    for(const {key,xyz,color} of parts){
+    for(const {key,xyz,color,neon,canBevel} of parts){
       const patch=patches.get(key);
-      const values=patch?[...patch.xyz,patch.color??"-"]:[];
+      const values=patch?[...(patch.xyz??xyz),patch.color??"-"]:[];
       if(patch)saved+=[key,...values].join("\t")+"\n";
       rows+=[key,...xyz,color??"-",...values].join("\t")+"\n";
+      if(neon||!canBevel)rows+=["@limits",key,neon?"neon":"flat"].join("\t")+"\n";
+      if(patch?.finish){
+        const line=["@finish",key,...finishKeys.map(k=>patch.finish[k]??"-")].join("\t")+"\n";
+        rows+=line;saved+=line;
+      }
     }
-    if(command==="parts")return rows;
-    saveDraft(folder,file,saved);
+    if(command==="parts")return rows+animation.rows+animation.saved;
+    saveDraft(folder,file,saved+animation.saved);
     return file+"\n";
   }
   const outputs = {};

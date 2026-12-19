@@ -1,9 +1,12 @@
+use crate::timeline::Timeline;
 use std::collections::{BTreeMap, VecDeque};
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Values {
     pub xyz: [i32; 6],
     pub color: Option<u32>,
+    // None inherits the material value from the source rather than overriding it.
+    pub finish: [Option<f64>; 6],
 }
 
 impl Values {
@@ -19,17 +22,24 @@ impl Values {
             }
             _ => return Err("invalid colour".into()),
         };
-        Ok(Self { xyz, color })
+        Ok(Self {
+            xyz,
+            color,
+            finish: [None; 6],
+        })
     }
 }
 
 type Changes = BTreeMap<usize, Values>;
-type Snapshot = (usize, Changes);
+type Snapshot = (usize, Changes, Timeline);
 
 #[derive(Default)]
 pub struct Draft {
     pub parts: Vec<(String, Values)>,
     pub selected: usize,
+    pub timeline: Timeline,
+    saved_timeline: Timeline,
+    limits: BTreeMap<usize, String>,
     saved: Changes,
     changes: Changes,
     past: VecDeque<Snapshot>,
@@ -39,11 +49,53 @@ pub struct Draft {
 impl Draft {
     pub fn parse(data: &[u8]) -> Result<Self, String> {
         let mut doc = Self::default();
+        let mut indices = BTreeMap::new();
         for line in std::str::from_utf8(data)
             .map_err(|e| e.to_string())?
             .lines()
         {
             let fields: Vec<_> = line.split('\t').collect();
+            match fields[0] {
+                "@clip" | "@track" | "@edit" => {
+                    doc.timeline.row(&fields)?;
+                    continue;
+                }
+                "@finish" | "@limits" => {
+                    let key = fields.get(1).copied().unwrap_or("");
+                    let Some(&idx) = indices.get(key) else {
+                        return Err(format!("{}: unknown part {key}", fields[0]));
+                    };
+                    if fields[0] == "@limits" {
+                        if fields.len() != 3
+                            || !matches!(fields[2], "neon" | "flat")
+                            || doc.limits.insert(idx, fields[2].into()).is_some()
+                        {
+                            return Err(format!("{key}: invalid material limits"));
+                        }
+                    } else {
+                        let value = doc.changes.entry(idx).or_insert(doc.parts[idx].1);
+                        if fields.len() != 8 || value.finish != [None; 6] {
+                            return Err(format!("{key}: invalid or duplicate finish"));
+                        }
+                        for (i, s) in fields[2..].iter().enumerate() {
+                            if *s == "-" {
+                                continue;
+                            }
+                            let n = s
+                                .parse::<f64>()
+                                .ok()
+                                .filter(|n| (0.0..=1.0).contains(n) && (i != 5 || *n < 1.0))
+                                .ok_or_else(|| format!("{key}: invalid finish value {s}"))?;
+                            value.finish[i] = Some(n);
+                        }
+                        if value.finish == [None; 6] {
+                            return Err(format!("{key}: empty finish"));
+                        }
+                    }
+                    continue;
+                }
+                _ => {}
+            }
             if !matches!(fields.len(), 8 | 15) || fields[0].is_empty() {
                 return Err(format!(
                     "desktop.mjs: invalid part row {}",
@@ -51,6 +103,9 @@ impl Draft {
                 ));
             }
             let key = fields[0];
+            if indices.insert(key, doc.parts.len()).is_some() {
+                return Err(format!("{key}: duplicate part"));
+            }
             let parse = |f: &[&str]| Values::parse(f).map_err(|e| format!("{key}: {e}"));
             let original = parse(&fields[1..8])?;
             if fields.len() == 15 {
@@ -61,6 +116,19 @@ impl Draft {
                 }
             }
             doc.parts.push((key.into(), original));
+        }
+        for (&idx, value) in &doc.changes {
+            if value
+                .finish
+                .iter()
+                .skip(doc.finish_count(idx))
+                .any(Option::is_some)
+            {
+                return Err(format!(
+                    "{}: unsupported material property",
+                    doc.parts[idx].0
+                ));
+            }
         }
         doc.mark_saved();
         Ok(doc)
@@ -79,18 +147,38 @@ impl Draft {
                 Some(c) => writeln!(text, "\t#{c:06X}").unwrap(),
                 None => text.push_str("\t-\n"),
             }
+            if value.finish != [None; 6] {
+                write!(text, "@finish\t{key}").unwrap();
+                for n in value.finish {
+                    match n {
+                        Some(x) => write!(text, "\t{x}").unwrap(),
+                        None => text.push_str("\t-"),
+                    }
+                }
+                text.push('\n');
+            }
         }
+        text.push_str(&self.timeline.tsv());
         text
     }
 
+    pub fn finish_count(&self, idx: usize) -> usize {
+        match self.limits.get(&idx).map(String::as_str) {
+            Some("neon") => 0,
+            Some("flat") => 5,
+            _ => 6,
+        }
+    }
+
     pub fn dirty(&self) -> bool {
-        self.saved != self.changes
+        self.saved != self.changes || self.timeline != self.saved_timeline
     }
     pub fn mark_saved(&mut self) {
         self.saved.clone_from(&self.changes);
+        self.saved_timeline.clone_from(&self.timeline);
     }
     pub fn count(&self) -> usize {
-        self.changes.len()
+        self.changes.len() + self.timeline.count()
     }
     pub fn can_undo(&self) -> bool {
         !self.past.is_empty()
@@ -119,7 +207,7 @@ impl Draft {
         }
     }
     fn snapshot(&self) -> Snapshot {
-        (self.selected, self.changes.clone())
+        (self.selected, self.changes.clone(), self.timeline.clone())
     }
     pub fn history(&mut self, redo: bool) -> bool {
         let target = if redo {
@@ -133,8 +221,34 @@ impl Draft {
         } else {
             self.future.push(self.snapshot())
         }
-        (self.selected, self.changes) = target;
+        (self.selected, self.changes, self.timeline) = target;
+        self.timeline.pause();
         true
+    }
+    fn remember(&mut self, snapshot: Snapshot) {
+        if self.past.len() == 64 {
+            self.past.pop_front();
+        }
+        self.past.push_back(snapshot);
+        self.future.clear();
+    }
+    pub fn timeline_click(&mut self, x: i32, y: i32) -> Result<bool, String> {
+        let before = self.snapshot();
+        let refresh = self.timeline.click(x, y)?;
+        if self.timeline != before.2 {
+            self.remember(before);
+        }
+        Ok(refresh)
+    }
+    pub fn reset_timeline(&mut self) -> Result<bool, String> {
+        let before = self.snapshot();
+        self.timeline.clear();
+        self.timeline.pause();
+        if self.timeline == before.2 {
+            return Ok(false);
+        }
+        self.remember(before);
+        Ok(true)
     }
     pub fn update(&mut self, value: Option<Values>) -> Result<bool, String> {
         let mut next = self.changes.clone();
@@ -156,11 +270,7 @@ impl Draft {
         if next.len() > 128 {
             return Err("В одной модели можно изменить до 128 деталей".into());
         }
-        if self.past.len() == 64 {
-            self.past.pop_front();
-        }
-        self.past.push_back(self.snapshot());
-        self.future.clear();
+        self.remember(self.snapshot());
         self.changes = next;
         Ok(true)
     }

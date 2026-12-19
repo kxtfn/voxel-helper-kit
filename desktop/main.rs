@@ -1,6 +1,8 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(not(test), windows_subsystem = "windows")]
 // Win32 desktop client. No HTML renderer, network service or external crates.
 mod draft;
+mod material;
+mod timeline;
 use draft::Draft;
 use std::{
     cell::RefCell,
@@ -10,6 +12,7 @@ use std::{
     process::{Command, Stdio},
     sync::mpsc::{channel, Receiver},
     thread,
+    time::Instant,
 };
 type H = isize;
 type Rect = [i32; 4];
@@ -26,6 +29,17 @@ const PANEL: u32 = 0x10151e;
 const FRAME: i32 = 440;
 const FX: i32 = 288;
 const FY: i32 = 129;
+const PIXELS: usize = 512 * 512 * 4;
+const TABS: [&str; 3] = ["Геометрия", "Материал", "Анимация"];
+const TAB_LEFT: i32 = 296;
+const TAB_WIDTH: i32 = 126;
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Panel {
+    #[default]
+    Geometry,
+    Material,
+    Animation,
+}
 #[repr(C)]
 struct ChooseColor {
     size: u32,
@@ -293,18 +307,20 @@ fn node(args: &[&str], draft: Option<&str>) -> Result<Vec<u8>, String> {
     if let Some(Err(e)) = sent {
         return Err(format!("Node.js: {e}"));
     }
-    if args[0] == "preview" && out.stdout.len() != 512 * 512 * 4 {
+    if args[0] == "preview" && out.stdout.len() != PIXELS {
         return Err("Некорректный размер кадра".into());
     }
     Ok(out.stdout)
 }
 type Job = Receiver<Result<Vec<u8>, String>>;
+type ClipTime = Option<(String, f64)>;
 #[derive(Clone, PartialEq, Debug)]
 enum Task {
     List,
     Parts(String),
-    Preview(String, usize, String, String),
-    Pick(String, usize, i32, i32, String),
+    Preview(String, usize, String, String, ClipTime),
+    Pick(String, usize, i32, i32, String, ClipTime),
+    Frames(String, usize, String, String, usize),
     Save(String, String),
     Export(String, usize, String),
 }
@@ -313,16 +329,38 @@ impl Task {
         match self {
             Self::List => node(&["list"], None),
             Self::Parts(id) => node(&["parts", id], None),
-            Self::Preview(id, v, d, key) if key.is_empty() => {
-                node(&["preview", id, VIEWS[*v]], Some(d))
+            Self::Preview(id, v, d, key, time) => {
+                let mut args = vec!["preview", id.as_str(), VIEWS[*v]];
+                let seconds;
+                if let Some((clip, t)) = time {
+                    seconds = t.to_string();
+                    args.extend(["--time", clip, &seconds]);
+                }
+                if !key.is_empty() {
+                    args.extend(["--selected", key]);
+                }
+                node(&args, Some(d))
             }
-            Self::Preview(id, v, d, key) => {
-                node(&["preview", id, VIEWS[*v], "--selected", key], Some(d))
+            Self::Pick(id, v, x, y, d, time) => {
+                let (x, y) = (x.to_string(), y.to_string());
+                let mut args = vec!["pick", id.as_str(), VIEWS[*v], &x, &y];
+                let seconds;
+                if let Some((clip, t)) = time {
+                    seconds = t.to_string();
+                    args.extend(["--time", clip, &seconds]);
+                }
+                node(&args, Some(d))
             }
-            Self::Pick(id, v, x, y, d) => node(
-                &["pick", id, VIEWS[*v], &x.to_string(), &y.to_string()],
-                Some(d),
-            ),
+            Self::Frames(id, v, d, clip, count) => {
+                let data = node(
+                    &["frames", id, VIEWS[*v], clip, &count.to_string()],
+                    Some(d),
+                )?;
+                if data.len() != PIXELS * count {
+                    return Err(format!("{clip}: неверный размер кадров"));
+                }
+                Ok(data)
+            }
             Self::Export(id, i, d) => node(&[EXPORT[*i], id], Some(d)),
             Self::Save(id, d) => node(&["save", id], Some(d)),
         }
@@ -337,6 +375,9 @@ struct App {
     offset: usize,
     view: usize,
     frame: Vec<u8>,
+    panel: Panel,
+    frames: Option<(Task, Vec<u8>)>,
+    last_tick: Option<Instant>,
     job: Option<(Task, Job)>,
     docs: HashMap<String, Draft>,
     queued: Option<Task>,
@@ -346,6 +387,73 @@ struct App {
     path: String,
 }
 impl App {
+    fn pause(&mut self) {
+        self.last_tick = None;
+        if let Some(d) = self.doc_mut() {
+            d.timeline.pause()
+        }
+    }
+    fn clip_time(&self) -> ClipTime {
+        if self.panel == Panel::Animation {
+            self.doc()?.timeline.preview()
+        } else {
+            None
+        }
+    }
+    fn panel(&mut self, index: usize) {
+        if self.busy() {
+            return;
+        }
+        let panel = [Panel::Geometry, Panel::Material, Panel::Animation][index];
+        if panel != self.panel {
+            self.pause();
+            self.panel = panel;
+            self.pending |= self.doc().is_some();
+            self.status.clear();
+            self.path.clear();
+        }
+    }
+    // At most one clip is cached. The task includes its asset, draft, view and name.
+    fn display_frame(&mut self) {
+        let Some((_, time)) = self.clip_time() else {
+            return;
+        };
+        let Some((length, looping)) = self.doc().and_then(|d| d.timeline.playback()) else {
+            return;
+        };
+        let Some((Task::Frames(_, _, _, _, count), frames)) = &self.frames else {
+            return;
+        };
+        let intervals = if looping { *count } else { count - 1 };
+        let k = ((time / length * intervals as f64).round() as usize).min(intervals);
+        let offset = k % count * PIXELS;
+        self.frame.clear();
+        self.frame
+            .extend_from_slice(&frames[offset..offset + PIXELS]);
+    }
+    fn advance(&mut self) -> bool {
+        if self.panel != Panel::Animation
+            || self.frames.is_none()
+            || !self.doc().is_some_and(|d| d.timeline.playing())
+        {
+            self.last_tick = None;
+            return false;
+        }
+        let now = Instant::now();
+        let Some(previous) = self.last_tick.replace(now) else {
+            return false;
+        };
+        if self
+            .doc_mut()
+            .unwrap()
+            .timeline
+            .tick((now - previous).as_secs_f64())
+        {
+            self.display_frame();
+            return true;
+        }
+        false
+    }
     fn doc(&self) -> Option<&Draft> {
         self.docs.get(self.items.get(self.selected)?)
     }
@@ -393,6 +501,7 @@ impl App {
         if self.busy() {
             return;
         }
+        self.pause();
         let Some(d) = self.doc() else { return };
         let task = match export {
             Some(i) => Task::Export(self.id(), i, d.tsv()),
@@ -422,6 +531,7 @@ impl App {
         self.error = false;
     }
     fn refresh(&mut self) {
+        self.pause();
         self.items = self
             .all
             .iter()
@@ -432,6 +542,8 @@ impl App {
         self.select(0);
     }
     fn select(&mut self, n: usize) {
+        self.pause();
+        self.frames = None;
         self.selected = n.min(self.items.len().saturating_sub(1));
         self.offset = self
             .offset
@@ -454,7 +566,9 @@ impl App {
             let (task, _) = self.job.take().unwrap();
             changed = true;
             let current = match &task {
-                Task::Preview(id, v, d, _) | Task::Pick(id, v, _, _, d) => {
+                Task::Preview(id, v, d, ..)
+                | Task::Pick(id, v, _, _, d, ..)
+                | Task::Frames(id, v, d, ..) => {
                     !self.pending
                         && *id == self.id()
                         && *v == self.view
@@ -466,8 +580,9 @@ impl App {
             if current {
                 match result {
                     Err(msg) => {
-                        if matches!(task, Task::Preview(..)) {
+                        if matches!(task, Task::Preview(..) | Task::Frames(..)) {
                             self.frame.clear();
+                            self.pause();
                         }
                         self.error = true;
                         self.status = msg;
@@ -512,6 +627,11 @@ impl App {
                             self.frame = data;
                             self.pending = false;
                         }
+                        Task::Frames(..) => {
+                            self.frames = Some((task, data));
+                            self.last_tick = Some(Instant::now());
+                            self.display_frame();
+                        }
                         Task::Save(..) | Task::Export(..) => {
                             if let Task::Save(id, _) = &task {
                                 if let Some(doc) = self.docs.get_mut(id) {
@@ -539,18 +659,36 @@ impl App {
             changed = true;
         } else if self.pending {
             self.pending = false;
-            self.start(match self.doc() {
-                Some(doc) => Task::Preview(
-                    self.id(),
-                    self.view,
-                    doc.tsv(),
-                    doc.parts
-                        .get(doc.selected)
-                        .map(|p| p.0.clone())
-                        .unwrap_or_default(),
-                ),
-                None => Task::Parts(self.id()),
-            });
+            let Some(doc) = self.doc() else {
+                self.start(Task::Parts(self.id()));
+                return true;
+            };
+            let time = self.clip_time();
+            if let (Some((clip, _)), Some((length, _))) = (&time, doc.timeline.playback()) {
+                let count = (length * 16.0).ceil().clamp(2.0, 32.0) as usize;
+                let task = Task::Frames(self.id(), self.view, doc.tsv(), clip.clone(), count);
+                if doc.timeline.playing() {
+                    if self.frames.as_ref().is_some_and(|(key, _)| *key == task) {
+                        self.display_frame();
+                        self.last_tick = Some(Instant::now());
+                    } else {
+                        self.frames = None;
+                        self.start(task);
+                    }
+                    return true;
+                }
+            }
+            let key = if time.is_some() {
+                String::new()
+            } else {
+                doc.parts
+                    .get(doc.selected)
+                    .map(|p| p.0.clone())
+                    .unwrap_or_default()
+            };
+            self.start(Task::Preview(self.id(), self.view, doc.tsv(), key, time));
+            changed = true;
+        } else if self.advance() {
             changed = true;
         }
         changed
@@ -562,7 +700,9 @@ impl App {
             .min(self.items.len().saturating_sub(ROWS));
     }
     fn click(&mut self, x: i32, y: i32) {
-        if (14..266).contains(&x) && (162..610).contains(&y) {
+        if (TAB_LEFT..TAB_LEFT + TAB_WIDTH * 3).contains(&x) && (0..64).contains(&y) {
+            self.panel(((x - TAB_LEFT) / TAB_WIDTH) as usize)
+        } else if (14..266).contains(&x) && (162..610).contains(&y) {
             let i = self.offset + ((y - 162) / 32) as usize;
             if i < self.items.len() {
                 self.select(i)
@@ -572,6 +712,7 @@ impl App {
             self.select(self.selected)
         } else if (FX..FX + FRAME).contains(&x) && (FY..FY + FRAME).contains(&y) {
             if self.job.is_none() && !self.pending && !self.frame.is_empty() {
+                self.pause();
                 if let Some(doc) = self.doc().filter(|d| !d.parts.is_empty()) {
                     self.start(Task::Pick(
                         self.id(),
@@ -579,11 +720,18 @@ impl App {
                         (x - FX) * 512 / FRAME,
                         (y - FY) * 512 / FRAME,
                         doc.tsv(),
+                        self.clip_time(),
                     ));
                 }
             }
         } else if (752..1048).contains(&x) && (132..570).contains(&y) && !self.busy() {
             match y {
+                144..=479 if self.panel == Panel::Animation => {
+                    self.update(|d| d.timeline_click(x, y))
+                }
+                220..=479 if self.panel == Panel::Material => {
+                    self.update(|d| material::click(d, x, y))
+                }
                 144..=179 if x < 798 || x >= 1002 => {
                     if let Some(d) = self.doc_mut() {
                         d.step(if x < 798 { -1 } else { 1 });
@@ -603,7 +751,11 @@ impl App {
                     });
                 }
                 487..=520 if x < 948 => self.update(|d| Ok(d.history(x >= 850))),
-                487..=520 => self.update(|d| d.update(None)),
+                487..=520 => match self.panel {
+                    Panel::Geometry => self.update(|d| d.update(None)),
+                    Panel::Material => self.update(material::reset),
+                    Panel::Animation => self.update(Draft::reset_timeline),
+                },
                 529..=567 => self.write(None),
                 _ => {}
             }
@@ -629,6 +781,7 @@ impl App {
     fn keystroke(&mut self, k: usize, ctrl: bool) {
         if ctrl {
             match k {
+                49..=51 => self.panel(k - 49),
                 83 => self.write(None),
                 90 | 89 => self.update(|d| Ok(d.history(k == 89))),
                 _ => {}
@@ -636,6 +789,10 @@ impl App {
             return;
         }
         match k {
+            32 if self.panel == Panel::Animation => self.update(|d| Ok(d.timeline.toggle())),
+            36 | 35 if self.panel == Panel::Animation => {
+                self.update(|d| Ok(d.timeline.step(if k == 36 { -1 } else { 1 })))
+            }
             38 | 40 => {
                 self.select(
                     self.selected
@@ -657,6 +814,7 @@ impl App {
     }
     fn input(&mut self, k: usize) {
         match k {
+            32 if self.panel == Panel::Animation => return,
             8 => {
                 self.filter.pop();
             }
@@ -678,20 +836,6 @@ impl App {
     fn inspector(&self, s: &Surface) {
         s.rect(736, 129, 328, 442, PANEL);
         let Some(d) = self.doc() else { return };
-        let Some(value) = d.current() else {
-            s.label(
-                "Нет редактируемых деталей",
-                752,
-                320,
-                296,
-                36,
-                16,
-                MUTED,
-                false,
-                true,
-            );
-            return;
-        };
         let button = |title: &str, x, y, w, h, active: bool, primary: bool| {
             let enabled = active && !self.busy();
             s.rect(
@@ -725,71 +869,91 @@ impl App {
                 true,
             );
         };
-        button("←", 752, 144, 46, 35, true, false);
-        button("→", 1002, 144, 46, 35, true, false);
-        s.label(
-            &format!("Деталь   {} / {}", d.selected + 1, d.parts.len()),
-            800,
-            144,
-            200,
-            35,
-            16,
-            WHITE,
-            true,
-            true,
-        );
-        let key = &d.parts[d.selected].0;
-        s.label(key, 752, 181, 296, 34, 15, ACCENT, false, true);
-        for (i, title) in [
-            "Позиция X",
-            "Позиция Y",
-            "Позиция Z",
-            "Ширина",
-            "Высота",
-            "Глубина",
-        ]
-        .iter()
-        .enumerate()
-        {
-            let y = 221 + i as i32 * 36;
-            s.label(title, 752, y, 100, 31, 15, MUTED, false, false);
+        if self.panel == Panel::Animation {
+            d.timeline.draw(s, self.busy());
+        } else if let Some(value) = d.current() {
+            button("←", 752, 144, 46, 35, true, false);
+            button("→", 1002, 144, 46, 35, true, false);
             s.label(
-                &value.xyz[i].to_string(),
-                850,
-                y,
-                62,
-                31,
+                &format!("Деталь   {} / {}", d.selected + 1, d.parts.len()),
+                800,
+                144,
+                200,
+                35,
                 16,
                 WHITE,
                 true,
                 true,
             );
-            button(
-                "−",
-                912,
-                y,
-                65,
-                31,
-                value.xyz[i] > if i < 3 { -4096 } else { 1 },
+            let key = &d.parts[d.selected].0;
+            s.label(key, 752, 181, 296, 34, 15, ACCENT, false, true);
+            if self.panel == Panel::Material {
+                material::draw(s, d);
+            } else {
+                for (i, title) in [
+                    "Позиция X",
+                    "Позиция Y",
+                    "Позиция Z",
+                    "Ширина",
+                    "Высота",
+                    "Глубина",
+                ]
+                .iter()
+                .enumerate()
+                {
+                    let y = 221 + i as i32 * 36;
+                    s.label(title, 752, y, 100, 31, 15, MUTED, false, false);
+                    s.label(
+                        &value.xyz[i].to_string(),
+                        850,
+                        y,
+                        62,
+                        31,
+                        16,
+                        WHITE,
+                        true,
+                        true,
+                    );
+                    button(
+                        "−",
+                        912,
+                        y,
+                        65,
+                        31,
+                        value.xyz[i] > if i < 3 { -4096 } else { 1 },
+                        false,
+                    );
+                    button(
+                        "+",
+                        980,
+                        y,
+                        68,
+                        31,
+                        value.xyz[i] < if i < 3 { 4096 } else { 256 },
+                        false,
+                    );
+                }
+                s.label("Цвет", 752, 440, 64, 36, 15, MUTED, false, false);
+                let color = value
+                    .color
+                    .map(|c| format!("#{c:06X}"))
+                    .unwrap_or_else(|| "Выбрать".into());
+                button(&color, 824, 440, 224, 36, true, false);
+                s.rect(830, 446, 26, 24, value.color.unwrap_or(WHITE));
+            }
+        } else {
+            s.label(
+                "Нет редактируемых деталей",
+                752,
+                320,
+                296,
+                36,
+                16,
+                MUTED,
                 false,
-            );
-            button(
-                "+",
-                980,
-                y,
-                68,
-                31,
-                value.xyz[i] < if i < 3 { 4096 } else { 256 },
-                false,
+                true,
             );
         }
-        s.label("Цвет", 752, 440, 64, 36, 15, MUTED, false, false);
-        let color = value
-            .color
-            .map(|c| format!("#{c:06X}"))
-            .unwrap_or_else(|| "Выбрать".into());
-        button(&color, 824, 440, 224, 36, true, false);
-        s.rect(830, 446, 26, 24, value.color.unwrap_or(WHITE));
         button("Отменить", 752, 487, 94, 33, d.can_undo(), false);
         button("Повторить", 850, 487, 94, 33, d.can_redo(), false);
         button("Сбросить", 948, 487, 100, 33, d.count() > 0, false);
@@ -816,13 +980,33 @@ impl App {
             s.rect(x, y, 10, 10, c)
         }
         s.label("Voxel Studio", 61, 0, 210, 64, 23, WHITE, true, false);
-        s.label("РЕДАКТОР", 315, 0, 120, 64, 14, ACCENT, true, false);
-        s.rect(316, 62, 76, 3, ACCENT);
+        for (i, title) in TABS.iter().enumerate() {
+            let x = TAB_LEFT + i as i32 * TAB_WIDTH;
+            let active = i == self.panel as usize;
+            s.label(
+                title,
+                x,
+                0,
+                TAB_WIDTH,
+                64,
+                16,
+                if active { ACCENT } else { MUTED },
+                true,
+                true,
+            );
+            if active {
+                s.rect(x + 10, 62, TAB_WIDTH - 20, 3, ACCENT)
+            }
+        }
         s.label(
-            "←  →   Ракурс         ↑  ↓   Модель          Ctrl+Z   Отменить          Ctrl+Y   Повторить",
-            440,
+            if self.panel == Panel::Animation {
+                "Пробел   Пуск / пауза       Home / End   Ключи"
+            } else {
+                "←  →   Ракурс      ↑  ↓   Модель      Ctrl+1–3   Вкладки"
+            },
+            682,
             0,
-            614,
+            382,
             64,
             15,
             MUTED,
@@ -1001,7 +1185,9 @@ impl App {
             Some((Task::Save(..),_)) => "Сохранение черновика…",
             Some((Task::Pick(..),_)) => "Выбор детали…",
             Some((Task::Export(..), _)) => "Экспорт…",
+            Some((Task::Frames(..),_)) => "Подготовка кадров для воспроизведения…",
             Some(_) => "Построение кадра…",
+            None if self.status.is_empty() && self.panel==Panel::Animation => "Ctrl+Z и Ctrl+Y отменяют и возвращают правки. Сохраните изменения сочетанием Ctrl+S.",
             None if self.status.is_empty() => {
                 "Нажмите на деталь в кадре, чтобы изменить её. Введите имя для поиска по каталогу. Esc сбрасывает фильтр."
             }
@@ -1072,7 +1258,10 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
     if id == 0x201 {
         let x = (l as i16 as i32 - left) * W / width;
         let y = ((l >> 16) as i16 as i32 - top) * HEIGHT / height;
-        if (824..1048).contains(&x) && (440..476).contains(&y) {
+        if (824..1048).contains(&x)
+            && (440..476).contains(&y)
+            && APP.with(|cell| cell.borrow().panel == Panel::Geometry)
+        {
             let selected = APP.with(|cell| {
                 let a = cell.borrow();
                 if a.busy() {
@@ -1121,7 +1310,7 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
             }
             0x20a => a.scroll(if ((w >> 16) as i16) > 0 { -4 } else { 4 }),
             0x100 => a.key(w),
-            0x102 => a.input(w),
+            0x102 if GetKeyState(17) >= 0 => a.input(w),
             _ => return,
         }
         InvalidateRect(hwnd, 0, 0);
@@ -1153,7 +1342,11 @@ fn native_edit_save_reopen_export() {
         import {tempProject,PROBE_BBT} from './tests/support.mjs';
         import {cpSync,readFileSync} from 'node:fs';
         const dir=tempProject('win32',{
-          'art/catalog.json': JSON.stringify({models:{probe:{kind:'prop',file:'probe.bbt'}}}),
+          'art/catalog.json': JSON.stringify({
+             models:{probe:{kind:'prop',file:'probe.bbt'}},
+             layouts:{rig:[{asset:'probe',name:'host',pose:{seconds:.5,joints:{Head:{axis:'z',angles:[0,20]}}}}]},
+             animationSets:{set:{layout:'rig',clips:[{name:'Cycle'},{name:'Once',loop:false}]}}
+          }),
           'art/probe.bbt': readFileSync(PROBE_BBT)
         });
         cpSync('tools',dir+'/tools',{recursive:true});
@@ -1217,6 +1410,44 @@ fn native_edit_save_reopen_export() {
         drain(&mut a).unwrap();
         assert!(!std::path::Path::new(&a.path).exists());
         assert!(!a.doc().unwrap().dirty());
+
+        a.select(a.items.iter().position(|id| id == "set").unwrap());
+        drain(&mut a).unwrap();
+        a.click(TAB_LEFT + TAB_WIDTH + 35, 28);
+        a.click(1000, 460);
+        assert!(a.doc().unwrap().tsv().contains("@finish\t"));
+        a.keystroke(51, true);
+        a.click(1020, 150);
+        assert_eq!(a.clip_time().unwrap().0, "Once");
+        a.keystroke(35, false);
+        a.click(1020, 370);
+        let both = a.doc().unwrap().tsv();
+        assert!(both.contains("@edit\tOnce\t"));
+        assert!(both.contains("@finish\t"));
+        a.keystroke(90, true);
+        assert!(!a.doc().unwrap().tsv().contains("@edit\t"));
+        a.keystroke(89, true);
+        assert_eq!(a.doc().unwrap().tsv(), both);
+        a.click(757, 223);
+        a.keystroke(32, false);
+        drain(&mut a).unwrap();
+        let before = a.frame.clone();
+        assert!(a.frames.is_some());
+        a.last_tick = Some(Instant::now() - std::time::Duration::from_secs_f64(0.25));
+        a.poll();
+        assert_ne!(a.clip_time().unwrap().1, 0.);
+        assert!(a.frame != before);
+        a.keystroke(32, false);
+        a.keystroke(83, true);
+        drain(&mut a).unwrap();
+        a.keystroke(116, false);
+        drain(&mut a).unwrap();
+        assert_eq!(a.doc().unwrap().tsv(), both);
+        for i in 0..3 {
+            a.write(Some(i));
+            drain(&mut a).unwrap();
+            assert!(std::fs::metadata(&a.path).unwrap().len() > 0);
+        }
     });
     std::env::set_current_dir(root).unwrap();
     std::fs::remove_dir_all(dir).unwrap();
@@ -1242,12 +1473,26 @@ fn smoke() -> Result<(), String> {
     }
     app.click(560, 100);
     drain(&mut app)?;
-    let s = Surface::new();
-    app.draw(&s);
-    unsafe {
-        GdiFlush();
-        let bytes = std::slice::from_raw_parts(s.data, (W * HEIGHT * 4) as usize);
-        std::fs::write("out/studio-check.bgra", bytes).map_err(|e| e.to_string())?;
+    if let Some(id) = std::env::args().nth(2) {
+        let index = app
+            .items
+            .iter()
+            .position(|key| *key == id)
+            .ok_or_else(|| format!("Unknown asset {id}"))?;
+        app.select(index);
+        drain(&mut app)?;
+    }
+    for (panel, suffix) in ["", "-material", "-animation"].iter().enumerate() {
+        app.panel(panel);
+        drain(&mut app)?;
+        let s = Surface::new();
+        app.draw(&s);
+        unsafe {
+            GdiFlush();
+            let bytes = std::slice::from_raw_parts(s.data, (W * HEIGHT * 4) as usize);
+            std::fs::write(format!("out/studio-check{suffix}.bgra"), bytes)
+                .map_err(|e| e.to_string())?;
+        }
     }
     Ok(())
 }
