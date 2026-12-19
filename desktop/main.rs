@@ -76,6 +76,7 @@ unsafe fn choose_color(hwnd: H, initial: u32) -> Option<u32> {
 }
 #[repr(C)]
 struct Class {
+    size: u32,
     style: u32,
     proc: unsafe extern "system" fn(H, u32, usize, isize) -> isize,
     extra: i32,
@@ -86,6 +87,7 @@ struct Class {
     brush: H,
     menu: usize,
     name: *const u16,
+    small_icon: H,
 }
 #[repr(C)]
 #[derive(Default)]
@@ -101,7 +103,20 @@ struct Msg {
 }
 #[link(name = "user32")]
 extern "system" {
-    fn RegisterClassW(class: *const Class) -> u16;
+    fn RegisterClassExW(class: *const Class) -> u16;
+    fn GetSystemMetrics(index: i32) -> i32;
+    fn LoadImageW(module: H, id: usize, kind: u32, w: i32, h: i32, flags: u32) -> H;
+    fn DrawIconEx(
+        dc: H,
+        x: i32,
+        y: i32,
+        icon: H,
+        width: i32,
+        height: i32,
+        step: u32,
+        brush: H,
+        flags: u32,
+    ) -> i32;
     fn CreateWindowExW(
         ex: u32,
         class: *const u16,
@@ -208,6 +223,10 @@ extern "system" {
 }
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
+}
+fn studio_icon(size: i32) -> H {
+    // Load the closest size from resource 1. Windows owns LR_SHARED handles.
+    unsafe { LoadImageW(GetModuleHandleW(0), 1, 1, size, size, 0x8000) }
 }
 fn rgb(c: u32) -> u32 {
     c.swap_bytes() >> 8
@@ -1071,13 +1090,12 @@ impl App {
         s.rect(0, 0, 280, HEIGHT, PANEL);
         s.rect(0, 0, W, 64, PANEL);
         s.rect(0, 64, W, 1, 0x293345);
-        for (x, y, c) in [
-            (25, 22, ACCENT),
-            (37, 22, 0x35b9be),
-            (25, 34, 0x35b9be),
-            (37, 34, 0x477f99),
-        ] {
-            s.rect(x, y, 10, 10, c)
+        static LOGO: std::sync::OnceLock<H> = std::sync::OnceLock::new();
+        let icon = *LOGO.get_or_init(|| studio_icon(32));
+        if icon != 0 {
+            unsafe {
+                DrawIconEx(s.dc, 20, 16, icon, 32, 32, 0, 0, 3);
+            }
         }
         s.label("Voxel Studio", 61, 0, 210, 64, 23, WHITE, true, false);
         for (i, title) in TABS.iter().enumerate() {
@@ -1719,18 +1737,20 @@ fn run(check: bool) -> Result<(), String> {
         let name = wide("VoxelStudioWindow");
         let module = GetModuleHandleW(0);
         let cl = Class {
+            size: std::mem::size_of::<Class>() as u32,
             style: 3,
             proc: window,
             extra: 0,
             win_extra: 0,
             module,
-            icon: 0,
+            icon: studio_icon(GetSystemMetrics(11)), // SM_CXICON
             cursor: LoadCursorW(0, 32512),
             brush: 0,
             menu: 0,
             name: name.as_ptr(),
+            small_icon: studio_icon(GetSystemMetrics(49)), // SM_CXSMICON
         };
-        if RegisterClassW(&cl) == 0 {
+        if RegisterClassExW(&cl) == 0 {
             return Err(std::io::Error::last_os_error().to_string());
         }
         let hwnd = CreateWindowExW(

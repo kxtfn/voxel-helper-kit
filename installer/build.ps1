@@ -33,8 +33,13 @@ if ($IsolatedCheck) {
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path -LiteralPath $Archive).Path, $stage)
+# RC3.1 retains the verified RC3 catalog and tools. Run Build-Studio.cmd first.
+Copy-Item -LiteralPath "$PSScriptRoot\..\out\VoxelStudio.exe" -Destination "$stage\VoxelHelper\out\VoxelStudio.exe" -Force
+Copy-Item -LiteralPath "$PSScriptRoot\..\desktop\VoxelStudio.ico" -Destination "$stage\VoxelHelper\desktop\VoxelStudio.ico"
+Copy-Item -LiteralPath "$PSScriptRoot\..\README.md" -Destination "$stage\VoxelHelper\README.md" -Force
+Copy-Item -LiteralPath "$PSScriptRoot\..\docs\studio.md" -Destination "$stage\VoxelHelper\docs\studio.md" -Force
 Copy-Item -LiteralPath $NodeExe -Destination "$stage\node.exe"
 Copy-Item -LiteralPath $NodeLicense -Destination "$stage\LICENSE-node.txt"
 & $Compiler /Q @options "/DKitDir=$stage\VoxelHelper" "/DNodeDir=$stage" "/DOutputDirPath=$out" "$PSScriptRoot\VoxelStudio.iss"
 if ($LASTEXITCODE) { throw "ISCC failed with exit code $LASTEXITCODE" }
-Get-Item -LiteralPath "$out\VoxelStudio-Setup-1.0-RC3-x64.exe" | Select-Object FullName, Length
+Get-Item -LiteralPath "$out\VoxelStudio-Setup-1.0-RC3.1-x64.exe" | Select-Object FullName, Length

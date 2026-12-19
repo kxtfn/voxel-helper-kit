@@ -1,6 +1,6 @@
 ; Compile with ISCC /DKitDir=... /DNodeDir=... /DOutputDirPath=... VoxelStudio.iss
 #define Title "Voxel Studio"
-#define Release "1.0 RC3"
+#define Release "1.0 RC3.1"
 
 [Setup]
 AppId={{39D02765-C509-4C5E-89F4-9E408C837382}
@@ -8,8 +8,8 @@ AppName={#Title}
 AppVersion={#Release}
 AppPublisher=kxtfn
 AppPublisherURL=https://github.com/kxtfn/voxel-helper-kit
-VersionInfoVersion=1.0.0.3
-VersionInfoProductVersion=1.0.0.3
+VersionInfoVersion=1.0.0.4
+VersionInfoProductVersion=1.0.0.4
 VersionInfoDescription=Voxel Studio Setup
 DefaultDirName={%LOCALAPPDATA}\Programs\VoxelStudio
 PrivilegesRequired=lowest
@@ -19,10 +19,11 @@ DisableProgramGroupPage=yes
 AllowNoIcons=yes
 WizardStyle=modern
 OutputDir={#OutputDirPath}
-OutputBaseFilename=VoxelStudio-Setup-1.0-RC3-x64
+OutputBaseFilename=VoxelStudio-Setup-1.0-RC3.1-x64
+SetupIconFile={#KitDir}\desktop\VoxelStudio.ico
 Compression=lzma2/fast
 SolidCompression=yes
-UninstallDisplayIcon={app}\out\VoxelStudio.exe
+UninstallDisplayIcon={app}\out\VoxelStudio.exe,0
 SetupLogging=yes
 ChangesAssociations=no
 CloseApplications=no
@@ -60,8 +61,8 @@ Source: "{#KitDir}\example\*"; DestDir: "{app}\example"; Flags: onlyifdoesntexis
 
 #ifndef IsolatedCheck
 [Icons]
-Name: "{autoprograms}\{#Title}"; Filename: "{app}\out\VoxelStudio.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\{#Title}"; Filename: "{app}\out\VoxelStudio.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\{#Title}"; Filename: "{app}\out\VoxelStudio.exe"; WorkingDir: "{app}"; IconFilename: "{app}\out\VoxelStudio.exe"; IconIndex: 0
+Name: "{autodesktop}\{#Title}"; Filename: "{app}\out\VoxelStudio.exe"; WorkingDir: "{app}"; IconFilename: "{app}\out\VoxelStudio.exe"; IconIndex: 0; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\out\VoxelStudio.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#Title}}"; Flags: nowait postinstall skipifsilent
