@@ -12,6 +12,9 @@ import {toGLB} from "./bb2glb.mjs";
 import {unityScene} from "./bb2unity.mjs";
 import {auditAnimations} from "./animation_audit.mjs";
 import {robloxFiles} from "./roblox.mjs";
+import {poseTransform} from "./orbit.mjs";
+import {shapeOf} from "./voxel_render.mjs";
+import {intersections} from "./intersections.mjs";
 
 const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const positive=x=>Number.isFinite(x)&&x>0;
@@ -91,10 +94,12 @@ function sampleTimes(clip,source,fps){
 const key=(T,[X,Y,Z])=>({T,X,Y,Z,Interp:"linear"});
 
 export function retargetClip(clip,source,target,plan,cfgOrPath){
-  configOf(cfgOrPath);
+  const cfg=configOf(cfgOrPath);
   const from=skeleton(source,"source"),to=skeleton(target,"target");
   if(!object(plan?.joints)||!Object.keys(plan.joints).length)throw Error("joints: expected a source-to-target mapping");
   const {fps=30,translationScale=1}=plan;
+  if(plan.preventFloorPenetration!==undefined&&typeof plan.preventFloorPenetration!=="boolean")
+    throw Error("preventFloorPenetration: expected true or false");
   if(!positive(fps)||!positive(translationScale))throw Error("fps and translationScale must be positive");
   const mapping=new Map();
   for(const [src,dest] of Object.entries(plan.joints)){
@@ -127,13 +132,90 @@ export function retargetClip(clip,source,target,plan,cfgOrPath){
   }
   for(const track of Object.values(Tracks))
     if(track.Pos.every(k=>Math.hypot(k.X,k.Y,k.Z)<1e-12))delete track.Pos;
-  return {Length:clip.Length,Loop:clip.Loop,Tracks,Events:structuredClone(clip.Events??[])};
+  const result={Length:clip.Length,Loop:clip.Loop,Tracks,Events:structuredClone(clip.Events??[])};
+  if(plan.preventFloorPenetration)liftRoots(target,result,plan,cfg);
+  return result;
+}
+
+function retargetScene(recipe,name,clip,cfg){
+  return {...recipe,grid:gridOf(recipe),restBoxes:posedBoxes(recipe,null,0,1),
+    clips:[exportMotion(name,clip,cfg)]};
+}
+
+// Inspect the exported quaternion motion, including the last pose before a loop wraps.
+function contactProbe(recipe,name,clip,plan,cfg){
+  const scene=retargetScene(recipe,name,clip,cfg);
+  const {contactFloor}=plan??{};
+  if(contactFloor!==undefined&&!Number.isFinite(contactFloor))throw Error(name+": invalid contactFloor");
+  if(!scene.restBoxes.length)throw Error(recipe.id+": no blocks to check for contacts");
+  const motion=scene.clips[0].motion.map(track=>({...track,holdEnd:true}));
+  const frame={...scene,motion,clips:[{name,motion,loop:false}]};
+  const shapes=scene.restBoxes.map(box=>({box,vertices:shapeOf(box).v}));
+  function heights(world){
+    const result=new Map();
+    for(const {box,vertices} of shapes){
+      const cf=world?mulCF(world(box.group),box.cf):box.cf;
+      let low=result.get(box.group)??Infinity;
+      for(const [x,y,z] of vertices)low=Math.min(low,cf[1]+cf[6]*x+cf[7]*y+cf[8]*z);
+      result.set(box.group,low);
+    }
+    return result;
+  }
+  const rest=heights(),floor=contactFloor??Math.min(...rest.values());
+  const times=[...new Set(motion.flatMap(track=>track.times))].sort((a,b)=>a-b);
+  return {frame,rest,floor,times,at:seconds=>heights(poseTransform(frame,seconds))};
+}
+
+// Add the same vertical translation to all root joints. Lift both ends of a
+// segment for a dip between keys; matching the seam preserves a looping clip.
+function liftRoots(recipe,clip,plan,cfg){
+  const {times,at,floor,frame}=contactProbe(recipe,"retarget",clip,plan,cfg);
+  const required=t=>Math.max(0,floor-Math.min(...at(t).values()));
+  const lift=times.map(required),padding=times.map(()=>0);
+  for(let i=1;i<times.length;i++){
+    const midpoint=times[i-1]+(times[i]-times[i-1])/2;
+    const extra=required(midpoint)-(lift[i-1]+lift[i])/2;
+    padding[i-1]=Math.max(padding[i-1],extra);
+    padding[i]=Math.max(padding[i],extra);
+  }
+  for(let i=0;i<lift.length;i++)lift[i]+=padding[i];
+  if(clip.Loop)lift[0]=lift[lift.length-1]=Math.max(lift[0],lift.at(-1));
+  if(lift.every(v=>v<=frame.grid*1e-8))return;
+  const offsets=new Map(times.map((t,i)=>[Math.fround(t),lift[i]]));
+  const keys=Object.values(clip.Tracks)[0].Rot;
+  for(const name of Object.keys(recipe.groups).sort()){
+    if(groupParent(recipe,name))continue;
+    if(!Object.hasOwn(clip.Tracks,name))
+      clip.Tracks={...clip.Tracks,[name]:{Rot:keys.map(({T})=>key(T,[0,0,0]))}};
+    const track=clip.Tracks[name];
+    track.Pos??=keys.map(({T})=>key(T,[0,0,0]));
+    for(const p of track.Pos)p.Y+=offsets.get(Math.fround(p.T));
+  }
+}
+
+export function retargetContacts(recipe,name,clip,plan,cfgOrPath){
+  const cfg=configOf(cfgOrPath),{frame,rest,floor,times,at}=contactProbe(recipe,name,clip,plan,cfg);
+  const groups=new Map([...rest].map(([group,y])=>[group,{group,rest:y-floor}]));
+  const midpoints=times.slice(1).map((t,i)=>[(times[i]+(t-times[i])/2)/clip.Length*100]);
+  const samples=new Set([...times,...midpoints.map(([p])=>clip.Length*(p/100))]);
+  for(const seconds of [...samples].sort((a,b)=>a-b)){
+    const pose=at(seconds);
+    for(const [group,y] of pose){
+      const row=groups.get(group),gap=y-floor;
+      if(seconds===0)row.start=gap;
+      if(seconds===clip.Length)row.end=gap;
+      if(!row.minimum||gap<row.minimum.gap)row.minimum={seconds,gap};
+      if(!row.maximum||gap>row.maximum.gap)row.maximum={seconds,gap};
+    }
+  }
+  for(const row of groups.values())row.belowFloor=row.minimum.gap < -frame.grid*1e-8;
+  const hits=intersections(frame,[{clip:name,tracks:[{keys:midpoints}]}],cfg);
+  return {target:recipe.id,clip:name,loop:clip.Loop,length:clip.Length,floor,samples:samples.size,
+    groups:[...groups.values()],intersections:hits};
 }
 
 export function retargetFiles(recipe,name,clip,cfgOrPath){
-  const cfg=configOf(cfgOrPath);
-  const scene={...recipe,grid:gridOf(recipe),restBoxes:posedBoxes(recipe,null,0,1),
-    clips:[exportMotion(name,clip,cfg)]};
+  const cfg=configOf(cfgOrPath),scene=retargetScene(recipe,name,clip,cfg);
   const mesh=buildMesh(scene),glb=toGLB(scene,{mesh}),unity=unityScene(scene,cfg,mesh);
   auditAnimations(glb,unity,recipe.id+"/"+name,cfg);
   return {".glb":glb,".vhkscene":Buffer.from(JSON.stringify(unity)+"\n"),...robloxFiles(scene,cfg)};
@@ -143,24 +225,28 @@ export function main(argv,cfgOrPath,report=()=>{}){
   const cfg=configOf(cfgOrPath);
   const [source,target,name,path,...flags]=argv;
   const check=flags.includes("--check");
-  if(!path||new Set(flags).size!==flags.length||flags.some(v=>!["--check","--export"].includes(v))||
+  if(!path||new Set(flags).size!==flags.length||flags.some(v=>!["--check","--export","--contacts"].includes(v))||
     ![source,target,name].every(v=>/^[a-zA-Z0-9_][a-zA-Z0-9_-]*$/.test(v)))
-    throw Error("Usage: node tools/retarget.mjs SOURCE TARGET CLIP plan.json [--export] [--check]");
+    throw Error("Usage: node tools/retarget.mjs SOURCE TARGET CLIP plan.json [--export] [--contacts] [--check]");
   const helpers=loadHelpers([source,target],cfg);
   const src=helpers.get(source),dest=helpers.get(target);
   if(!Object.hasOwn(src.clips??{},name))throw Error(source+": unknown clip "+name);
+  const outputs=new Map(),base=resolve(cfg.paths.export,"retarget",target,source,name);
   let clip;
   try{
-    clip=retargetClip(src.clips[name],src.recipe,dest.recipe,JSON.parse(readText(path)),cfg);
+    const plan=JSON.parse(readText(path));
+    clip=retargetClip(src.clips[name],src.recipe,dest.recipe,plan,cfg);
+    if(flags.includes("--contacts")){
+      const data=retargetContacts(dest.recipe,name,clip,plan,cfg);
+      outputs.set(base+".contacts.json",Buffer.from(JSON.stringify(data,null,2)+"\n"));
+    }
   }catch(e){throw Error(path+": "+e.message)}
   const json=cfg.clipFormat==="json";
   if(!json)for(const n of Object.keys(clip.Tracks))
     if(n.startsWith("_"))throw Error(path+": Luau serializer omits joint "+n+"; use JSON");
   const file=resolve(cfg.paths.clips,"retarget",target,source,name+"."+cfg.clipFormat);
   const text=json?JSON.stringify(clip,null,1)+"\n":luauModule(["Retargeted "+source+" / "+name+" to "+target],clip);
-  const outputs=new Map();
   if(flags.includes("--export")){
-    const base=resolve(cfg.paths.export,"retarget",target,source,name);
     if(file.toLowerCase()===(base+".luau").toLowerCase())
       throw Error(file+": clip and Roblox module require separate paths.clips and paths.export");
     for(const [ext,data] of Object.entries(retargetFiles(dest.recipe,name,clip,cfg)))

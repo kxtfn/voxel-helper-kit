@@ -60,6 +60,32 @@ test("A locked door forces a detour, or rejects a sealed room",()=>{
   assert.throws(()=>build({plan}),/unreachable/);
 });
 
+test("Interior openings keep the specified face even across a two-digit column",()=>{
+  const plan={levels:[["...........","..........."]],start:[0,0,0],exit:[10,0,0]};
+  for(const [at,side,yaw,position] of [
+    [[1,0,0],"west",-90,[2,1,0]],
+    [[9,0,0],"east",90,[38,1,0]],
+    [[1,1,0],"north",180,[4,1,2]],
+    [[1,0,0],"south",0,[4,1,2]],
+  ]){
+    const openings=[{at,side,kind:"door"}];
+    const {entries,path}=build({plan:{...plan,openings}});
+    const doors=entries.filter(e=>e.asset==="door");
+    assert.equal(doors.length,1);
+    assert.deepEqual(doors[0].at,position);
+    assert.equal(doors[0].yaw,yaw);
+    assert.equal(path.length,11);
+  }
+});
+
+test("Fractional module sizes exactly at the clearance and stair limits fit",()=>{
+  const bounds={step:.7,minWidth:.7,rise:.3,height:.1,headroom:.2,risers:3,
+    minTread:.7,maxRise:.1,sizes:{fixture:[.7,.2,.7]}};
+  assert.equal(build(bounds).interactions.length,1);
+  assert.throws(()=>build({...bounds,minTread:.70001}),/shallow/);
+  assert.throws(()=>build({...bounds,headroom:.20001}),/headroom/);
+});
+
 test("Placement preserves the only walking corridor and reserves access cells",()=>{
   const plan={levels:[[".....","##.##"]],start:[0,0,0],exit:[4,0,0],
     interiors:[{cells:[[2,0,0],[2,1,0]],choices:["fixture"],count:1}]};

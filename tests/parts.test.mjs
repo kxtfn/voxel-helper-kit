@@ -18,6 +18,13 @@ function setup(t){
 }
 const params={id:"cap",mode:"sharp",view:"34"};
 const key="cap/Body/rim";
+test("Repeated source names can be edited independently",()=>{
+  const edit=partEditor([{key:key+"/2",color:"#123456"}],assert.fail);
+  const output=edit.transform("cap",text+"box Body rim 0 2 0 1 1 1 primary\n");
+  assert.ok(output.startsWith(text));
+  assert.match(output,/primary#123456\n$/);
+  assert.deepEqual(edit.finish().parts.map(p=>p.key),[key,"cap/Body/stud",key+"/2"]);
+});
 test("Added blocks preserve their source data and selection when rebuilt, removed and restored",t=>{
   const root=setup(t);
   const block={key:"cap/Body/extra",added:true,xyz:[3,7,-1,4,2,2],color:"#AACCEE",

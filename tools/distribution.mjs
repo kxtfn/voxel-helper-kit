@@ -34,6 +34,8 @@ export function distributionMask(job,random,fail){
   if(![ox,oz,ox+w-1,oz+h-1].every(v=>Number.isSafeInteger(v)&&Number.isFinite(v*step)))
     invalid("origin or step exceeds coordinate range");
   const next=random(fnv1a32(job.seed+"/distribution"));
+  // Allow for rounding in atan2, degree conversion and grid scaling at inclusive limits.
+  const below=(value,bound)=>value<bound&&bound-value>4*Number.EPSILON*bound;
   const candidates=[];
   for(let z=0;z<h;z++)for(let x=0;x<w;x++){
     // Draw both random values even for masked cells to keep neighbouring choices stable.
@@ -44,7 +46,7 @@ export function distributionMask(job,random,fail){
     if(heights)for(const n of [heights[z-1]?.[x],heights[z+1]?.[x],heights[z][x-1],heights[z][x+1]])
       if(n!==undefined)rise=Math.max(rise,Math.abs(n-y));
     const slope=Math.atan2(rise,step)*180/Math.PI;
-    if(slope<minSlope||slope>maxSlope)continue;
+    if(below(slope,minSlope)||below(maxSlope,slope))continue;
     candidates.push({x:x+ox,z:z+oz,y,rank,index:z*w+x});
   }
   // A sparse spatial hash bounds neighbour checks even for large dense grids.
@@ -56,7 +58,7 @@ export function distributionMask(job,random,fail){
       let blocked=false;
       for(let i=bx-1;i<=bx+1;i++)for(let j=bz-1;j<=bz+1;j++){
         const nearby=buckets.get(i+","+j);
-        if(nearby?.some(p=>Math.hypot(p.x-x,p.z-z)*step<minDistance))blocked=true;
+        if(nearby?.some(p=>below(Math.hypot(p.x-x,p.z-z)*step,minDistance)))blocked=true;
       }
       if(blocked)continue;
       const key=bx+","+bz;

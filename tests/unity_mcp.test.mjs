@@ -7,10 +7,10 @@ import {checkProject,respond,verifyUnity,verifyRelease} from "../tools/unity_mcp
 
 test("Unity release requires coverage even when individual assets import successfully",async()=>{
   const run=changes=>verifyRelease(null,async name=>({
-    connected:true,project:"check",bridge:"7",poolChecks:1,lodPixels:[281,233],autoLodPixels:[250,70,250],
+    connected:true,project:"check",bridge:"8",poolChecks:1,lodPixels:[281,233],autoLodPixels:[250,70,250],
     playing:name==="unity_playtest",models:2,meshes:4,
-    importChecks:2,wardrobeChecks:1,fitChecks:1,alphaChecks:2,rejectedInputs:4,
-    clips:2,effects:2,lodLevels:2,animatedEffects:1,eventsReceived:6,bursts:6,...changes
+    importChecks:2,wardrobeChecks:1,fitChecks:1,alphaChecks:2,overlapChecks:2,rejectedInputs:4,
+    clips:2,effects:2,lodLevels:2,animatedEffects:2,eventsReceived:6,bursts:6,...changes
   }));
   assert.equal((await run({})).returnedToEditMode,true);
   await assert.rejects(run({clips:0,lodLevels:0,animatedEffects:0,eventsReceived:0,bursts:0}),
@@ -21,6 +21,8 @@ test("Unity release requires coverage even when individual assets import success
   await assert.rejects(run({rejectedInputs:3}),/invalid hierarchy/);
   await assert.rejects(run({fitChecks:0}),/BoxCollider/);
   await assert.rejects(run({importChecks:1,wardrobeChecks:0,alphaChecks:0}),/import settings.*wardrobe.*transparency/);
+  for(const overlapChecks of [undefined,0,1,3])
+    await assert.rejects(run({overlapChecks}),/particle overlap/);
   for(const lodPixels of [undefined,[],[123],[123,0]])
     await assert.rejects(run({lodPixels}),/rendered LOD/);
   for(const autoLodPixels of [undefined,[],[230,56],[230,0,230],[230,56,-1]])

@@ -18,11 +18,13 @@ export function buildingPlan(job){
 export function buildingEntries(job,models,next,fail){
   const {step,height,rise,floor,wall,roof,corner,tread=floor}=job;
   const positive=v=>Number.isFinite(v)&&v>0;
+  // Decimal dimensions can round to opposite sides of an inclusive bound.
+  const exceeds=(value,limit)=>value>limit&&value-limit>4*Number.EPSILON*value;
   if(![step,height,rise].every(positive)||height>=rise||![step*4096,rise*4096].every(Number.isFinite))
     fail("expected positive step, height and rise, with height < rise");
   for(const field of ["minWidth","maxRise","minTread","headroom"])
     if(job[field]!==undefined&&!positive(job[field]))fail("invalid "+field);
-  if(job.minWidth>step||job.headroom>rise-height)fail("insufficient passage width or headroom");
+  if(exceeds(job.minWidth,step)||exceeds(job.headroom,rise-height))fail("insufficient passage width or headroom");
   function module(id,label){
     if(typeof id!=="string"||!Object.hasOwn(models,id))fail(label+": unknown module "+id);
   }
@@ -84,7 +86,7 @@ export function buildingEntries(job,models,next,fail){
     cost+=risers;
     if(cost>8192)fail(label+": exceeded 8192 floor and stair cells");
     const stride=step*run/risers,dy=rise/risers;
-    if(stride<job.minTread||dy>job.maxRise)fail(label+": tread too shallow or step too high");
+    if(exceeds(job.minTread,stride)||exceeds(dy,job.maxRise))fail(label+": tread too shallow or step too high");
     reserved.add(a);reserved.add(b);
     landings.add(edge(a,String([from[0]+dx,from[1]+dz,from[2]])));
     landings.add(edge(b,String([to[0]-dx,to[1]-dz,to[2]])));
@@ -117,7 +119,7 @@ export function buildingEntries(job,models,next,fail){
     if(o.locked!==undefined&&(kind!=="door"||typeof o.locked!=="boolean"))fail(label+": locked requires a door and a boolean");
     if(o.locked)closed.add(key);
     if(kind==="door"||kind==="open"){reserved.add(a);if(cells.has(b))reserved.add(b)}
-    edges.set(key,kind);
+    edges.set(key,{kind,owner:a});
   }
   const corners=new Set();
   for(const [a,cell] of cells){
@@ -126,11 +128,11 @@ export function buildingEntries(job,models,next,fail){
     if(roof&&!cells.has(String([i,j,l+1])))put(roof,[x,y+rise-height,z],0,fitTo(roof,step,height,step));
     const outside=new Set();
     for(const [side,[dx,dz,yaw]] of Object.entries(sides)){
-      const b=String([i+dx,j+dz,l]),inner=cells.has(b),key=edge(a,b),kind=edges.get(key);
+      const b=String([i+dx,j+dz,l]),inner=cells.has(b),key=edge(a,b),opening=edges.get(key),kind=opening?.kind;
       const pos=[x+dx*step/2,y,z+dz*step/2];
       if(!inner)outside.add(side);
       if(!inner||kind){
-        if((!inner||a<b)&&kind!=="open"){
+        if((!inner||opening.owner===a)&&kind!=="open"){
           const asset=kind?job[kind]:wall;
           put(asset,pos,yaw,fitTo(asset,step,rise-height));
         }
@@ -172,7 +174,7 @@ export function buildingEntries(job,models,next,fail){
       count<0||count>area.length||(candidates+=area.length)>8192)fail(label+": invalid cells, choices or count");
     for(const asset of choices)module(asset,label);
     const suitable=choices.filter(id=>!Object.hasOwn(sizes,id)||
-      sizes[id][0]<=step&&sizes[id][2]<=step&&sizes[id][1]<=rise-height);
+      !exceeds(sizes[id][0],step)&&!exceeds(sizes[id][2],step)&&!exceeds(sizes[id][1],rise-height));
     if(count&&!suitable.length)fail(label+": modules exceed cell dimensions: "+choices.join(", "));
     const pool=area.map(p=>tile(p,label));
     if(new Set(pool).size!==pool.length)fail(label+": duplicate tile");

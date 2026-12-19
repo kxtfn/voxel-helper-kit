@@ -14,6 +14,19 @@ function project(t,jobs){
 }
 const job={kind:"distribution",seed:3,step:2,choices:["probe"]};
 const field=(n,p)=>Array.from({length:n},()=>Array(n).fill(p));
+test("Inclusive slope and spacing bounds survive fractional units and masked cliffs",t=>{
+  const steep={heights:[[0,Math.sqrt(3),0]],density:[[1,0,1]],minSlope:60,maxSlope:60};
+  const spaced={density:[[1,0,0,1]],minDistance:2.1};
+  const root=project(t,{
+    cliffs:{...job,step:1,distribution:steep},
+    exact:{...job,step:.7,distribution:spaced},
+    tighter:{...job,step:.7,distribution:{...spaced,minDistance:2.10001}}
+  });
+  const {cliffs,exact,tighter}=loadCatalog(root).records;
+  assert.deepEqual(cliffs.entries.map(e=>e.at),[[0,0,0],[2,0,0]]);
+  assert.equal(exact.entries.length,2);
+  assert.equal(tighter.entries.length,1);
+});
 test("Distribution uses the steepest adjacent rise, density, offsets and project units",t=>{
   const mask={origin:[-1,2],heights:[[2,2,4,4],[2,2,4,4]],density:[[1,1,1,1],[0,1,0,1]]};
   const root=project(t,{

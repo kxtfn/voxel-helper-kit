@@ -194,6 +194,7 @@ async function show(item,row,low=false,keep=false){
  detail.onclick=()=>show(item,row,!low,true);
  const previousClip=keep?clips.value:null;
  const token=++version;
+ delete document.body.dataset.ready;
  for(const n of $("section").children)n.classList.toggle("active",n===row);
  selected=item;if(!keep)restore();draw=null;clean();clean=()=>{};
  viewControls(false);gridStep.textContent="";
@@ -203,9 +204,10 @@ async function show(item,row,low=false,keep=false){
  if(url)URL.revokeObjectURL(url);
  $("#save").href=url=URL.createObjectURL(new Blob([bytes],{type:"model/gltf-binary"}));$("#save").download=item.id+(low?".lod1.glb":".glb");
  const still=$("#still");still.src="data:image/png;base64,"+modelData.preview;still.hidden=false;canvas.hidden=true;
- for(const e of [clips,pause,timeline])e.hidden=true;
+ for(const e of [clips,pause,timeline,lighting,$("#arpg")])e.hidden=true;
+ const fallback=()=>{$("#hint").textContent="Статичный кадр · Для 3D нужен WebGL 2"};
+ if(!gl)return fallback();
  try{
-  if(!gl)throw Error("WebGL 2");
   if(!program)init();
   const length=new DataView(bytes.buffer).getUint32(12,true);
   const data=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+length)));
@@ -316,7 +318,11 @@ async function show(item,row,low=false,keep=false){
   };
   lighting.hidden=$("#arpg").hidden=false;canvas.hidden=false;still.hidden=true;$("#hint").textContent="Потяните для поворота · Колесо для масштаба";
   draw(0);viewControls(true);document.body.dataset.ready=item.id+(low?".lod1":"");
- }catch(error){lighting.hidden=$("#arpg").hidden=true;draw=null;console.error(error);canvas.hidden=true;still.hidden=false;$("#hint").textContent="Статичный кадр · Для 3D нужен WebGL 2"}
+ }catch(error){
+  if(version!==token)return;
+  for(const e of [clips,pause,timeline,lighting,$("#arpg")])e.hidden=true;
+  draw=null;console.error(error);canvas.hidden=true;still.hidden=false;fallback();
+ }
 }
 function tick(t){if(draw)draw(Math.min(.1,(t-last)/1000));last=t;requestAnimationFrame(tick)}
 $("nav").firstChild.click();requestAnimationFrame(tick);

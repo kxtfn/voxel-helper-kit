@@ -124,7 +124,7 @@ function preview(html){
     add(){},append(n){this.children.push(n)},replaceChildren(){this.children=[]},
     get firstChild(){return this.children[0]},click(){return this.onclick()}
   });
-  const document={querySelector:s=>elements[s]??=element(),createElement:element};
+  const document={body:{dataset:{}},querySelector:s=>elements[s]??=element(),createElement:element};
   const script=new Script(html.split("<script>")[1].split("</script>")[0]);
   script.runInNewContext({document,Option:class{},Image:class{},Blob,URL,atob,requestAnimationFrame(){},console:{error(){}}});
   return elements;

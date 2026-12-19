@@ -1,9 +1,13 @@
 #![windows_subsystem = "windows"]
 // Win32 desktop client. No HTML renderer, network service or external crates.
+mod draft;
+use draft::Draft;
 use std::{
     cell::RefCell,
+    collections::HashMap,
+    io::Write,
     os::windows::process::CommandExt,
-    process::Command,
+    process::{Command, Stdio},
     sync::mpsc::{channel, Receiver},
     thread,
 };
@@ -19,6 +23,40 @@ const MUTED: u32 = 0xa4b1c6;
 const ACCENT: u32 = 0x65e5c4;
 const BG: u32 = 0x161c26;
 const PANEL: u32 = 0x10151e;
+const FRAME: i32 = 440;
+const FX: i32 = 288;
+const FY: i32 = 129;
+#[repr(C)]
+struct ChooseColor {
+    size: u32,
+    owner: H,
+    instance: H,
+    color: u32,
+    custom: *mut u32,
+    flags: u32,
+    data: H,
+    hook: H,
+    template: H,
+}
+#[link(name = "comdlg32")]
+extern "system" {
+    fn ChooseColorW(options: *mut ChooseColor) -> i32;
+}
+unsafe fn choose_color(hwnd: H, initial: u32) -> Option<u32> {
+    let mut custom = [0xffffffu32; 16];
+    let mut options = ChooseColor {
+        size: std::mem::size_of::<ChooseColor>() as u32,
+        owner: hwnd,
+        instance: 0,
+        color: rgb(initial),
+        custom: custom.as_mut_ptr(),
+        flags: 3,
+        data: 0,
+        hook: 0,
+        template: 0,
+    };
+    (ChooseColorW(&mut options) != 0).then(|| rgb(options.color))
+}
 #[repr(C)]
 struct Class {
     style: u32,
@@ -77,6 +115,7 @@ extern "system" {
     fn MessageBoxW(hwnd: H, msg: *const u16, title: *const u16, flags: u32) -> i32;
     fn ShowWindow(hwnd: H, mode: i32) -> i32;
     fn DestroyWindow(hwnd: H) -> i32;
+    fn GetKeyState(key: i32) -> i16;
 }
 #[link(name = "kernel32")]
 extern "system" {
@@ -233,15 +272,26 @@ impl Drop for Surface {
     }
 }
 
-fn node(args: &[&str]) -> Result<Vec<u8>, String> {
-    let out = Command::new("node.exe")
-        .arg("tools/desktop.mjs")
+fn node(args: &[&str], draft: Option<&str>) -> Result<Vec<u8>, String> {
+    let mut cmd = Command::new("node.exe");
+    cmd.arg("tools/desktop.mjs")
         .args(args)
         .creation_flags(0x08000000)
-        .output()
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if draft.is_some() {
+        cmd.arg("--draft").stdin(Stdio::piped());
+    }
+    let mut child = cmd.spawn().map_err(|e| format!("Node.js: {e}"))?;
+    let sent = draft.map(|s| child.stdin.take().unwrap().write_all(s.as_bytes()));
+    let out = child
+        .wait_with_output()
         .map_err(|e| format!("Node.js: {e}"))?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+    }
+    if let Some(Err(e)) = sent {
+        return Err(format!("Node.js: {e}"));
     }
     if args[0] == "preview" && out.stdout.len() != 512 * 512 * 4 {
         return Err("Некорректный размер кадра".into());
@@ -252,15 +302,29 @@ type Job = Receiver<Result<Vec<u8>, String>>;
 #[derive(Clone, PartialEq, Debug)]
 enum Task {
     List,
-    Preview(String, usize),
-    Export(String, usize),
+    Parts(String),
+    Preview(String, usize, String, String),
+    Pick(String, usize, i32, i32, String),
+    Save(String, String),
+    Export(String, usize, String),
 }
 impl Task {
     fn run(&self) -> Result<Vec<u8>, String> {
         match self {
-            Self::List => node(&["list"]),
-            Self::Preview(id, v) => node(&["preview", id, VIEWS[*v]]),
-            Self::Export(id, i) => node(&[EXPORT[*i], id]),
+            Self::List => node(&["list"], None),
+            Self::Parts(id) => node(&["parts", id], None),
+            Self::Preview(id, v, d, key) if key.is_empty() => {
+                node(&["preview", id, VIEWS[*v]], Some(d))
+            }
+            Self::Preview(id, v, d, key) => {
+                node(&["preview", id, VIEWS[*v], "--selected", key], Some(d))
+            }
+            Self::Pick(id, v, x, y, d) => node(
+                &["pick", id, VIEWS[*v], &x.to_string(), &y.to_string()],
+                Some(d),
+            ),
+            Self::Export(id, i, d) => node(&[EXPORT[*i], id], Some(d)),
+            Self::Save(id, d) => node(&["save", id], Some(d)),
         }
     }
 }
@@ -274,12 +338,73 @@ struct App {
     view: usize,
     frame: Vec<u8>,
     job: Option<(Task, Job)>,
+    docs: HashMap<String, Draft>,
+    queued: Option<Task>,
     pending: bool,
     status: String,
     error: bool,
     path: String,
 }
 impl App {
+    fn doc(&self) -> Option<&Draft> {
+        self.docs.get(self.items.get(self.selected)?)
+    }
+    fn doc_mut(&mut self) -> Option<&mut Draft> {
+        self.docs.get_mut(self.items.get(self.selected)?)
+    }
+    fn busy(&self) -> bool {
+        self.queued.is_some()
+            || matches!(
+                self.job,
+                Some((
+                    Task::Save(..) | Task::Export(..) | Task::List | Task::Pick(..),
+                    _
+                ))
+            )
+    }
+    fn update(&mut self, action: impl FnOnce(&mut Draft) -> Result<bool, String>) {
+        if self.busy() {
+            return;
+        }
+        let Some(doc) = self.doc_mut() else { return };
+        match action(doc) {
+            Ok(true) => {
+                self.status.clear();
+                self.path.clear();
+                self.pending = true;
+            }
+            Err(error) => {
+                self.error = true;
+                self.status = error;
+            }
+            _ => {}
+        }
+    }
+    fn color(&mut self, color: u32) {
+        self.update(|doc| {
+            let Some(mut v) = doc.current() else {
+                return Ok(false);
+            };
+            v.color = Some(color);
+            doc.update(Some(v))
+        });
+    }
+    fn write(&mut self, export: Option<usize>) {
+        if self.busy() {
+            return;
+        }
+        let Some(d) = self.doc() else { return };
+        let task = match export {
+            Some(i) => Task::Export(self.id(), i, d.tsv()),
+            None if d.dirty() => Task::Save(self.id(), d.tsv()),
+            _ => return,
+        };
+        if self.job.is_some() {
+            self.queued = Some(task)
+        } else {
+            self.start(task)
+        }
+    }
     fn id(&self) -> String {
         self.items.get(self.selected).cloned().unwrap_or_default()
     }
@@ -313,6 +438,9 @@ impl App {
             .min(self.selected)
             .max((self.selected + 1).saturating_sub(ROWS));
         self.frame.clear();
+        self.path.clear();
+        self.status.clear();
+        self.error = false;
         self.pending = !self.items.is_empty();
     }
     fn poll(&mut self) -> bool {
@@ -325,40 +453,104 @@ impl App {
             };
             let (task, _) = self.job.take().unwrap();
             changed = true;
-            if !matches!(&task,Task::Preview(id,v) if *id!=self.id()||*v!=self.view) {
+            let current = match &task {
+                Task::Preview(id, v, d, _) | Task::Pick(id, v, _, _, d) => {
+                    !self.pending
+                        && *id == self.id()
+                        && *v == self.view
+                        && self.doc().is_some_and(|doc| doc.tsv() == *d)
+                }
+                Task::Parts(id) => *id == self.id(),
+                _ => true,
+            };
+            if current {
                 match result {
                     Err(msg) => {
+                        if matches!(task, Task::Preview(..)) {
+                            self.frame.clear();
+                        }
                         self.error = true;
                         self.status = msg;
                     }
                     Ok(data) => match task {
                         Task::List => {
+                            let selected = self.id();
+                            self.docs.retain(|_, d| d.dirty());
                             self.all = String::from_utf8_lossy(&data)
                                 .lines()
                                 .filter(|s| !s.is_empty())
                                 .map(String::from)
                                 .collect();
                             self.refresh();
+                            if let Some(i) = self.items.iter().position(|v| *v == selected) {
+                                self.select(i);
+                            }
+                        }
+                        Task::Parts(id) => match Draft::parse(&data) {
+                            Ok(doc) => {
+                                self.docs.insert(id, doc);
+                                self.pending = true;
+                            }
+                            Err(msg) => {
+                                self.status = msg;
+                                self.error = true;
+                                self.pending = false;
+                            }
+                        },
+                        Task::Pick(..) => {
+                            let text = String::from_utf8_lossy(&data);
+                            self.status = if self.doc_mut().is_some_and(|doc| doc.pick(text.trim()))
+                            {
+                                self.pending = true;
+                                String::new()
+                            } else {
+                                "В этой точке нет редактируемой детали".into()
+                            };
+                            self.path.clear();
                         }
                         Task::Preview(..) => {
                             self.frame = data;
                             self.pending = false;
                         }
-                        Task::Export(..) => {
+                        Task::Save(..) | Task::Export(..) => {
+                            if let Task::Save(id, _) = &task {
+                                if let Some(doc) = self.docs.get_mut(id) {
+                                    doc.mark_saved();
+                                }
+                            }
                             self.path = String::from_utf8_lossy(&data)
                                 .lines()
                                 .next()
                                 .unwrap_or("")
                                 .into();
-                            self.status = format!("Сохранено   {}", self.path);
+                            let action = if matches!(task, Task::Save(..)) {
+                                "Черновик сохранён"
+                            } else {
+                                "Экспорт завершён"
+                            };
+                            self.status = format!("{action}   {}", self.path);
                         }
                     },
                 }
             }
         }
-        if self.pending {
+        if let Some(task) = self.queued.take() {
+            self.start(task);
+            changed = true;
+        } else if self.pending {
             self.pending = false;
-            self.start(Task::Preview(self.id(), self.view));
+            self.start(match self.doc() {
+                Some(doc) => Task::Preview(
+                    self.id(),
+                    self.view,
+                    doc.tsv(),
+                    doc.parts
+                        .get(doc.selected)
+                        .map(|p| p.0.clone())
+                        .unwrap_or_default(),
+                ),
+                None => Task::Parts(self.id()),
+            });
             changed = true;
         }
         changed
@@ -378,13 +570,45 @@ impl App {
         } else if (544..1048).contains(&x) && (85..121).contains(&y) {
             self.view = ((x - 544) / 126) as usize;
             self.select(self.selected)
-        } else if (316..1048).contains(&x)
-            && (583..627).contains(&y)
-            && self.job.is_none()
-            && !self.pending
-            && !self.items.is_empty()
-        {
-            self.start(Task::Export(self.id(), ((x - 316) / 244) as usize))
+        } else if (FX..FX + FRAME).contains(&x) && (FY..FY + FRAME).contains(&y) {
+            if self.job.is_none() && !self.pending && !self.frame.is_empty() {
+                if let Some(doc) = self.doc().filter(|d| !d.parts.is_empty()) {
+                    self.start(Task::Pick(
+                        self.id(),
+                        self.view,
+                        (x - FX) * 512 / FRAME,
+                        (y - FY) * 512 / FRAME,
+                        doc.tsv(),
+                    ));
+                }
+            }
+        } else if (752..1048).contains(&x) && (132..570).contains(&y) && !self.busy() {
+            match y {
+                144..=179 if x < 798 || x >= 1002 => {
+                    if let Some(d) = self.doc_mut() {
+                        d.step(if x < 798 { -1 } else { 1 });
+                        self.pending = true;
+                    }
+                }
+                221..=436 if x >= 912 && (y - 221) % 36 < 31 => {
+                    let idx = ((y - 221) / 36) as usize;
+                    let delta = if x < 980 { -1 } else { 1 };
+                    self.update(|doc| {
+                        let Some(mut v) = doc.current() else {
+                            return Ok(false);
+                        };
+                        let (lo, hi) = if idx < 3 { (-4096, 4096) } else { (1, 256) };
+                        v.xyz[idx] = (v.xyz[idx] + delta).clamp(lo, hi);
+                        doc.update(Some(v))
+                    });
+                }
+                487..=520 if x < 948 => self.update(|d| Ok(d.history(x >= 850))),
+                487..=520 => self.update(|d| d.update(None)),
+                529..=567 => self.write(None),
+                _ => {}
+            }
+        } else if (316..1048).contains(&x) && (583..627).contains(&y) {
+            self.write(Some(((x - 316) / 244) as usize))
         } else if (220..266).contains(&x) && (105..147).contains(&y) {
             self.filter.clear();
             self.refresh()
@@ -400,6 +624,17 @@ impl App {
         }
     }
     fn key(&mut self, k: usize) {
+        self.keystroke(k, unsafe { GetKeyState(17) < 0 })
+    }
+    fn keystroke(&mut self, k: usize, ctrl: bool) {
+        if ctrl {
+            match k {
+                83 => self.write(None),
+                90 | 89 => self.update(|d| Ok(d.history(k == 89))),
+                _ => {}
+            }
+            return;
+        }
         match k {
             38 | 40 => {
                 self.select(
@@ -440,6 +675,133 @@ impl App {
     }
 }
 impl App {
+    fn inspector(&self, s: &Surface) {
+        s.rect(736, 129, 328, 442, PANEL);
+        let Some(d) = self.doc() else { return };
+        let Some(value) = d.current() else {
+            s.label(
+                "Нет редактируемых деталей",
+                752,
+                320,
+                296,
+                36,
+                16,
+                MUTED,
+                false,
+                true,
+            );
+            return;
+        };
+        let button = |title: &str, x, y, w, h, active: bool, primary: bool| {
+            let enabled = active && !self.busy();
+            s.rect(
+                x,
+                y,
+                w,
+                h,
+                if !enabled {
+                    0x1c2430
+                } else if primary {
+                    ACCENT
+                } else {
+                    0x293547
+                },
+            );
+            s.label(
+                title,
+                x,
+                y,
+                w,
+                h,
+                15,
+                if !enabled {
+                    0x8291a6
+                } else if primary {
+                    PANEL
+                } else {
+                    WHITE
+                },
+                true,
+                true,
+            );
+        };
+        button("←", 752, 144, 46, 35, true, false);
+        button("→", 1002, 144, 46, 35, true, false);
+        s.label(
+            &format!("Деталь   {} / {}", d.selected + 1, d.parts.len()),
+            800,
+            144,
+            200,
+            35,
+            16,
+            WHITE,
+            true,
+            true,
+        );
+        let key = &d.parts[d.selected].0;
+        s.label(key, 752, 181, 296, 34, 15, ACCENT, false, true);
+        for (i, title) in [
+            "Позиция X",
+            "Позиция Y",
+            "Позиция Z",
+            "Ширина",
+            "Высота",
+            "Глубина",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let y = 221 + i as i32 * 36;
+            s.label(title, 752, y, 100, 31, 15, MUTED, false, false);
+            s.label(
+                &value.xyz[i].to_string(),
+                850,
+                y,
+                62,
+                31,
+                16,
+                WHITE,
+                true,
+                true,
+            );
+            button(
+                "−",
+                912,
+                y,
+                65,
+                31,
+                value.xyz[i] > if i < 3 { -4096 } else { 1 },
+                false,
+            );
+            button(
+                "+",
+                980,
+                y,
+                68,
+                31,
+                value.xyz[i] < if i < 3 { 4096 } else { 256 },
+                false,
+            );
+        }
+        s.label("Цвет", 752, 440, 64, 36, 15, MUTED, false, false);
+        let color = value
+            .color
+            .map(|c| format!("#{c:06X}"))
+            .unwrap_or_else(|| "Выбрать".into());
+        button(&color, 824, 440, 224, 36, true, false);
+        s.rect(830, 446, 26, 24, value.color.unwrap_or(WHITE));
+        button("Отменить", 752, 487, 94, 33, d.can_undo(), false);
+        button("Повторить", 850, 487, 94, 33, d.can_redo(), false);
+        button("Сбросить", 948, 487, 100, 33, d.count() > 0, false);
+        let label = if d.dirty() {
+            format!("Сохранить правки  ({})    Ctrl+S", d.count())
+        } else if d.count() == 0 {
+            "Исходная версия".into()
+        } else {
+            format!("Черновик сохранён  ({})", d.count())
+        };
+        button(&label, 752, 529, 296, 38, d.dirty(), true);
+    }
     fn draw(&self, s: &Surface) {
         s.rect(0, 0, W, HEIGHT, BG);
         s.rect(0, 0, 280, HEIGHT, PANEL);
@@ -454,13 +816,13 @@ impl App {
             s.rect(x, y, 10, 10, c)
         }
         s.label("Voxel Studio", 61, 0, 210, 64, 23, WHITE, true, false);
-        s.label("ПРОСМОТР", 315, 0, 200, 64, 14, ACCENT, true, false);
-        s.rect(316, 62, 81, 3, ACCENT);
+        s.label("РЕДАКТОР", 315, 0, 120, 64, 14, ACCENT, true, false);
+        s.rect(316, 62, 76, 3, ACCENT);
         s.label(
-            "←  →   Ракурс          ↑  ↓   Выбор модели",
-            686,
+            "←  →   Ракурс         ↑  ↓   Модель          Ctrl+Z   Отменить          Ctrl+Y   Повторить",
+            440,
             0,
-            364,
+            614,
             64,
             15,
             MUTED,
@@ -504,11 +866,14 @@ impl App {
                 s.rect(14, y, 248, 31, 0x1b3c40);
                 s.rect(14, y, 3, 31, ACCENT)
             }
+            if self.docs.get(id).is_some_and(Draft::dirty) {
+                s.rect(246, y + 12, 7, 7, 0xffcb71);
+            }
             s.label(
                 id,
                 28,
                 y,
-                224,
+                212,
                 31,
                 16,
                 if active { ACCENT } else { MUTED },
@@ -567,10 +932,10 @@ impl App {
                 SetStretchBltMode(s.dc, 4);
                 StretchDIBits(
                     s.dc,
-                    462,
-                    132,
-                    440,
-                    440,
+                    FX,
+                    FY,
+                    FRAME,
+                    FRAME,
                     0,
                     0,
                     512,
@@ -589,14 +954,15 @@ impl App {
             } else {
                 "Ничего не найдено"
             };
-            s.label(text, 280, 310, 800, 60, 20, MUTED, false, true);
+            s.label(text, FX, 310, FRAME, 60, 20, MUTED, false, true);
         }
+        self.inspector(s);
         for (i, label) in ["Экспорт GLB", "Экспорт Unity", "Экспорт Roblox"]
             .iter()
             .enumerate()
         {
             let x = 316 + i as i32 * 244;
-            let disabled = self.job.is_some() || self.pending || self.items.is_empty();
+            let disabled = self.busy() || self.doc().is_none();
             s.rect(
                 x,
                 583,
@@ -631,10 +997,13 @@ impl App {
         s.rect(0, 650, W, 50, 0x0d121a);
         let text = match &self.job {
             Some((Task::List, _)) => "Чтение каталога…",
+            Some((Task::Parts(..),_)) => "Чтение деталей…",
+            Some((Task::Save(..),_)) => "Сохранение черновика…",
+            Some((Task::Pick(..),_)) => "Выбор детали…",
             Some((Task::Export(..), _)) => "Экспорт…",
             Some(_) => "Построение кадра…",
             None if self.status.is_empty() => {
-                "Готово     ·     Начните вводить имя для поиска. Esc сбрасывает фильтр."
+                "Нажмите на деталь в кадре, чтобы изменить её. Введите имя для поиска по каталогу. Esc сбрасывает фильтр."
             }
             None => &self.status,
         };
@@ -653,6 +1022,37 @@ impl App {
 }
 thread_local! {static APP:RefCell<App>=RefCell::new(App::default());}
 unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize {
+    if id == 16 {
+        let (writing, dirty) = APP.with(|cell| {
+            let a = cell.borrow();
+            (
+                a.queued.is_some() || matches!(a.job, Some((Task::Save(..) | Task::Export(..), _))),
+                a.docs.values().filter(|d| d.dirty()).count(),
+            )
+        });
+        if writing {
+            MessageBoxW(
+                hwnd,
+                wide("Дождитесь завершения записи файлов.").as_ptr(),
+                wide("Voxel Studio").as_ptr(),
+                64,
+            );
+            return 0;
+        }
+        if dirty > 0
+            && MessageBoxW(
+                hwnd,
+                wide(&format!(
+                    "Несохранённых моделей: {dirty}. Выйти и потерять правки?"
+                ))
+                .as_ptr(),
+                wide("Voxel Studio").as_ptr(),
+                0x124,
+            ) != 6
+        {
+            return 0;
+        }
+    }
     if id == 2 {
         PostQuitMessage(0);
         return 0;
@@ -669,6 +1069,24 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
     let height = (width * HEIGHT / W).max(1);
     let left = (r[2] - width) / 2;
     let top = (r[3] - height) / 2;
+    if id == 0x201 {
+        let x = (l as i16 as i32 - left) * W / width;
+        let y = ((l >> 16) as i16 as i32 - top) * HEIGHT / height;
+        if (824..1048).contains(&x) && (440..476).contains(&y) {
+            let selected = APP.with(|cell| {
+                let a = cell.borrow();
+                if a.busy() {
+                    return None;
+                }
+                a.doc()?.current().map(|v| v.color.unwrap_or(WHITE))
+            });
+            if let Some(color) = selected.and_then(|c| choose_color(hwnd, c)) {
+                APP.with(|cell| cell.borrow_mut().color(color));
+                InvalidateRect(hwnd, 0, 0);
+            }
+            return 0;
+        }
+    }
     APP.with(|cell| {
         let Ok(mut a) = cell.try_borrow_mut() else {
             return;
@@ -710,23 +1128,105 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
     });
     0
 }
+fn drain(a: &mut App) -> Result<(), String> {
+    for _ in 0..1500 {
+        a.poll();
+        if a.job.is_none() {
+            return if a.error {
+                Err(a.status.clone())
+            } else {
+                Ok(())
+            };
+        }
+        thread::sleep(std::time::Duration::from_millis(20))
+    }
+    Err("Node timeout".into())
+}
+#[test]
+fn native_edit_save_reopen_export() {
+    // All writes go to a temporary project, never the user's drafts.
+    let setup = Command::new("node.exe")
+        .args([
+            "--input-type=module",
+            "-e",
+            r#"
+        import {tempProject,PROBE_BBT} from './tests/support.mjs';
+        import {cpSync,readFileSync} from 'node:fs';
+        const dir=tempProject('win32',{
+          'art/catalog.json': JSON.stringify({models:{probe:{kind:'prop',file:'probe.bbt'}}}),
+          'art/probe.bbt': readFileSync(PROBE_BBT)
+        });
+        cpSync('tools',dir+'/tools',{recursive:true});
+        process.stdout.write(dir);
+    "#,
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        setup.status.success(),
+        "{}",
+        String::from_utf8_lossy(&setup.stderr)
+    );
+    let root = std::env::current_dir().unwrap();
+    let dir = std::path::PathBuf::from(String::from_utf8(setup.stdout).unwrap());
+    assert_eq!(
+        dir.parent().unwrap().canonicalize().unwrap(),
+        std::env::temp_dir().canonicalize().unwrap()
+    );
+    assert!(dir
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .starts_with("vhk-win32-"));
+    std::env::set_current_dir(&dir).unwrap();
+    let result = std::panic::catch_unwind(|| {
+        let mut a = App::default();
+        a.start(Task::List);
+        drain(&mut a).unwrap();
+        assert_eq!(a.id(), "probe");
+        a.click(FX + FRAME / 2, FY + FRAME / 2);
+        drain(&mut a).unwrap();
+        let d = a.doc().unwrap();
+        assert_eq!(d.parts[d.selected].0, "probe/Head/head");
+        let baseline = a.frame.clone();
+        let old = d.current().unwrap();
+        a.click(1010, 235);
+        assert_eq!(a.doc().unwrap().current().unwrap().xyz[0], old.xyz[0] + 1);
+        a.keystroke(90, true);
+        assert!(!a.doc().unwrap().dirty());
+        a.keystroke(89, true);
+        a.color(0x219fec);
+        a.poll();
+        a.keystroke(83, true);
+        drain(&mut a).unwrap();
+        assert!(!a.doc().unwrap().dirty());
+        assert!(a.frame != baseline);
+        let saved = a.doc().unwrap().tsv();
+        assert_eq!(std::fs::read_to_string(&a.path).unwrap(), saved);
+        a.keystroke(116, false);
+        drain(&mut a).unwrap();
+        assert_eq!(a.doc().unwrap().tsv(), saved);
+        for i in 0..3 {
+            a.click(332 + i * 244, 601);
+            drain(&mut a).unwrap();
+            assert!(std::fs::metadata(&a.path).unwrap().len() > 0);
+        }
+        a.click(993, 500);
+        assert!(a.doc().unwrap().tsv().is_empty());
+        a.keystroke(83, true);
+        drain(&mut a).unwrap();
+        assert!(!std::path::Path::new(&a.path).exists());
+        assert!(!a.doc().unwrap().dirty());
+    });
+    std::env::set_current_dir(root).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+    if let Err(e) = result {
+        std::panic::resume_unwind(e)
+    }
+}
 fn smoke() -> Result<(), String> {
     let mut app = App::default();
     app.start(Task::List);
-    let drain = |a: &mut App| -> Result<(), String> {
-        for _ in 0..1500 {
-            a.poll();
-            if a.job.is_none() {
-                return if a.error {
-                    Err(a.status.clone())
-                } else {
-                    Ok(())
-                };
-            }
-            thread::sleep(std::time::Duration::from_millis(20))
-        }
-        Err("Node timeout".into())
-    };
     drain(&mut app)?;
     if app.items.is_empty() {
         return Err("Empty catalog".into());

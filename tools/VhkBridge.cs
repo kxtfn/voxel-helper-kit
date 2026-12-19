@@ -18,10 +18,10 @@ static class VhkBridge
         public string editor = Application.unityVersion, error = "";
         public bool playing = EditorApplication.isPlaying;
         public int models, effects, meshes, clips, lodLevels, eventsReceived, bursts, animatedEffects;
-        public string bridge = "7";
+        public string bridge = "8";
         public string pipeline = GraphicsSettings.currentRenderPipeline
             ? GraphicsSettings.currentRenderPipeline.GetType().Name : "Built-in";
-        public int poolChecks, wardrobeChecks, fitChecks, importChecks, alphaChecks, rejectedInputs;
+        public int poolChecks, wardrobeChecks, fitChecks, importChecks, alphaChecks, overlapChecks, rejectedInputs;
         public List<int> lodPixels = new List<int>();
         public List<int> autoLodPixels = new List<int>();
         public List<string> errors = new List<string>();
@@ -156,6 +156,51 @@ static class VhkBridge
         if (report.models == 0 || report.meshes == 0) report.errors.Add("No imported model geometry");
         if (report.errors.Count > 0) report.error = "Import or playback validation failed";
     }
+    // Reuse an imported frame with neutral vertex colors so both layers are measurable.
+    static void CheckOverlap(Renderer effect,string path,Func<int,Color32[]> draw,Color32[] background)
+    {
+        var mesh=UnityEngine.Object.Instantiate(effect.GetComponent<MeshFilter>().sharedMesh);
+        var material=new Material(effect.sharedMaterial);
+        var layers=new GameObject("Vhk transparent layers");
+        try
+        {
+            layers.transform.SetParent(effect.transform,false);
+            mesh.colors=Enumerable.Repeat(Color.white,mesh.vertexCount).ToArray();
+            material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+            Renderer Layer(Color color)
+            {
+                var layer=new GameObject("Vhk overlap"){layer=31};
+                layer.transform.SetParent(layers.transform,false);
+                layer.AddComponent<MeshFilter>().sharedMesh=mesh;
+                var renderer=layer.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial=material;
+                var tint=new MaterialPropertyBlock();
+                tint.SetColor("_Tint",color);
+                renderer.SetPropertyBlock(tint);
+                return renderer;
+            }
+            var red=Layer(new Color(1,0,0,.4f));
+            Layer(new Color(0,0,1,.4f));
+            red.sortingOrder=1;
+            var front=draw(1<<31);
+            red.sortingOrder=-1;
+            var back=draw(1<<31);
+            for(int i=0;i<front.Length;i++)
+            {
+                // Both layers must contribute. The nearer color must gain intensity.
+                if(front[i].r>back[i].r+3 && back[i].b>front[i].b+3 &&
+                   back[i].r>background[i].r+3 && front[i].b>background[i].b+3) return;
+            }
+            throw new InvalidDataException(path+": overlapping particle layers did not blend in sorting order");
+        }
+        finally
+        {
+            layers.SetActive(false);
+            UnityEngine.Object.Destroy(layers);
+            UnityEngine.Object.Destroy(material);
+            UnityEngine.Object.Destroy(mesh);
+        }
+    }
     // Capture the active and inactive layers separately. Both must match the selected level.
     static void Capture(Bounds bounds,string path,List<int> counts=null,int forced=-1,LODGroup automatic=null,Renderer effect=null)
     {
@@ -217,6 +262,7 @@ static class VhkBridge
                 effect.SetPropertyBlock(tint);
                 int visible=Visible(mask,background);
                 if (visible==0) throw new InvalidDataException(path+": effect not visible at full alpha");
+                CheckOverlap(effect,path,Draw,background);
                 return;
             }
             void Level(int index)
@@ -487,6 +533,7 @@ static class VhkBridge
                     var renderer=test.GetComponent<MeshRenderer>();
                     Capture(renderer.bounds,path,effect:renderer);
                     report.alphaChecks++;
+                    report.overlapChecks++;
                 }
             }
             finally { test.gameObject.SetActive(false); UnityEngine.Object.Destroy(test.gameObject); }

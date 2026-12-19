@@ -12,7 +12,7 @@ const gallery=models=>new Script(readFileSync(new URL("../tools/gallery.html",im
   .split("<script>")[1].split("</script>")[0]
   .replace("/*DATA*/",()=>JSON.stringify(models)).replace("/*SLOTS*/","null"));
 
-async function viewer(t,storage,hash="",models=items){
+async function viewer(t,storage,hash="",models=items,{webgl=true,decode=async()=>({close(){}})}={}){
   const nodes={},lines=[],uploads=[],errors=[],passes=[];
   let tick,camera,blend=false,depth=true,opacity;
   const gl=new Proxy({
@@ -36,7 +36,7 @@ async function viewer(t,storage,hash="",models=items){
   }
   const element=()=>({
     children:[],classList:{toggle(){},add(){}},clientWidth:320,clientHeight:240,
-    getContext:()=>gl,append(child){this.children.push(child)},
+    getContext:()=>webgl?gl:null,append(child){this.children.push(child)},
     replaceChildren(){this.children=[]},add(child){this.append(child)},
     get firstChild(){return this.children[0]},click(){return this.onclick()}
   });
@@ -44,13 +44,44 @@ async function viewer(t,storage,hash="",models=items){
     createElement:element,querySelector:s=>nodes[s]??=element()};
   gallery(models).runInNewContext({document,location:{hash},localStorage:storage,
     DOMMatrix:Matrix,devicePixelRatio:1,Image:class{},Option:class{},URL,Blob,atob,TextDecoder,
-    createImageBitmap:async()=>({close(){}}),requestAnimationFrame:fn=>{tick=fn},
+    createImageBitmap:decode,requestAnimationFrame:fn=>{tick=fn},
     console:{error:e=>errors.push(e)}});
   t.after(()=>URL.revokeObjectURL(nodes["#save"].href));
   await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(errors,[]);
-  return {nodes,lines,uploads,passes,render(){tick(16);return camera}};
+  return {nodes,lines,uploads,passes,errors,dataset:document.body.dataset,render(){tick(16);return camera}};
 }
+
+test("A late bitmap error cannot hide a newer selection or leave the previous ready marker",async t=>{
+  let rejectOld,attempt=0;
+  const decode=()=>++attempt===2?new Promise((_,reject)=>{rejectOld=reject}):Promise.resolve({close(){}});
+  const {nodes,dataset,errors}=await viewer(t,null,"",items,{decode});
+  assert.equal(dataset.ready,"a");
+  const stale=nodes.section.children[1].click();
+  assert.equal(dataset.ready,undefined);
+  await nodes.section.children[0].click();
+  rejectOld(Error("stale bitmap"));
+  await stale;
+  assert.equal(dataset.ready,"a");
+  assert.equal(nodes.canvas.hidden,false);
+  assert.equal(nodes["#still"].hidden,true);
+  assert.deepEqual(errors,[]);
+});
+
+test("Missing WebGL shows each PNG and keeps the selected GLB downloadable",async t=>{
+  const models=items.map((item,i)=>({...item,preview:"preview"+i}));
+  const {nodes,dataset}=await viewer(t,null,"",models,{webgl:false});
+  for(const [i,model] of models.entries()){
+    await nodes.section.children[i].click();
+    assert.equal(nodes["#still"].src,"data:image/png;base64,"+model.preview);
+    assert.equal(nodes["#still"].hidden,false);
+    assert.equal(nodes.canvas.hidden,true);
+    assert.equal(nodes["#pinView"].hidden,true);
+    assert.equal(nodes["#clips"].hidden,true);
+    assert.equal(nodes["#save"].download,model.id+".glb");
+    assert.equal(dataset.ready,undefined);
+  }
+});
 
 test("WebGL blends glass after opaque draws and restores depth writes on the next frame",async t=>{
   const scene=hdRecipe();

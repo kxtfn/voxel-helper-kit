@@ -67,3 +67,44 @@ test("Desktop rejects unknown IDs, paths and malformed operations without stdout
     assert.throws(()=>desktop(args,root),/desktop.mjs/);
   assert.ok(!existsSync(resolve(root,"custom output")));
 });
+
+test("Pixel picking, draft preview, save and reset share the same source keys",t=>{
+  const root=project(t);
+  const run=(...args)=>desktop(args,root);
+  const rows=run("parts","probe");
+  const key=run("pick","probe","front","256","256").trim();
+  assert.ok(key);
+  const row=rows.split("\n").find(s=>s.startsWith(key+"\t")).split("\t");
+  assert.equal(row.length,8);
+  assert.equal(run("pick","probe","front","0","0"),"\n");
+  assert.throws(()=>run("pick","probe","side","512","10"),/0\.\.511/);
+  const draft=[...row.slice(0,7),"#FF00DD"].join("\t")+"\n";
+  const frame=run("preview","probe","front");
+  const outlined=run("preview","probe","front","--selected",key);
+  assert.ok(!frame.equals(outlined));
+  assert.ok(outlined.includes(Buffer.from([215,255,63,255])));
+  const edited=desktop(["preview","probe","front","--draft"],root,draft);
+  assert.ok(!frame.equals(edited));
+  assert.equal(run("parts","probe"),rows);
+  const save=spawnSync(process.execPath,[at("tools/desktop.mjs"),"save","probe","--draft"],
+    {cwd:root,input:draft.replace("\n","\r\n"),encoding:"utf8"});
+  assert.equal(save.status,0,save.stderr);
+  const path=save.stdout.trim();
+  assert.equal(readFileSync(path,"utf8"),draft);
+  assert.ok(run("parts","probe").includes(row.join("\t")+draft.slice(key.length)));
+  assert.deepEqual(run("preview","probe","front"),edited);
+  for(const s of [draft+draft,draft.replace("#FF00DD","red"),"missing\t0\t0\t0\t1\t1\t1\t-"]){
+    assert.throws(()=>desktop(["save","probe","--draft"],root,s));
+    assert.equal(readFileSync(path,"utf8"),draft);
+  }
+  for(const cmd of ["glb","roblox","unity"]){
+    const saved=readFileSync(run(cmd,"probe").trim());
+    const fresh=readFileSync(desktop([cmd,"probe","--draft"],root,"").trim());
+    assert.ok(!saved.equals(fresh),cmd);
+    assert.equal(readFileSync(path,"utf8"),draft);
+  }
+  run("reset","probe");
+  assert.ok(!existsSync(path));
+  assert.equal(run("parts","probe"),rows);
+  assert.deepEqual(readFileSync(resolve(root,"art/probe.bbt")),readFileSync(PROBE_BBT));
+});

@@ -24,7 +24,7 @@ export function partEditor(edits=[],fail,tones,materials={}){
       const code=codeOf(line);
       return code.replace(/#[0-9a-f]{6}\b/gi,hex=>tones[hex.toUpperCase()]??hex)+line.slice(code.length);
     }).join("\n");
-    const lines=text.split("\n"),palette={};
+    const lines=text.split("\n"),palette={},occurrences=new Map();
     // Insert authored blocks before parsing, so form expansion, mirrors and picking
     // use exactly the same pipeline as the source model.
     const added=new Set();
@@ -57,9 +57,13 @@ export function partEditor(edits=[],fail,tones,materials={}){
       const tokens=code.trim().split(/\s+/);
       if(tokens[0]==="palette")for(let i=1;i<tokens.length-1;i+=2)palette[tokens[i]]=tokens[i+1];
       if(!["box","boxm",...FORMS].includes(tokens[0])){out.push(line);continue}
-      const [kind,group,name]=tokens,key=id+"/"+group+"/"+name;
+      const [kind,group,name]=tokens,baseKey=id+"/"+group+"/"+name;
       const colour=parseColour(tokens[9]);
       if(!colour){out.push(line);continue}
+      // Repeated block names are legal. Keep existing keys for first occurrences.
+      const ordinal=(occurrences.get(baseKey)??0)+1;
+      occurrences.set(baseKey,ordinal);
+      const key=ordinal===1?baseKey:baseKey+"/"+ordinal;
       const xyz=tokens.slice(3,9).map(Number);
       const tags=tokens.slice(10).map(tag=>tag.replace(/^#/,""));
       const fields=FORM_ARGS[kind]??[];

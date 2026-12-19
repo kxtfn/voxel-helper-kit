@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync,writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { PROBE_BBT,tempProject,removeProject,nearList } from "./support.mjs";
+import { KIT,PROBE_BBT,tempProject,removeProject,nearList } from "./support.mjs";
 import { loadCatalog } from "../tools/catalog.mjs";
 import { applyEvents } from "../tools/events.mjs";
 import { groupPivot } from "../tools/pose.mjs";
@@ -141,7 +141,7 @@ test("Roblox preserves joint XYZW and translation keys and rejects ambiguous or 
 });
 
 // Optional native execution: the normal Node suite needs no installed Luau runtime.
-if(process.env.VHK_LUNE) test("Lune imports RBXMX and Luau, preserves local scale and dispatches events through pauses",t=>{
+function runtimeFiles(t){
   const root=project(t),scene=loadCatalog(root).build("actor");
   scene.id="still";
   scene.clips.push({...scene.clips[0],name:"Loop",loop:true});
@@ -153,7 +153,57 @@ if(process.env.VHK_LUNE) test("Lune imports RBXMX and Luau, preserves local scal
   for(const [i,shape] of ["wedge","corner","cylinder"].entries())scene.restBoxes[i].shape=shape;
   // At scale 1.25, rounding all three components in Lune exceeds 1e-5 in Euclidean distance.
   scene.restBoxes[0].size=[.0925,.0925,.0925];
-  for(const [ext,bytes] of Object.entries(robloxFiles(scene,root)))writeFileSync(root+"/probe"+ext,bytes);
+  return {root,files:robloxFiles(scene,root)};
+}
+
+if(process.env.VHK_STUDIO_MCP) test("Roblox Studio imports both formats with native shapes, quaternion clips and LOD",async t=>{
+  const {withStudio}=await import("./roblox_studio.mjs");
+  const {files}=runtimeFiles(t);
+  const reports=await withStudio(check=>check(files));
+  assert.equal(reports.length,2);
+  for(const report of reports){
+    assert.equal(report.id,"still");
+    assert.equal(report.clips,3);
+    assert.equal(report.steps,180);
+    assert.equal(report.quaternions,1);
+    assert.ok(report.lodBlocks>0);
+    for(const shape of ["box","corner","wedge","cylinder"])assert.ok(report.shapes[shape]>0,shape);
+  }
+});
+
+if(process.env.VHK_STUDIO_MCP && process.env.VHK_STUDIO_CATALOG==="1")
+test("Roblox Studio imports each catalog entry as RBXMX and Luau outside the DataModel",async t=>{
+  const {withStudio}=await import("./roblox_studio.mjs");
+  const {partEditor}=await import("../tools/parts.mjs");
+  const edit=partEditor([],msg=>{throw Error(msg)});
+  const catalog=loadCatalog(KIT,edit.transform,edit.trace);
+  const totals={imports:0,blocks:0,clips:0,steps:0,lod:0};
+  await withStudio(async check=>{
+    for(const id of catalog.ids){
+      try{
+        const scene=catalog.build(id);
+        const files=robloxFiles(scene,KIT,edit.finish().parts);
+        const reports=await check(files);
+        const stable=reports.map(({buildMs,...values})=>values);
+        assert.deepEqual(stable[0],stable[1]);
+        for(const report of reports){
+          assert.equal(report.id,id);
+          assert.equal(report.blocks,scene.restBoxes.length);
+          totals.imports++;
+          if(report.lodBlocks)totals.lod++;
+          for(const key of ["blocks","clips","steps"])totals[key]+=report[key];
+        }
+      }catch(e){throw Error(id+": "+e.message,{cause:e})}
+    }
+  });
+  assert.ok(catalog.ids.length);
+  assert.equal(totals.imports,catalog.ids.length*2);
+  t.diagnostic(JSON.stringify(totals));
+});
+
+if(process.env.VHK_LUNE) test("Lune imports RBXMX and Luau, preserves local scale and dispatches events through pauses",t=>{
+  const {root,files}=runtimeFiles(t);
+  for(const [ext,bytes] of Object.entries(files))writeFileSync(root+"/probe"+ext,bytes);
   const result=spawnSync(process.env.VHK_LUNE,["run","-"],{
     cwd:root,input:readFileSync(new URL("./roblox_runtime.luau",import.meta.url)),encoding:"utf8",timeout:20000
   });

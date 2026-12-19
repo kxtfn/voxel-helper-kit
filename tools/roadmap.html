@@ -43,7 +43,7 @@ node tools/quality.mjs citadel</pre></div></section>
 </details>
 <section id="plan"><small>Voxel Helper Studio · 1.0</small><h2>Готовность инструмента к выпуску</h2>
 <p id="focus">Приоритет версии 1.0 — редактирование, проверка и воспроизводимый экспорт пользовательских проектов. Примеры используются только для проверки функций. Пункты со статусом «Запланировано» отложены до следующей версии.</p>
-<div class="tools"><input type="search" aria-label="Поиск по плану" placeholder="Например, броня или Roblox" id="query"><select id="state" aria-label="Статус"><option value="">Все статусы</option><option>В работе</option><option>Проверить</option><option>Запланировано</option></select><button id="expand">Раскрыть всё</button><button id="print">Печать / PDF</button></div><div id="count" role="status"></div><div id="groups"></div></section></main>
+<div class="tools"><input type="search" aria-label="Поиск по плану" placeholder="Например, броня или Roblox" id="query"><select id="state" aria-label="Статус"><option value="">Все статусы</option><option>Проверено</option><option>В работе</option><option>Проверить</option><option>Запланировано</option></select><button id="expand">Раскрыть всё</button><button id="print">Печать / PDF</button></div><div id="count" role="status"></div><div id="groups"></div></section></main>
 <footer><span>Voxel Helper · План отражает текущую сборку. Сроки и проценты готовности не оценивались.</span><a href="#top">Наверх ↑</a></footer>
 <script>
 "use strict";
@@ -125,7 +125,7 @@ for(const [name,items] of data.stages){
     add(head,"span",state,"badge "+(state==="Проверить"?"verify":state==="Запланировано"?"later":""));
     const body=add(row,"div","","content"),left=add(body,"div"),right=add(body,"div");
     add(left,"b","Уже есть");add(left,"p",done);add(left,"p",deps==="—"?"Нет зависимостей":"Зависит от "+deps);
-    add(right,"b","Сделать");const ul=add(right,"ul");
+    add(right,"b","Проверки и ограничения");const ul=add(right,"ul");
     for(const task of tasks.split("|"))add(ul,"li",task);
     const accept=add(body,"div","","accept");add(accept,"b","Критерий готовности");accept.append(goal);
     rows.push({row,group,state,text:(name+" "+entry.join(" ")).toLowerCase()});

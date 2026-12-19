@@ -86,6 +86,9 @@ export async function verifyRelease(cfgOrPath,send=callEditor){
   if(!(report.wardrobeChecks>0))missing.push("animated wardrobe swap");
   if(!(report.fitChecks>0&&report.fitChecks===report.wardrobeChecks))missing.push("BoxCollider fitting");
   if(!(report.alphaChecks>0))missing.push("particle transparency");
+  if(!(Number.isSafeInteger(report.overlapChecks)&&report.overlapChecks>0&&
+       report.overlapChecks===report.animatedEffects&&report.overlapChecks===report.alphaChecks))
+    missing.push("particle overlap and blend order (bridge 8+)");
   if(!(report.clips>0))missing.push("animation clips");
   if(!(Number.isSafeInteger(report.lodLevels)&&report.lodLevels>=2&&report.lodLevels%2===0))missing.push("LOD pair");
   const visible=(pixels,n)=>Array.isArray(pixels)&&pixels.length===n&&pixels.every(p=>Number.isSafeInteger(p)&&p>0);

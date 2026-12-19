@@ -233,7 +233,7 @@ export function renderTriangles(tris, view, opts = {}) {
 // poly = { world: convex polygon [[x,y,z]…], n: outward normal, rgb, neon, transparency, id: face id,
 //          shade?(attr, litColour, light) -> [r,g,b] with attrs: one value per vertex (interpolated per pixel) }
 // footprint: world points whose bounding rectangle on the ground gets the shadow
-function rasterize(polys, footprint, view, { width, height, background = DEFAULT_BACKGROUND, shadow = true, edges = true, bloom = false } = {}) {
+function rasterize(polys, footprint, view, { width, height, background = DEFAULT_BACKGROUND, shadow = true, edges = true, bloom = false, pick, outlineFaces } = {}) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) throw new Error(`render: bad size ${width}x${height}`);
   const W = width * SS, H = height * SS, N = W * H;
   const cam = camera(view, W, H);
@@ -280,9 +280,14 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
     const a = poly.attrs;
     for (let k = 1; k + 1 < p.length; k++){
       const attrs=shade&&[a[0],a[k],a[k+1]];
-      if(t>0)glass.push({vertices:[p[0],p[k],p[k+1]],fc,id,shade,attrs,t});
+      if(t>0&&!pick)glass.push({vertices:[p[0],p[k],p[k+1]],fc,id,shade,attrs,t});
       else fillTriangle(p[0], p[k], p[k + 1], fc, id, W, H, color, depth, ids, shade, attrs, poly.additive);
     }
+  }
+  // Picking uses the nearest non-invisible face, including translucent surfaces.
+  if(pick){
+    const [x,y]=pick.map(v=>Math.floor((v+.5)*SS));
+    return {face:ids[y*W+x]};
   }
   if(glass.length)blendGlass(glass,W,H,color,depth,ids);
 
@@ -328,6 +333,18 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
     rgba[o] = Math.round(r / k); rgba[o + 1] = Math.round(g / k); rgba[o + 2] = Math.round(b / k); rgba[o + 3] = 255;
   }
   if (glow) addGlow(rgba, glow, width, height);
+  if(outlineFaces?.size){
+    // Reuse the depth buffer after shading so glass selection matches picking.
+    for(const g of glass)fillTriangle(...g.vertices,g.fc,g.id,W,H,color,depth,ids);
+    const mask=new Uint8Array(width*height);
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)
+      mask[y*width+x]=outlineFaces.has(ids[(y*SS+(SS>>1))*W+x*SS+(SS>>1)]);
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const i=y*width+x;
+      if(mask[i]&&(!x||!y||x===width-1||y===height-1||!mask[i-1]||!mask[i+1]||!mask[i-width]||!mask[i+width]))
+        rgba.set([63,255,215,255],i*4);
+    }
+  }
   return { width, height, rgba };
 }
 
