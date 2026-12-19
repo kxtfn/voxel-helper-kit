@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {mkdirSync,writeFileSync,readFileSync,readdirSync} from "node:fs";
 import {join} from "node:path";
-import {tempProject,removeProject} from "./support.mjs";
+import {tempProject,removeProject,runIn} from "./support.mjs";
 import {checkProject,respond,verifyUnity,verifyRelease} from "../tools/unity_mcp.mjs";
 
 test("Unity release requires coverage even when individual assets import successfully",async()=>{
   const run=changes=>verifyRelease(null,async name=>({
-    connected:true,project:"check",bridge:"6",poolChecks:1,lodPixels:[281,233],playing:name==="unity_playtest",models:2,meshes:4,
+    connected:true,project:"check",bridge:"7",poolChecks:1,lodPixels:[281,233],autoLodPixels:[250,70,250],
+    playing:name==="unity_playtest",models:2,meshes:4,
     importChecks:2,wardrobeChecks:1,fitChecks:1,alphaChecks:2,rejectedInputs:4,
     clips:2,effects:2,lodLevels:2,animatedEffects:1,eventsReceived:6,bursts:6,...changes
   }));
@@ -22,6 +23,11 @@ test("Unity release requires coverage even when individual assets import success
   await assert.rejects(run({importChecks:1,wardrobeChecks:0,alphaChecks:0}),/import settings.*wardrobe.*transparency/);
   for(const lodPixels of [undefined,[],[123],[123,0]])
     await assert.rejects(run({lodPixels}),/rendered LOD/);
+  for(const autoLodPixels of [undefined,[],[230,56],[230,0,230],[230,56,-1]])
+    await assert.rejects(run({autoLodPixels}),/automatic LOD/);
+  const pairs={lodLevels:4,lodPixels:[213,140,51,80]};
+  await assert.rejects(run(pairs),/automatic LOD/);
+  await run({...pairs,autoLodPixels:[200,40,200,60,10,60]});
 });
 
 test("Unity check compares imports and catches delayed errors without touching a running scene",async()=>{
@@ -33,11 +39,23 @@ test("Unity check compares imports and catches delayed errors without touching a
   assert.equal((await verifyUnity(null,fake)).returnedToEditMode,true);
   assert.deepEqual(calls,["unity_status","unity_validate","unity_playtest","unity_status","unity_errors"]);
   await assert.rejects(verifyUnity(null,async()=>({connected:true,playing:true})),/already playing/);
+  calls.length=0;
   await assert.rejects(verifyUnity(null,async name=>({...await fake(name),clips:name==="unity_playtest"?2:3})),/counts/);
+  assert.deepEqual(calls.slice(-2),["unity_status","unity_errors"]);
   await assert.rejects(verifyUnity(null,async name=>({...await fake(name),errors:name==="unity_errors"?["late failure"]:[]})),/late failure/);
 });
 
 const rpc=(method,params)=>({jsonrpc:"2.0",id:1,method,params});
+test("Unity command line tools use the active project instead of the kit's Editor",t=>{
+  const root=tempProject("unity-cli");
+  t.after(()=>removeProject(root));
+  const status=runIn(root,"unity_mcp.mjs","unity_status");
+  assert.equal(status.status,1);
+  assert.equal(JSON.parse(status.stdout).project,checkProject(root));
+  const result=runIn(root,"unity_performance.mjs");
+  assert.equal(result.status,1);
+  assert.ok(result.stderr.includes(checkProject(root)),result.stderr);
+});
 test("Unity retries interrupted entry once after checking exit and logs",async()=>{
   const calls=[];
   let interrupted=true;
@@ -76,8 +94,11 @@ test("Unity MCP handles offline projects and separates concurrent Editor replies
   for(const file of readdirSync(dir).filter(f=>f.endsWith(".request")).reverse()){
     const request=JSON.parse(readFileSync(join(dir,file)));
     assert.ok(names.includes(request.name));
-    writeFileSync(join(dir,file.replace(".request",".reply")),JSON.stringify({name:request.name}));
+    const errors=request.name==="unity_errors"?["late failure"]:[];
+    writeFileSync(join(dir,file.replace(".request",".reply")),JSON.stringify({name:request.name,errors}));
   }
-  assert.deepEqual((await Promise.all(pending)).map(r=>read(r).name),names);
+  const responses=await Promise.all(pending);
+  assert.deepEqual(responses.map(r=>read(r).name),names);
+  assert.deepEqual(responses.map(r=>r.result.isError),[false,true,false,false,false]);
   assert.deepEqual(readdirSync(dir),["heartbeat"]);
 });

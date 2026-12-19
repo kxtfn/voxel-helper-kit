@@ -18,11 +18,12 @@ static class VhkBridge
         public string editor = Application.unityVersion, error = "";
         public bool playing = EditorApplication.isPlaying;
         public int models, effects, meshes, clips, lodLevels, eventsReceived, bursts, animatedEffects;
-        public string bridge = "6";
+        public string bridge = "7";
         public string pipeline = GraphicsSettings.currentRenderPipeline
             ? GraphicsSettings.currentRenderPipeline.GetType().Name : "Built-in";
         public int poolChecks, wardrobeChecks, fitChecks, importChecks, alphaChecks, rejectedInputs;
         public List<int> lodPixels = new List<int>();
+        public List<int> autoLodPixels = new List<int>();
         public List<string> errors = new List<string>();
     }
     const string Key = "VhkBridge.active";
@@ -155,8 +156,8 @@ static class VhkBridge
         if (report.models == 0 || report.meshes == 0) report.errors.Add("No imported model geometry");
         if (report.errors.Count > 0) report.error = "Import or playback validation failed";
     }
-    // Capture only the test instance. The other level must disappear under ForceLOD.
-    static int Capture(int index,Bounds bounds,string path,Renderer effect=null)
+    // Capture the active and inactive layers separately. Both must match the selected level.
+    static void Capture(Bounds bounds,string path,List<int> counts=null,int forced=-1,LODGroup automatic=null,Renderer effect=null)
     {
         const int size=384;
         var rig=new GameObject("Vhk render check");
@@ -191,28 +192,59 @@ static class VhkBridge
                 image.ReadPixels(new Rect(0,0,size,size),0,0);
                 return image.GetPixels32();
             }
-            var background=Draw(0)[0];
-            bool Visible(Color32 c)=>Math.Abs(c.r-background.r)+Math.Abs(c.g-background.g)+Math.Abs(c.b-background.b)>6;
+            // Compare against a full empty frame, including spatially varying background processing.
+            int Visible(int mask, Color32[] background)
+            {
+                var pixels=Draw(mask);
+                int count=0;
+                for(int i=0;i<pixels.Length;i++)
+                {
+                    var a=pixels[i];
+                    var b=background[i];
+                    if (Math.Abs(a.r-b.r)+Math.Abs(a.g-b.g)+Math.Abs(a.b-b.b)>6) count++;
+                }
+                return count;
+            }
             if (effect)
             {
                 var tint=new MaterialPropertyBlock();
                 int mask=1<<effect.gameObject.layer;
+                var background=Draw(0);
                 tint.SetColor("_Tint",new Color(1,1,1,0));
                 effect.SetPropertyBlock(tint);
-                if (Draw(mask).Any(Visible)) throw new InvalidDataException(path+": zero alpha remains visible");
+                if (Visible(mask,background)!=0) throw new InvalidDataException(path+": zero alpha remains visible");
                 tint.SetColor("_Tint",Color.white);
                 effect.SetPropertyBlock(tint);
-                int visible=Draw(mask).Count(Visible);
+                int visible=Visible(mask,background);
                 if (visible==0) throw new InvalidDataException(path+": effect not visible at full alpha");
-                return visible;
+                return;
             }
-            if (Draw(1<<(31-index)).Any(Visible))
-                throw new InvalidDataException(path+": inactive LOD visible at level "+index);
-            var pixels=Draw(1<<(30+index));
-            int count=pixels.Count(Visible);
-            File.WriteAllBytes(Path.Combine(Dir,AssetDatabase.AssetPathToGUID(path)+"-lod"+index+".png"),image.EncodeToPNG());
-            if (count==0) throw new InvalidDataException(path+": blank LOD "+index);
-            return count;
+            void Level(int index)
+            {
+                var background=Draw(0);
+                int hidden=Visible(1<<(31-index),background);
+                int visible=Visible(1<<(30+index),background);
+                if (hidden!=0 || visible==0)
+                    throw new InvalidDataException(path+(automatic?": automatic":": forced")+" LOD "+index+
+                        " activePixels="+visible+" inactivePixels="+hidden+" orthographicSize="+camera.orthographicSize+
+                        " bias="+QualitySettings.lodBias+" frame="+Time.frameCount);
+                if (!automatic)
+                    File.WriteAllBytes(Path.Combine(Dir,AssetDatabase.AssetPathToGUID(path)+"-lod"+index+".png"),image.EncodeToPNG());
+                counts.Add(visible);
+            }
+            if (!automatic) { Level(forced); return; }
+            // Move the same orthographic camera across the configured screen-height threshold in both directions.
+            var scale=automatic.transform.lossyScale;
+            float worldSize=automatic.size*Mathf.Max(Mathf.Abs(scale.x),Mathf.Abs(scale.y),Mathf.Abs(scale.z));
+            float threshold=automatic.GetLODs()[0].screenRelativeTransitionHeight;
+            float halfHeight=worldSize*QualitySettings.lodBias/(2*threshold);
+            if (!(halfHeight>0) || float.IsInfinity(halfHeight))
+                throw new InvalidDataException(path+": invalid LOD transition size");
+            foreach (int index in new[]{0,1,0})
+            {
+                camera.orthographicSize=halfHeight*(index==0?.8f:1.2f);
+                Level(index);
+            }
         }
         finally
         {
@@ -373,6 +405,15 @@ static class VhkBridge
     }
     static IEnumerable<int> Exercise(Report report)
     {
+        for (int i=0;i<SceneManager.sceneCount;i++)
+        {
+            var scene=SceneManager.GetSceneAt(i);
+            if (!scene.isLoaded) continue;
+            foreach (var obj in scene.GetRootGameObjects())
+                foreach (var renderer in obj.GetComponentsInChildren<Renderer>())
+                    if (renderer.enabled && renderer.gameObject.layer>=30)
+                        throw new InvalidDataException(renderer.name+": occupied test layer "+renderer.gameObject.layer);
+        }
         CheckRejections(report);
         var paths = AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith("Assets/")).ToArray();
         foreach (var path in paths.Where(p => p.EndsWith(".lod1.vhkscene")))
@@ -409,11 +450,15 @@ static class VhkBridge
                         report.errors.Add(path+": invalid LOD "+i);
                     else
                     {
-                        report.lodPixels.Add(Capture(i,bounds,path));
+                        Capture(bounds,path,report.lodPixels,forced:i);
                         report.lodLevels++;
                     }
                 }
                 lod.ForceLOD(-1);
+                stage=path+" automatic LOD";
+                int resetFrame=Time.frameCount;
+                while (Time.frameCount==resetFrame) yield return 0;
+                Capture(bounds,path,report.autoLodPixels,automatic:lod);
                 stage=path+" animated swap";
                 if (CheckWardrobe(root,source,lod,path,report)) report.wardrobeChecks++;
             }
@@ -440,7 +485,7 @@ static class VhkBridge
                     test.gameObject.layer=30;
                     filter.sharedMesh=test.frames.OrderByDescending(m=>m.vertexCount).First();
                     var renderer=test.GetComponent<MeshRenderer>();
-                    Capture(0,renderer.bounds,path,renderer);
+                    Capture(renderer.bounds,path,effect:renderer);
                     report.alphaChecks++;
                 }
             }

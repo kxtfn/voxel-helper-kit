@@ -72,10 +72,10 @@ export async function verifyUnity(cfgOrPath,send=callEditor){
     await waitForEdit();
     play=await invoke("unity_playtest");
   }
+  await waitForEdit();
   if(!play.playing||!imported.models||!imported.meshes||
     ["models","effects","meshes","clips"].some(key=>imported[key]!==play[key]))
     throw Error("Unity import and Play Mode counts do not match");
-  await waitForEdit();
   return {...play,returnedToEditMode:true};
 }
 export async function verifyRelease(cfgOrPath,send=callEditor){
@@ -87,9 +87,10 @@ export async function verifyRelease(cfgOrPath,send=callEditor){
   if(!(report.fitChecks>0&&report.fitChecks===report.wardrobeChecks))missing.push("BoxCollider fitting");
   if(!(report.alphaChecks>0))missing.push("particle transparency");
   if(!(report.clips>0))missing.push("animation clips");
-  if(!(report.lodLevels>=2))missing.push("LOD pair");
-  if(!Array.isArray(report.lodPixels)||report.lodPixels.length!==report.lodLevels||
-    report.lodPixels.some(n=>!Number.isInteger(n)||n<=0))missing.push("rendered LOD frames (bridge 4+)");
+  if(!(Number.isSafeInteger(report.lodLevels)&&report.lodLevels>=2&&report.lodLevels%2===0))missing.push("LOD pair");
+  const visible=(pixels,n)=>Array.isArray(pixels)&&pixels.length===n&&pixels.every(p=>Number.isSafeInteger(p)&&p>0);
+  if(!visible(report.lodPixels,report.lodLevels))missing.push("rendered LOD frames (bridge 4+)");
+  if(!visible(report.autoLodPixels,report.lodLevels/2*3))missing.push("automatic LOD transitions (bridge 7+)");
   if(!(report.animatedEffects>0))missing.push("animated effect");
   if(!(report.poolChecks>0))missing.push("effect pool and light budget (bridge 5+)");
   if(!(report.eventsReceived>=3 && report.eventsReceived%3===0))missing.push("events at all three speeds");
@@ -116,11 +117,11 @@ export async function respond(message,cfgOrPath){
   try{
     const result=await callEditor(params.name,cfgOrPath);
     return ok({content:[{type:"text",text:JSON.stringify(result)}],
-      isError:!!result.error||(!result.connected&&params.name!=="unity_status")});
+      isError:!!result.error||!!result.errors?.length||(!result.connected&&params.name!=="unity_status")});
   }catch(e){return ok({isError:true,content:[{type:"text",text:e.message}]})}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const cfg=fileURLToPath(new URL("../",import.meta.url));
+  const cfg=configOf();
   if(process.argv[2]){
     try{
       const result=process.argv[2]==="--release"?await verifyRelease(cfg):

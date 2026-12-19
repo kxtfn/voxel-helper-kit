@@ -50,6 +50,6 @@ export async function benchmarkUnity(cfgOrPath) {
 }
 
 if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  try { console.log(JSON.stringify(await benchmarkUnity(fileURLToPath(new URL("../",import.meta.url))),null,2)); }
+  try { console.log(JSON.stringify(await benchmarkUnity(),null,2)); }
   catch(error) { console.error(error.message); process.exitCode=1; }
 }
