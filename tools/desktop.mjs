@@ -1,4 +1,4 @@
-// The native client reads a single UTF-8 response or a top-down Win32 DIB on stdout.
+// The native client reads UTF-8, top-down Win32 pixels or pixels followed by a VSP1 mesh.
 import {mkdirSync, readFileSync, renameSync, rmSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -6,17 +6,39 @@ import {configOf} from "./config.mjs";
 import {assetFiles, loadCatalog} from "./catalog.mjs";
 import {partEditor} from "./parts.mjs";
 import {robloxFiles} from "./roblox.mjs";
-import {viewFor} from "./art_preview.mjs";
+import {desktopCamera,desktopBounds,parseView} from "./desktop_camera.mjs";
+import {faceLight,renderTriangles} from "./voxel_render.mjs";
 import {buildMesh} from "./scene.mjs";
 import {movingBoxes} from "./orbit.mjs";
-import {studioFrame} from "./studio.mjs";
+import {studioPolygons} from "./studio.mjs";
 import {applyDesktopAnimation} from "./desktop_animation.mjs";
 import {previewMaterials} from "./desktop_material.mjs";
 
-const views = {front:"front", side:"side", iso:"34", back:"rear"};
 const extensions = {glb:".glb", unity:".vhkscene", roblox:".rbxmx"};
 
-function preview(scene, view, parts, edited, {pick,selected,time,frames}) {
+// A compact posed mesh lets the native window orbit without spawning a process per mouse move.
+function spinMesh(polygons,camera){
+  const count=polygons.reduce((n,f)=>n+f.p.length-2,0);
+  const bytes=Buffer.alloc(24+40*count);
+  bytes.write("VSP1");
+  let at=4;
+  for(const v of [...camera.target,camera.distance,50])at=bytes.writeFloatLE(v,at);
+  for(const {p,n,texture,uv,neon,opacity} of polygons){
+    const {width,height,rgba}=texture;
+    const center=(axis,size)=>Math.max(0,Math.min(size-1,
+      Math.floor(uv.reduce((s,v)=>s+v[axis],0)*size/uv.length)));
+    const offset=4*(center(1,height)*width+center(0,width));
+    const light=texture.lit?1:faceLight(n,neon);
+    for(let i=1;i<p.length-1;i++){
+      for(const point of [p[0],p[i],p[i+1]])for(const v of point)at=bytes.writeFloatLE(v,at);
+      for(let j=0;j<3;j++)bytes[at++]=Math.min(255,Math.round(rgba[offset+j]*light));
+      bytes[at++]=Math.round(255*(opacity??1));
+    }
+  }
+  return bytes;
+}
+
+function preview(scene, view, parts, edited, {pick,selected,time,frames,interactive}) {
   const name=time?.[0]??frames?.[0];
   const clip=scene.clips?.find(c=>c.name===name)??(!scene.clips&&scene.motion?.length&&
     (scene.clipName??"Orbit")===name?{motion:scene.motion,loop:true}:null);
@@ -25,17 +47,24 @@ function preview(scene, view, parts, edited, {pick,selected,time,frames}) {
   const seconds=Number(time?.[1]??0);
   if(time&&(!time[1].trim()||!Number.isFinite(seconds)||seconds<0||seconds>duration+1e-6))
     throw Error(name+": expected time between 0 and "+duration+" seconds");
-  const camera = viewFor(scene.restBoxes, views[view]);
+  const pose=clip?{...scene,motion:clip.motion}:scene;
+  const animated=clip||scene.clipName;
+  const bounds=desktopBounds(animated?pose:{restBoxes:scene.restBoxes});
+  const camera=desktopCamera(scene.restBoxes,view,bounds);
   const mesh=buildMesh(scene);
   if(edited.size)previewMaterials(scene,mesh,edited,camera);
   const outlineFaces=new Set();
   if(selected)mesh.faces.forEach(({box},i)=>{
     if(parts[scene.restBoxes[box].pick?.part]?.key===selected)outlineFaces.add(i);
   });
-  const pose=clip?{...scene,motion:clip.motion}:scene;
-  const draw=t=>studioFrame(mesh, scene.restBoxes, clip||scene.clipName?movingBoxes(pose,t):scene.restBoxes, camera, {
-    width:512, height:512, background:"#161c26", edges:false, shadow:false, pick, outlineFaces,
-  });
+  let geometry;
+  const draw=t=>{
+    const polygons=studioPolygons(mesh,scene.restBoxes,animated?movingBoxes(pose,t):scene.restBoxes);
+    if(interactive)geometry=spinMesh(polygons,camera);
+    return renderTriangles(polygons,camera,{
+      width:512,height:512,background:"#161c26",edges:false,shadow:false,bloom:true,pick,outlineFaces,
+    });
+  };
   if(frames){
     const count=Number(frames[1]),stride=512*512*4;
     const buffer=Buffer.alloc(count*stride);
@@ -45,7 +74,7 @@ function preview(scene, view, parts, edited, {pick,selected,time,frames}) {
   }
   const {rgba,face}=draw(time?Math.min(seconds,duration):0);
   if(pick) return (parts[scene.restBoxes[mesh.faces[face]?.box]?.pick?.part]?.key??"")+"\n";
-  return bgra(rgba);
+  return interactive?Buffer.concat([bgra(rgba),geometry]):bgra(rgba);
 }
 
 function bgra(rgba){
@@ -106,6 +135,8 @@ export function desktop(argv, cfgOrPath, input="") {
   const cfg = configOf(cfgOrPath);
   const draft=argv.at(-1)==="--draft";
   const args=draft?argv.slice(0,-1):argv.slice();
+  const interactive=args[0]==="interactive";
+  if(interactive)args[0]="preview";
   const selected=args[0]==="preview"&&args.length>=5&&args.at(-2)==="--selected"?args.splice(-2)[1]:undefined;
   const timeAt=args[0]==="preview"?3:args[0]==="pick"?5:null;
   const time=timeAt&&args.length===timeAt+3&&args[timeAt]==="--time"?args.splice(timeAt).slice(1):undefined;
@@ -113,10 +144,11 @@ export function desktop(argv, cfgOrPath, input="") {
   if (command==="list" && argv.length===1)
     return loadCatalog(cfg).ids.map(key=>key+"\n").join("");
   const pick=command==="pick",frames=command==="frames",isPreview=command==="preview"||pick||frames;
-  if ((isPreview ? args.length!==(pick||frames?5:3)||!Object.hasOwn(views,view)
+  if ((isPreview ? args.length!==(pick||frames?5:3)
                 : args.length!==2||!(Object.hasOwn(extensions,command)||["save","reset","parts"].includes(command)))||
       (command==="save"&&!draft)||(draft&&["parts","reset"].includes(command)))
-    throw Error("desktop.mjs: list | parts|reset ID | save ID --draft | preview ID VIEW [--time CLIP SECONDS] [--selected KEY] | pick ID VIEW X Y [--time CLIP SECONDS] | frames ID VIEW CLIP COUNT | glb|unity|roblox ID [--draft]");
+    throw Error("desktop.mjs: list | parts|reset ID | save ID --draft | preview|interactive ID VIEW [--time CLIP SECONDS] [--selected KEY] | pick ID VIEW X Y [--time CLIP SECONDS] | frames ID VIEW CLIP COUNT | glb|unity|roblox ID [--draft]");
+  if(isPreview)parseView(view);
   if(frames&&(!/^\d+$/.test(y)||Number(y)<2||Number(y)>32))throw Error(id+": expected 2..32 frames");
   if(pick&&[x,y].some(v=>!/^\d+$/.test(v)||Number(v)>511))throw Error(id+": expected pixel coordinates 0..511");
   const folder = resolve(cfg.paths.export,"desktop");
@@ -136,7 +168,7 @@ export function desktop(argv, cfgOrPath, input="") {
   if (isPreview){
     const edited=new Set();
     parts.forEach(({key},i)=>{if(finishes.has(key))edited.add(i)});
-    return preview(scene,view,parts,edited,{pick:pick?[Number(x),Number(y)]:undefined,selected,time,frames:frames?[x,y]:undefined});
+    return preview(scene,view,parts,edited,{pick:pick?[Number(x),Number(y)]:undefined,selected,time,frames:frames?[x,y]:undefined,interactive});
   }
   if(command==="parts"||command==="save"){
     let rows="",saved="";

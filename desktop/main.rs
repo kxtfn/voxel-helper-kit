@@ -1,8 +1,11 @@
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 // Win32 desktop client. No HTML renderer, network service or external crates.
+mod camera;
 mod draft;
 mod material;
+mod spin;
 mod timeline;
+use camera::{over_model, Drag, View};
 use draft::Draft;
 use std::{
     cell::RefCell,
@@ -122,6 +125,10 @@ extern "system" {
     fn SetTimer(hwnd: H, id: usize, ms: u32, cb: usize) -> usize;
     fn InvalidateRect(hwnd: H, rect: usize, erase: i32) -> i32;
     fn GetClientRect(hwnd: H, rect: *mut Rect) -> i32;
+    fn ScreenToClient(hwnd: H, point: *mut [i32; 2]) -> i32;
+    fn SetCapture(hwnd: H) -> H;
+    fn GetCapture() -> H;
+    fn ReleaseCapture() -> i32;
     fn BeginPaint(hwnd: H, ps: *mut [usize; 16]) -> H;
     fn EndPaint(hwnd: H, ps: *const [usize; 16]) -> i32;
     fn FillRect(dc: H, r: *const Rect, b: H) -> i32;
@@ -307,7 +314,7 @@ fn node(args: &[&str], draft: Option<&str>) -> Result<Vec<u8>, String> {
     if let Some(Err(e)) = sent {
         return Err(format!("Node.js: {e}"));
     }
-    if args[0] == "preview" && out.stdout.len() != PIXELS {
+    if args[0] == "interactive" && out.stdout.len() < PIXELS {
         return Err("Некорректный размер кадра".into());
     }
     Ok(out.stdout)
@@ -318,9 +325,9 @@ type ClipTime = Option<(String, f64)>;
 enum Task {
     List,
     Parts(String),
-    Preview(String, usize, String, String, ClipTime),
-    Pick(String, usize, i32, i32, String, ClipTime),
-    Frames(String, usize, String, String, usize),
+    Preview(String, View, String, String, ClipTime),
+    Pick(String, View, i32, i32, String, ClipTime),
+    Frames(String, View, String, String, usize),
     Save(String, String),
     Export(String, usize, String),
 }
@@ -330,7 +337,8 @@ impl Task {
             Self::List => node(&["list"], None),
             Self::Parts(id) => node(&["parts", id], None),
             Self::Preview(id, v, d, key, time) => {
-                let mut args = vec!["preview", id.as_str(), VIEWS[*v]];
+                let view = v.arg();
+                let mut args = vec!["interactive", id.as_str(), &view];
                 let seconds;
                 if let Some((clip, t)) = time {
                     seconds = t.to_string();
@@ -343,7 +351,8 @@ impl Task {
             }
             Self::Pick(id, v, x, y, d, time) => {
                 let (x, y) = (x.to_string(), y.to_string());
-                let mut args = vec!["pick", id.as_str(), VIEWS[*v], &x, &y];
+                let view = v.arg();
+                let mut args = vec!["pick", id.as_str(), &view, &x, &y];
                 let seconds;
                 if let Some((clip, t)) = time {
                     seconds = t.to_string();
@@ -352,10 +361,7 @@ impl Task {
                 node(&args, Some(d))
             }
             Self::Frames(id, v, d, clip, count) => {
-                let data = node(
-                    &["frames", id, VIEWS[*v], clip, &count.to_string()],
-                    Some(d),
-                )?;
+                let data = node(&["frames", id, &v.arg(), clip, &count.to_string()], Some(d))?;
                 if data.len() != PIXELS * count {
                     return Err(format!("{clip}: неверный размер кадров"));
                 }
@@ -373,7 +379,10 @@ struct App {
     filter: String,
     selected: usize,
     offset: usize,
-    view: usize,
+    view: View,
+    mesh: Option<spin::Mesh>,
+    drag: Option<Drag>,
+    wheel_time: Option<Instant>,
     frame: Vec<u8>,
     panel: Panel,
     frames: Option<(Task, Vec<u8>)>,
@@ -387,6 +396,59 @@ struct App {
     path: String,
 }
 impl App {
+    fn quick_frame(&mut self) {
+        if let Some(mesh) = &self.mesh {
+            self.frame = mesh.render(self.view.yaw, self.view.pitch, self.view.zoom);
+        }
+    }
+    fn set_view(&mut self, view: View) {
+        self.pause();
+        self.view = view;
+        self.frames = None;
+        self.pending = self.doc().is_some() || self.pending;
+        self.status.clear();
+        self.error = false;
+        self.path.clear();
+        self.quick_frame();
+    }
+    fn begin_orbit(&mut self, x: i32, y: i32) -> bool {
+        if !over_model(x, y) || self.busy() || self.frame.is_empty() || self.doc().is_none() {
+            return false;
+        }
+        self.pause();
+        self.drag = Some(Drag::new((x, y), self.view));
+        true
+    }
+    fn move_orbit(&mut self, x: i32, y: i32) -> bool {
+        let Some(view) = self.drag.as_mut().and_then(|d| d.orbit(x, y)) else {
+            return false;
+        };
+        if view == self.view {
+            return false;
+        }
+        self.set_view(view);
+        true
+    }
+    fn end_orbit(&mut self, click: bool) {
+        if let Some(drag) = self.drag.take() {
+            if !drag.moved && click {
+                self.click(drag.start.0, drag.start.1)
+            }
+        }
+    }
+    fn wheel(&mut self, x: i32, y: i32, delta: i32) {
+        if self.drag.is_some() || delta == 0 {
+            return;
+        }
+        if over_model(x, y) {
+            if !self.busy() && self.doc().is_some() {
+                self.set_view(self.view.zoomed(delta));
+                self.wheel_time = Some(Instant::now());
+            }
+        } else if (0..280).contains(&x) && (0..HEIGHT).contains(&y) {
+            self.scroll(if delta > 0 { -4 } else { 4 });
+        }
+    }
     fn pause(&mut self) {
         self.last_tick = None;
         if let Some(d) = self.doc_mut() {
@@ -427,6 +489,7 @@ impl App {
         let intervals = if looping { *count } else { count - 1 };
         let k = ((time / length * intervals as f64).round() as usize).min(intervals);
         let offset = k % count * PIXELS;
+        self.mesh = None;
         self.frame.clear();
         self.frame
             .extend_from_slice(&frames[offset..offset + PIXELS]);
@@ -544,6 +607,12 @@ impl App {
     fn select(&mut self, n: usize) {
         self.pause();
         self.frames = None;
+        self.mesh = None;
+        self.drag = None;
+        self.wheel_time = None;
+        if self.selected != n {
+            self.view.zoom = 1.;
+        }
         self.selected = n.min(self.items.len().saturating_sub(1));
         self.offset = self
             .offset
@@ -577,6 +646,19 @@ impl App {
                 Task::Parts(id) => *id == self.id(),
                 _ => true,
             };
+            // While orbiting a paused animation the first reply can already be
+            // stale in screen space, but its world-space mesh is still usable.
+            if !current && self.mesh.is_none() {
+                if let (Task::Preview(id, _, draft, _, time), Ok(data)) = (&task, &result) {
+                    if *id == self.id()
+                        && *time == self.clip_time()
+                        && self.doc().is_some_and(|doc| doc.tsv() == *draft)
+                    {
+                        self.mesh = spin::Mesh::parse(&data[PIXELS..]).ok();
+                        self.quick_frame();
+                    }
+                }
+            }
             if current {
                 match result {
                     Err(msg) => {
@@ -624,6 +706,16 @@ impl App {
                             self.path.clear();
                         }
                         Task::Preview(..) => {
+                            let mut data = data;
+                            match spin::Mesh::parse(&data[PIXELS..]) {
+                                Ok(mesh) => self.mesh = Some(mesh),
+                                Err(e) => {
+                                    self.mesh = None;
+                                    self.error = true;
+                                    self.status = e;
+                                }
+                            }
+                            data.truncate(PIXELS);
                             self.frame = data;
                             self.pending = false;
                         }
@@ -658,6 +750,15 @@ impl App {
             self.start(task);
             changed = true;
         } else if self.pending {
+            if self.mesh.is_some()
+                && (self.drag.is_some()
+                    || self
+                        .wheel_time
+                        .is_some_and(|t| t.elapsed().as_millis() < 120))
+            {
+                return changed;
+            }
+            self.wheel_time = None;
             self.pending = false;
             let Some(doc) = self.doc() else {
                 self.start(Task::Parts(self.id()));
@@ -708,9 +809,8 @@ impl App {
                 self.select(i)
             }
         } else if (544..1048).contains(&x) && (85..121).contains(&y) {
-            self.view = ((x - 544) / 126) as usize;
-            self.select(self.selected)
-        } else if (FX..FX + FRAME).contains(&x) && (FY..FY + FRAME).contains(&y) {
+            self.set_view(View::preset(((x - 544) / 126) as usize))
+        } else if over_model(x, y) {
             if self.job.is_none() && !self.pending && !self.frame.is_empty() {
                 self.pause();
                 if let Some(doc) = self.doc().filter(|d| !d.parts.is_empty()) {
@@ -781,6 +881,7 @@ impl App {
     fn keystroke(&mut self, k: usize, ctrl: bool) {
         if ctrl {
             match k {
+                48 => self.set_view(View::default()),
                 49..=51 => self.panel(k - 49),
                 83 => self.write(None),
                 90 | 89 => self.update(|d| Ok(d.history(k == 89))),
@@ -799,10 +900,9 @@ impl App {
                         .saturating_add_signed(if k == 38 { -1 } else { 1 }),
                 )
             }
-            37 | 39 => {
-                self.view = (self.view + if k == 37 { 3 } else { 1 }) % 4;
-                self.select(self.selected)
-            }
+            37 | 39 => self.set_view(View::preset(
+                (self.view.base + if k == 37 { 3 } else { 1 }) % 4,
+            )),
             33 | 34 => self.select(self.selected.saturating_add_signed(if k == 33 {
                 -(ROWS as isize)
             } else {
@@ -1097,7 +1197,11 @@ impl App {
                 85,
                 122,
                 36,
-                if i == self.view { 0x204342 } else { 0x222c3b },
+                if self.view == View::preset(i) {
+                    0x204342
+                } else {
+                    0x222c3b
+                },
             );
             s.label(
                 name,
@@ -1106,7 +1210,11 @@ impl App {
                 122,
                 36,
                 15,
-                if i == self.view { ACCENT } else { MUTED },
+                if self.view == View::preset(i) {
+                    ACCENT
+                } else {
+                    MUTED
+                },
                 true,
                 true,
             );
@@ -1179,18 +1287,16 @@ impl App {
             );
         }
         s.rect(0, 650, W, 50, 0x0d121a);
+        let camera_hint=format!("ЛКМ и движение — поворот     Колесо — масштаб ({:.0}%)     Ctrl+0 — сброс     Щелчок — выбрать деталь",self.view.zoom*100.);
         let text = match &self.job {
             Some((Task::List, _)) => "Чтение каталога…",
-            Some((Task::Parts(..),_)) => "Чтение деталей…",
-            Some((Task::Save(..),_)) => "Сохранение черновика…",
-            Some((Task::Pick(..),_)) => "Выбор детали…",
+            Some((Task::Parts(..), _)) => "Чтение деталей…",
+            Some((Task::Save(..), _)) => "Сохранение черновика…",
+            Some((Task::Pick(..), _)) => "Выбор детали…",
             Some((Task::Export(..), _)) => "Экспорт…",
-            Some((Task::Frames(..),_)) => "Подготовка кадров для воспроизведения…",
+            Some((Task::Frames(..), _)) => "Подготовка кадров для воспроизведения…",
             Some(_) => "Построение кадра…",
-            None if self.status.is_empty() && self.panel==Panel::Animation => "Ctrl+Z и Ctrl+Y отменяют и возвращают правки. Сохраните изменения сочетанием Ctrl+S.",
-            None if self.status.is_empty() => {
-                "Нажмите на деталь в кадре, чтобы изменить её. Введите имя для поиска по каталогу. Esc сбрасывает фильтр."
-            }
+            None if self.status.is_empty() => &camera_hint,
             None => &self.status,
         };
         s.label(
@@ -1246,7 +1352,23 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
     if id == 20 {
         return 1;
     }
-    if !matches!(id, 15 | 0x113 | 0x201 | 0x20a | 0x100 | 0x102) {
+    // Cancel a captured gesture without treating it as a click.
+    if matches!(id, 0x215 | 0x1f | 5) {
+        let cancelled = APP.with(|cell| {
+            let Ok(mut a) = cell.try_borrow_mut() else {
+                return false;
+            };
+            a.drag.take().is_some()
+        });
+        if cancelled && id != 0x215 && GetCapture() == hwnd {
+            ReleaseCapture();
+        }
+        return DefWindowProcW(hwnd, id, w, l);
+    }
+    if !matches!(
+        id,
+        15 | 0x113 | 0x200 | 0x201 | 0x202 | 0x20a | 0x100 | 0x102
+    ) {
         return DefWindowProcW(hwnd, id, w, l);
     }
     let mut r = [0; 4];
@@ -1255,9 +1377,41 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
     let height = (width * HEIGHT / W).max(1);
     let left = (r[2] - width) / 2;
     let top = (r[3] - height) / 2;
+    let mut point = [l as i16 as i32, (l >> 16) as i16 as i32];
+    if id == 0x20a && ScreenToClient(hwnd, &mut point) == 0 {
+        return 0;
+    }
+    let x = (point[0] - left) * W / width;
+    let y = (point[1] - top) * HEIGHT / height;
+    let inside =
+        (left..left + width).contains(&point[0]) && (top..top + height).contains(&point[1]);
+    if id == 0x202 || (id == 0x200 && w & 1 == 0 && GetCapture() == hwnd) {
+        let released = APP.with(|cell| {
+            let mut a = cell.borrow_mut();
+            if a.drag.is_none() {
+                return false;
+            }
+            a.move_orbit(x, y);
+            a.end_orbit(id == 0x202 && over_model(x, y));
+            true
+        });
+        if released {
+            // ReleaseCapture can synchronously re-enter the window procedure.
+            if GetCapture() == hwnd {
+                ReleaseCapture();
+            }
+            InvalidateRect(hwnd, 0, 0);
+        }
+        return 0;
+    }
     if id == 0x201 {
-        let x = (l as i16 as i32 - left) * W / width;
-        let y = ((l >> 16) as i16 as i32 - top) * HEIGHT / height;
+        if APP.with(|cell| cell.borrow_mut().begin_orbit(x, y)) {
+            SetCapture(hwnd);
+            if GetCapture() != hwnd {
+                APP.with(|cell| cell.borrow_mut().end_orbit(false))
+            }
+            return 0;
+        }
         if (824..1048).contains(&x)
             && (440..476).contains(&y)
             && APP.with(|cell| cell.borrow().panel == Panel::Geometry)
@@ -1301,14 +1455,14 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
                     return;
                 }
             }
-            0x201 => {
-                let x = l as i16 as i32 - left;
-                let y = (l >> 16) as i16 as i32 - top;
-                if (0..width).contains(&x) && (0..height).contains(&y) {
-                    a.click(x * W / width, y * HEIGHT / height);
+            0x200 => {
+                if !a.move_orbit(x, y) {
+                    return;
                 }
             }
-            0x20a => a.scroll(if ((w >> 16) as i16) > 0 { -4 } else { 4 }),
+            0x201 if inside => a.click(x, y),
+            0x20a if inside => a.wheel(x, y, (w >> 16) as i16 as i32),
+            0x100 | 0x102 if a.drag.is_some() => return,
             0x100 => a.key(w),
             0x102 if GetKeyState(17) >= 0 => a.input(w),
             _ => return,
@@ -1320,7 +1474,7 @@ unsafe extern "system" fn window(hwnd: H, id: u32, w: usize, l: isize) -> isize 
 fn drain(a: &mut App) -> Result<(), String> {
     for _ in 0..1500 {
         a.poll();
-        if a.job.is_none() {
+        if a.job.is_none() && !a.pending {
             return if a.error {
                 Err(a.status.clone())
             } else {
@@ -1377,7 +1531,45 @@ fn native_edit_save_reopen_export() {
         a.start(Task::List);
         drain(&mut a).unwrap();
         assert_eq!(a.id(), "probe");
-        a.click(FX + FRAME / 2, FY + FRAME / 2);
+        let (x, y) = (FX + FRAME / 2, FY + FRAME / 2);
+        assert!(a.mesh.is_some());
+        let initial = a.frame.clone();
+        a.wheel(230, 250, 120);
+        assert_eq!(a.view, View::default());
+        assert!(a.begin_orbit(x, y));
+        assert!(a.move_orbit(x + 110, y - 50));
+        assert!(a.frame != initial);
+        assert!(!a.poll());
+        assert!(a.job.is_none());
+        a.end_orbit(true);
+        assert!(a.job.is_none());
+        assert_eq!(a.view.yaw, 90.);
+        assert!(a.poll());
+        // The outstanding high-quality result must not supersede a newer zoom.
+        a.wheel(x, y, 120);
+        assert_eq!(a.view.zoom, 1.15);
+        drain(&mut a).unwrap();
+        assert!(
+            a.frame
+                == node(
+                    &[
+                        "preview",
+                        "probe",
+                        &a.view.arg(),
+                        "--selected",
+                        &a.doc().unwrap().parts[0].0
+                    ],
+                    Some("")
+                )
+                .unwrap()
+        );
+        a.keystroke(48, true);
+        drain(&mut a).unwrap();
+        assert!(a.frame == initial);
+        assert!(!a.doc().unwrap().dirty());
+        assert!(a.begin_orbit(x, y));
+        assert!(!a.move_orbit(x + 2, y - 2));
+        a.end_orbit(true);
         drain(&mut a).unwrap();
         let d = a.doc().unwrap();
         assert_eq!(d.parts[d.selected].0, "probe/Head/head");
@@ -1437,7 +1629,13 @@ fn native_edit_save_reopen_export() {
         a.poll();
         assert_ne!(a.clip_time().unwrap().1, 0.);
         assert!(a.frame != before);
-        a.keystroke(32, false);
+        assert!(a.begin_orbit(x, y));
+        assert!(!a.doc().unwrap().timeline.playing());
+        a.move_orbit(x + 35, y + 40);
+        a.end_orbit(true);
+        drain(&mut a).unwrap();
+        assert!(a.mesh.is_some());
+        assert!(a.frames.is_none());
         a.keystroke(83, true);
         drain(&mut a).unwrap();
         a.keystroke(116, false);
@@ -1468,7 +1666,7 @@ fn smoke() -> Result<(), String> {
     app.input(27);
     app.key(39);
     drain(&mut app)?;
-    if app.frame.len() != 512 * 512 * 4 || app.view != 1 {
+    if app.frame.len() != 512 * 512 * 4 || app.view != View::preset(1) {
         return Err("Preview failed".into());
     }
     app.click(560, 100);
@@ -1482,9 +1680,7 @@ fn smoke() -> Result<(), String> {
         app.select(index);
         drain(&mut app)?;
     }
-    for (panel, suffix) in ["", "-material", "-animation"].iter().enumerate() {
-        app.panel(panel);
-        drain(&mut app)?;
+    let capture = |app: &App, suffix: &str| -> Result<(), String> {
         let s = Surface::new();
         app.draw(&s);
         unsafe {
@@ -1493,7 +1689,22 @@ fn smoke() -> Result<(), String> {
             std::fs::write(format!("out/studio-check{suffix}.bgra"), bytes)
                 .map_err(|e| e.to_string())?;
         }
+        Ok(())
+    };
+    for (panel, suffix) in ["", "-material", "-animation"].iter().enumerate() {
+        app.panel(panel);
+        drain(&mut app)?;
+        capture(&app, suffix)?;
     }
+    app.panel(0);
+    drain(&mut app)?;
+    if !app.begin_orbit(FX + 220, FY + 220) || !app.move_orbit(FX + 82, FY + 174) {
+        return Err("Orbit failed".into());
+    }
+    capture(&app, "-drag")?;
+    app.end_orbit(true);
+    drain(&mut app)?;
+    capture(&app, "-orbit")?;
     Ok(())
 }
 fn run(check: bool) -> Result<(), String> {

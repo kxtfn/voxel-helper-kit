@@ -36,6 +36,7 @@ const SS = 2; // supersampling per axis
 const LIGHT = normalize([0.35, 1.0, -0.6]);
 const AMBIENT = 0.45;
 const DIFFUSE = 0.6;
+export const faceLight = (n,neon) => neon ? 1.15 : AMBIENT + DIFFUSE * Math.max(0, dot(n, LIGHT));
 const EDGE = 0.45; // edge colour = face colour x EDGE
 export const DEFAULT_BACKGROUND = "#E4E6EA";
 
@@ -273,7 +274,7 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
     if (!poly.additive && dot(n, sub(cam.eye, world[0])) <= 1e-9) continue; // turned away
     const p = world.map((q) => cam.project(q));
     if (p.some((q) => q[2] <= 1e-3)) continue; // behind the eye
-    const light = neon ? 1.15 : AMBIENT + DIFFUSE * Math.max(0, dot(n, LIGHT));
+    const light = faceLight(n,neon);
     if(t>=1)continue;
     const fc = rgb.map(c=>Math.min(255,c*light));
     const shade = poly.shade ? (attr) => poly.shade(attr, fc, light) : null;
