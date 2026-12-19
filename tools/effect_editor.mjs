@@ -6,7 +6,7 @@ import { generateEffect } from "./effect_geometry.mjs";
 import { loadCatalog } from "./catalog.mjs";
 import { buildMesh } from "./scene.mjs";
 import { viewFor } from "./art_preview.mjs";
-import { poseTransform } from "./orbit.mjs";
+import { poseFunctions, poseTransform } from "./orbit.mjs";
 import { groupParent, groupPivot, mulCF, translation, eulerZYX, IDENTITY } from "./pose.mjs";
 import { camera } from "./voxel_render.mjs";
 
@@ -146,7 +146,7 @@ export function editorPage(data){
   const source=file=>readText(new URL(file,import.meta.url));
   const engine=["aura.mjs","effect_forms.mjs","effect_geometry.mjs"].map(file=>source(file)
     .replace(/^import .*$/gm,"").replaceAll("export function ","function ")).join("\n");
-  const script=[engine,triangles,ribbon,mulCF,eulerZYX,poseTransform,effectStage,
+  const script=[engine,triangles,ribbon,mulCF,eulerZYX,...poseFunctions,effectStage,
     "const IDENTITY="+JSON.stringify(IDENTITY)+",translation="+translation.toString()+";",
     "const groupParent=(scene,name)=>scene.groups[name].parent==='Root'?null:scene.groups[name].parent,groupPivot=g=>g.pivot;"]
     .join("\n").replaceAll("\r\n","\n");

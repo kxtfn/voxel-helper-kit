@@ -42,7 +42,9 @@ export function eulerQuaternion([x,y,z]) {
           cx*cy*sz - sx*sy*cz, cx*cy*cz + sx*sy*sz];
 }
 
-const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];
+function dot(a,b) {
+  return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];
+}
 
 function unitKey({group,quaternions}, i) {
   const q = quaternions[i];
@@ -211,6 +213,9 @@ export function poseTransform(scene, seconds) {
   }
   return world;
 }
+
+// Keep the offline editor's embedded pose sampler together with its private helpers.
+export const poseFunctions = [dot,unitKey,slerpBasis,poseTransform];
 
 export function movingBoxes(scene, seconds) {
   const world = poseTransform(scene, seconds);
