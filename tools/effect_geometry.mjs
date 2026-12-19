@@ -151,4 +151,3 @@ export function generateEffect(id, spec, cfg) {
     trail:trail && {...trail,width:trail.width*unit,color:palette[0]},
     cue:cue && {...cue,offset:cue.offset.map((v,k) => round(v*unit*(k===2?-1:1)))} };
 }
-

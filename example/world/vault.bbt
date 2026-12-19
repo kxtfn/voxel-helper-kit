@@ -14,4 +14,3 @@ ring Body halo -5 1 -6 10 10 2 accent 1
 ring Body innerhalo -4 2 -6 8 8 1 glow 1 neon
 ellipsoid Body gem -2 3 -7 4 6 3 prop
 taper Body tip -2 11 -6 4 5 2 accent
-

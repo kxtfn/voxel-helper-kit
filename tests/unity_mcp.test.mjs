@@ -81,4 +81,3 @@ test("Unity MCP handles offline projects and separates concurrent Editor replies
   assert.deepEqual((await Promise.all(pending)).map(r=>read(r).name),names);
   assert.deepEqual(readdirSync(dir),["heartbeat"]);
 });
-

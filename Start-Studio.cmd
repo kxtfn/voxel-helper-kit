@@ -1,4 +1,8 @@
 @echo off
 cd /d "%~dp0"
-node tools/workbench.mjs --serve --open
-if errorlevel 1 pause
+if not exist "out\VoxelStudio.exe" call Build-Studio.cmd
+if not exist "out\VoxelStudio.exe" (
+  pause
+  exit /b 1
+)
+start "" "%~dp0out\VoxelStudio.exe"
