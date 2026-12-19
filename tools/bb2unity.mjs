@@ -60,7 +60,8 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
       layers[name] = encodePNG(atlas.width, atlas.height, maps[name]).toString("base64");
   }
   return { schema: clips ? 2 : 1, satin, clips, ...collision, ...(recipe.combat?{combat:recipe.combat}:{}), id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
-    png: encodePNG(atlas.width, atlas.height, atlas.rgba).toString("base64") };
+    png: encodePNG(atlas.width, atlas.height, atlas.rgba).toString("base64"),
+    ...(recipe.screen===undefined?{}:{lodScreen:recipe.screen}) };
 }
 
 export function main(argv, cfgOrPath) {

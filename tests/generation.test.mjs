@@ -79,6 +79,25 @@ test("Offline gallery embeds the exact GLB and escapes titles, including closing
   assert.equal(item.triangles,fromGLB(glb).triangles.length);
 });
 
+test("Quality rejects stale LOD thresholds even when geometry still matches",t=>{
+  const root=setup(t,{gear:{...kit,lod:{fill:1,minVolume:0,screen:.3}}});
+  main(["gear"],root);
+  const catalog=loadCatalog(root);
+  const check=()=>review("gear",catalog,root);
+  check();
+  const base=root+"/out/export/catalog/gear.lod1";
+  const source=JSON.parse(readFileSync(base+".vhkscene"));
+  writeFileSync(base+".vhkscene",JSON.stringify({...source,lodScreen:.4}));
+  assert.throws(check,/gear\.lod1\.vhkscene: expected lodScreen/);
+  writeFileSync(base+".vhkscene",JSON.stringify(source));
+  const bytes=readFileSync(base+".glb");
+  const at=bytes.indexOf('"lodScreen":0.3');
+  assert.ok(at>=20);
+  bytes.write('"lodScreen":0.4',at);
+  writeFileSync(base+".glb",bytes);
+  assert.throws(check,/gear\.lod1\.glb: expected extras.lodScreen/);
+});
+
 test("Gallery keeps the exact separate GLB and preview for distant models",t=>{
   const root=setup(t,{gear:{...kit,lod:{fill:1,minVolume:0,screen:.3}}});
   main(["gear"],root);

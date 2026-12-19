@@ -254,6 +254,7 @@ export function toGLB(recipe, opts = {}) {
   const id = recipe.id ?? "helper";
   const json = {
     asset: { version: "2.0", generator: "voxel-helper-kit bb2glb.mjs" },
+    ...(recipe.screen===undefined?{}:{extras:{lodScreen:recipe.screen}}),
     scene: 0,
     scenes: [{ name: id, nodes: [0] }],
     ...(animations.length ? { animations } : {}),

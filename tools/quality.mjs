@@ -38,6 +38,11 @@ export function review(id, catalog, cfgOrPath, built) {
     const unity=JSON.parse(readFileSync(file+".vhkscene","utf8"));
     const glb=readFileSync(file+".glb");
     const data=auditAnimations(glb,unity,file,cfg);
+    if(level){
+      const screen=cfg.generation.jobs[id].lod.screen;
+      if(unity.lodScreen!==screen)throw Error(file+".vhkscene: expected lodScreen "+screen);
+      if(data.extras?.lodScreen!==screen)throw Error(file+".glb: expected extras.lodScreen "+screen);
+    }
     const triangles=data.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+data.accessors[p.indices].count/3,0),0);
     const clips=(data.animations??[]).map(a=>a.name);
     let count=0;

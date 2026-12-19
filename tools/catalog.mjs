@@ -260,7 +260,6 @@ export function assetFiles(id,catalog,cfgOrPath,view,scene=catalog.build(id)) {
     const far = buildMesh(low,{texelsPerUnit:2});
     repairs.lod1=far.repaired;
     const detail = unityScene(low,cfg,far);
-    detail.lodScreen = low.screen;
     files[base+".lod1.glb"]=toGLB(low,{mesh:far});
     files[base+".lod1.vhkscene"]=Buffer.from(JSON.stringify(detail)+"\n");
     files[base+".lod1.png"]=far.maps||far.repaired ?
