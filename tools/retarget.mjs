@@ -1,10 +1,17 @@
 // Bake a bb2anim clip onto another hierarchy. Keep the target's rest pivots.
-import {resolve} from "node:path";
+import {resolve,dirname} from "node:path";
+import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {configOf} from "./config.mjs";
 import {loadHelpers} from "./art_preview.mjs";
 import {readText,luauModule,writeOrCheck} from "./files.mjs";
-import {IDENTITY,groupParent,groupTransforms,mulCF} from "./pose.mjs";
+import {IDENTITY,groupParent,groupTransforms,mulCF,posedBoxes,gridOf} from "./pose.mjs";
+import {exportMotion} from "./retarget_motion.mjs";
+import {buildMesh} from "./scene.mjs";
+import {toGLB} from "./bb2glb.mjs";
+import {unityScene} from "./bb2unity.mjs";
+import {auditAnimations} from "./animation_audit.mjs";
+import {robloxFiles} from "./roblox.mjs";
 
 const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const positive=x=>Number.isFinite(x)&&x>0;
@@ -123,12 +130,22 @@ export function retargetClip(clip,source,target,plan,cfgOrPath){
   return {Length:clip.Length,Loop:clip.Loop,Tracks,Events:structuredClone(clip.Events??[])};
 }
 
-export function main(argv,cfgOrPath){
+export function retargetFiles(recipe,name,clip,cfgOrPath){
   const cfg=configOf(cfgOrPath);
-  const [source,target,name,path,flag]=argv;
-  if(!path||argv.length>5||(flag!==undefined&&flag!=="--check")||
+  const scene={...recipe,grid:gridOf(recipe),restBoxes:posedBoxes(recipe,null,0,1),
+    clips:[exportMotion(name,clip,cfg)]};
+  const mesh=buildMesh(scene),glb=toGLB(scene,{mesh}),unity=unityScene(scene,cfg,mesh);
+  auditAnimations(glb,unity,recipe.id+"/"+name,cfg);
+  return {".glb":glb,".vhkscene":Buffer.from(JSON.stringify(unity)+"\n"),...robloxFiles(scene,cfg)};
+}
+
+export function main(argv,cfgOrPath,report=()=>{}){
+  const cfg=configOf(cfgOrPath);
+  const [source,target,name,path,...flags]=argv;
+  const check=flags.includes("--check");
+  if(!path||new Set(flags).size!==flags.length||flags.some(v=>!["--check","--export"].includes(v))||
     ![source,target,name].every(v=>/^[a-zA-Z0-9_][a-zA-Z0-9_-]*$/.test(v)))
-    throw Error("Usage: node tools/retarget.mjs SOURCE TARGET CLIP plan.json [--check]");
+    throw Error("Usage: node tools/retarget.mjs SOURCE TARGET CLIP plan.json [--export] [--check]");
   const helpers=loadHelpers([source,target],cfg);
   const src=helpers.get(source),dest=helpers.get(target);
   if(!Object.hasOwn(src.clips??{},name))throw Error(source+": unknown clip "+name);
@@ -141,12 +158,30 @@ export function main(argv,cfgOrPath){
     if(n.startsWith("_"))throw Error(path+": Luau serializer omits joint "+n+"; use JSON");
   const file=resolve(cfg.paths.clips,"retarget",target,source,name+"."+cfg.clipFormat);
   const text=json?JSON.stringify(clip,null,1)+"\n":luauModule(["Retargeted "+source+" / "+name+" to "+target],clip);
-  const changed=writeOrCheck({[file]:text},!!flag);
-  if(flag&&changed.length)throw Error("Out of date: "+file);
+  const outputs=new Map();
+  if(flags.includes("--export")){
+    const base=resolve(cfg.paths.export,"retarget",target,source,name);
+    if(file.toLowerCase()===(base+".luau").toLowerCase())
+      throw Error(file+": clip and Roblox module require separate paths.clips and paths.export");
+    for(const [ext,data] of Object.entries(retargetFiles(dest.recipe,name,clip,cfg)))
+      outputs.set(base+ext,data);
+  }
+  const changed=writeOrCheck({[file]:text},check);
+  for(const [out,data] of outputs){
+    try{if(readFileSync(out).equals(data))continue}
+    catch(e){if(e.code!=="ENOENT")throw e}
+    changed.push(out);
+    if(!check){
+      mkdirSync(dirname(out),{recursive:true});
+      writeFileSync(out,data);
+    }
+  }
+  if(check&&changed.length)throw Error("Out of date: "+changed.join(", "));
+  for(const out of outputs.keys())report(out);
   return file;
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  try{console.log(main(process.argv.slice(2)))}
+  try{console.log(main(process.argv.slice(2),undefined,console.log))}
   catch(e){console.error(e.message);process.exitCode=1}
 }

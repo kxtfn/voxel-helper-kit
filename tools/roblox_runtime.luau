@@ -17,6 +17,23 @@ local function vector(v)
     return Vector3.new(v[1], v[2], v[3])
 end
 
+local function slerp(a, b, t)
+    local dot = a[1]*b[1] + a[2]*b[2] + a[3]*b[3] + a[4]*b[4]
+    -- q and -q represent the same pose. Choose the shorter arc.
+    local sign = if dot < 0 then -1 else 1
+    local u, v = 1 - t, t
+    if math.abs(dot) < 0.9995 then
+        local angle = math.acos(math.abs(dot))
+        local divisor = math.sin(angle)
+        u, v = math.sin(u * angle) / divisor, math.sin(v * angle) / divisor
+    end
+    v *= sign
+    local x, y = u*a[1] + v*b[1], u*a[2] + v*b[2]
+    local z, w = u*a[3] + v*b[3], u*a[4] + v*b[4]
+    local length = math.sqrt(x*x + y*y + z*z + w*w)
+    return CFrame.new(0, 0, 0, x/length, y/length, z/length, w/length)
+end
+
 local function sample(keys, time)
     local times, values = keys.times, keys.values
     local lo, hi = 1, #times
@@ -27,6 +44,7 @@ local function sample(keys, time)
     local t = math.clamp((time - times[lo]) / (times[hi] - times[lo]), 0, 1)
     local a, b = values[lo], values[hi]
     if keys.axis then return a + (b - a) * t end
+    if keys.quaternions then return slerp(a, b, t) end
     return vector(a):Lerp(vector(b), t)
 end
 
@@ -37,7 +55,9 @@ local function apply(rig, clip, time)
     for _, track in ipairs(clip.tracks) do
         local cf = rig.Bind[track.group]
         if track.position then cf = cf * CFrame.new(sample(track.position, time) * rig.Scale) end
-        if track.rotation then
+        if track.rotation and track.rotation.quaternions then
+            cf = cf * sample(track.rotation, time)
+        elseif track.rotation then
             local angle = math.rad(sample(track.rotation, time))
             cf = cf * CFrame.fromAxisAngle(vector(track.rotation.axis), angle)
         end

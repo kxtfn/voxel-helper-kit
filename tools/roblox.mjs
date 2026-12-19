@@ -64,16 +64,22 @@ export function robloxScene(scene,cfgOrPath,parts=[]){
     const reject=reason=>fail(name+": "+reason);
     if(!name||names.has(name))reject("invalid or duplicate clip");
     names.add(name);
-    const duration=motion[0]?.times.at(-1);
+    const duration=motion[0]?.times?.at?.(-1);
     if(!Number.isFinite(duration)||duration<=0)reject("invalid clip duration");
     const tracks=new Map();
-    for(const {group,times,degrees,direction,deltas} of motion){
-      if(!visited.has(group)||(!degrees&&!deltas)||!Array.isArray(times)||times.length<2||times[0]!==0||
+    for(const {group,times,degrees,direction,quaternions,deltas} of motion){
+      if(!visited.has(group)||(!degrees&&!deltas&&!quaternions)||!Array.isArray(times)||times.length<2||times[0]!==0||
           times.some((t,i)=>!Number.isFinite(t)||(i&&t<=times[i-1])))reject(group+": invalid key times or joint");
       const track=tracks.get(group)??{group};
       if(degrees){
         if(track.rotation||!vec(direction)||!vec(degrees,times.length))reject(group+": invalid rotation");
         track.rotation={times,axis:direction,values:degrees};
+      }
+      if(quaternions!==undefined){
+        if(track.rotation||!Array.isArray(quaternions)||quaternions.length!==times.length||
+           !quaternions.every(q=>vec(q,4)&&Math.abs(Math.hypot(...q)-1)<=1e-5))
+          reject(group+": invalid or duplicate quaternion rotation");
+        track.rotation={times,quaternions:true,values:quaternions};
       }
       if(deltas){
         if(track.position||deltas.length!==times.length||!deltas.every(v=>vec(v)))reject(group+": invalid position");

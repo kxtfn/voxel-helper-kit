@@ -242,7 +242,7 @@ export function toGLB(recipe, opts = {}) {
         loop.samplers.push({ input, output, interpolation: "LINEAR" });
       };
       if (deltas) channel("translation", deltas.flatMap(d => add(start, turnY(d))));
-      if (degrees) channel("rotation", quaternionKeys(track, turnY), "VEC4");
+      if (degrees || track.quaternions !== undefined) channel("rotation", quaternionKeys(track, turnY), "VEC4");
     }
     if (repeat !== undefined) loop.extras = { loop: repeat };
     if (events?.length) (loop.extras ??= {}).events = events;

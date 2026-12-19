@@ -118,11 +118,34 @@ test("RBXMX keeps Unicode event labels XML-safe and bounds payload chunks in UTF
   assert.equal(JSON.parse(chunks.join("")).clips[0].events[0].name,name);
 });
 
+function quaternionClip(group){
+  return {name:"XYZW",loop:false,motion:[{group,times:[0,1,2],
+    quaternions:[[0,0,0,1],[-.5,-.5,-.5,-.5],[.5,.5,.5,.5]],
+    deltas:[[0,0,0],[1,2,3],[1,2,3]]}]};
+}
+
+test("Roblox preserves joint XYZW and translation keys and rejects ambiguous or invalid rotations",t=>{
+  const root=project(t),scene=loadCatalog(root).build("probe");
+  scene.clips=[quaternionClip("Head")];
+  const [input]=scene.clips[0].motion;
+  const [track]=robloxScene(scene,root).clips[0].tracks;
+  assert.deepEqual(track.rotation,{times:input.times,quaternions:true,values:input.quaternions});
+  assert.deepEqual(track.position,{times:input.times,values:input.deltas});
+  const keys=input.quaternions;
+  for(const quaternions of [keys.slice(1),...[[0,0,0,0],[0,0,1,1],[0,0,1],[0,0,0,NaN]].map(q=>[q,...keys.slice(1)])]){
+    input.quaternions=quaternions;
+    assert.throws(()=>robloxScene(scene,root),/XYZW: Head: .*quaternion/);
+  }
+  Object.assign(input,{quaternions:keys,degrees:[0,0,0],direction:[0,1,0]});
+  assert.throws(()=>robloxScene(scene,root),/XYZW: Head: .*duplicate/);
+});
+
 // Optional native execution: the normal Node suite needs no installed Luau runtime.
 if(process.env.VHK_LUNE) test("Lune imports RBXMX and Luau, preserves local scale and dispatches events through pauses",t=>{
   const root=project(t),scene=loadCatalog(root).build("actor");
   scene.id="still";
   scene.clips.push({...scene.clips[0],name:"Loop",loop:true});
+  scene.clips.push(quaternionClip("host.Head"));
   applyEvents(scene,[
     {name:"Start",clip:"Loop",percent:0},{name:"A",clip:"Loop",percent:50},
     {name:"B",clip:"Loop",percent:50},{name:"End",clip:"Once",percent:100}

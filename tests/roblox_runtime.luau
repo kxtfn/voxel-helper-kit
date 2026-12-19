@@ -35,6 +35,17 @@ for _, source in {module.Source, fs.readFile("probe.luau")} do
         if block.shape == "corner" then assert(part.ClassName == "CornerWedgePart") end
         if block.shape == "cylinder" then assert(part.Shape == rb.Enum.PartType.Cylinder) end
     end
+    -- Test a non-midpoint sample, then opposite signs of the same quaternion.
+    for _, time in {0.25, 1.5} do
+        rig:Seek("XYZW", time)
+        local t = math.min(time, 1)
+        local expected = rig.Bind["host.Head"] * rb.CFrame.new(rb.Vector3.new(1,2,3) * t * rig.Scale)
+            * rb.CFrame.fromAxisAngle(rb.Vector3.new(1,1,1).Unit, math.rad(120 * t))
+        local components = {expected:GetComponents()}
+        for i, value in {rig.Motors["host.Head"].C0:GetComponents()} do
+            assert(math.abs(value - components[i]) < 1e-5, "XYZW component " .. i)
+        end
+    end
     local events = {}
     rig:Play("Loop", 2, function(_, label)
         table.insert(events, label)

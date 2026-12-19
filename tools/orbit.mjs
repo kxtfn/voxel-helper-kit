@@ -34,7 +34,58 @@ export function jointKeys(spec, groups, matrix, fail) {
   });
 }
 
-export function quaternionKeys({ direction, degrees }, convertAxis) {
+// XYZW, matching pose.mjs eulerZYX (Rz * Ry * Rx).
+export function eulerQuaternion([x,y,z]) {
+  const half = [x,y,z].map(d => d * (Math.PI / 360));
+  const [sx,sy,sz] = half.map(Math.sin), [cx,cy,cz] = half.map(Math.cos);
+  return [sx*cy*cz - cx*sy*sz, cx*sy*cz + sx*cy*sz,
+          cx*cy*sz - sx*sy*cz, cx*cy*cz + sx*sy*sz];
+}
+
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];
+
+function unitKey({group,quaternions}, i) {
+  const q = quaternions[i];
+  if (!Array.isArray(q) || q.length !== 4 || !q.every(Number.isFinite) ||
+      !(Math.abs(dot(q,q)-1) <= 1e-6))
+    throw Error(group+": expected a unit XYZW quaternion at key "+i);
+  const norm = Math.hypot(...q);
+  return q.map(v => v/norm);
+}
+
+// Use the shortest arc, switching to normalized linear interpolation near zero angle.
+function slerpBasis(a,b,u) {
+  let d = dot(a,b);
+  if (d < 0) { b = b.map(v => -v); d = -d; }
+  const angle = Math.acos(Math.min(1,d));
+  const weight = t => angle < 1e-6 ? t : Math.sin(t*angle)/Math.sin(angle);
+  const l = weight(1-u), r = weight(u);
+  const q = a.map((v,k) => v*l+b[k]*r), norm = Math.hypot(...q);
+  const [x,y,z,w] = q.map(v => v/norm);
+  return [0,0,0,
+    1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w),
+    2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w),
+    2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)];
+}
+
+export function quaternionKeys(track, convertAxis) {
+  const { direction, degrees, quaternions, times, group, deltas } = track;
+  if (quaternions !== undefined) {
+    if (degrees !== undefined || !Array.isArray(quaternions) || !Array.isArray(times) ||
+        times.length < 2 || quaternions.length !== times.length ||
+        (deltas !== undefined && deltas.length !== times.length))
+      throw Error(group+": expected one quaternion per time and no degrees");
+    let previous;
+    return times.flatMap((time,i) => {
+      if (!Number.isFinite(time) || !Number.isFinite(Math.fround(time)) ||
+          (i === 0 ? time !== 0 : Math.fround(time) <= Math.fround(times[i-1])))
+        throw Error(group+": invalid quaternion time at key "+i);
+      let q = unitKey(track,i);
+      if (previous && dot(previous,q) < 0) q = q.map(v => -v);
+      previous = q;
+      return [...convertAxis(q.slice(0,3)),q[3]];
+    });
+  }
   const axis = convertAxis(direction);
   return degrees.flatMap(d => {
     const a = d * Math.PI / 360;
@@ -127,7 +178,8 @@ function protectSoles(scene,restBoxes,low,base,times,deltas){
 
 export function poseTransform(scene, seconds) {
   const offsets = new Map(), rotations = new Map(), transforms = new Map();
-  for (const { group, times, deltas, degrees, direction, holdEnd } of scene.motion ?? []) {
+  for (const track of scene.motion ?? []) {
+    const { group, times, deltas, degrees, direction, holdEnd, quaternions } = track;
     const n=times.length-1, duration=times[n];
     let t=holdEnd?Math.max(0,Math.min(seconds,duration)):seconds%duration;
     if(t<0)t+=duration;
@@ -137,10 +189,13 @@ export function poseTransform(scene, seconds) {
       if(times[mid]<=t)i=mid;else hi=mid;
     }
     const u=(t-times[i])/(times[hi]-times[i]);
-    if (degrees) {
+    if (quaternions) {
+      rotations.set(group, slerpBasis(unitKey(track,i),unitKey(track,hi),u));
+    } else if (degrees) {
       const angle = degrees[i] + (degrees[hi]-degrees[i])*u;
       rotations.set(group, eulerZYX(...direction.map(v => v*angle)));
-    } else offsets.set(group, deltas[i].map((v, k) => v + (deltas[hi][k] - v) * u));
+    }
+    if (deltas) offsets.set(group, deltas[i].map((v, k) => v + (deltas[hi][k] - v) * u));
   }
   function world(key) {
     if (!key) return IDENTITY;

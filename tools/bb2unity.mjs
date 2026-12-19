@@ -42,7 +42,7 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
         node.times = times;
         node.positions = deltas.flatMap(d => point(d).map((v, k) => v + offset[k]));
       }
-      if (degrees) {
+      if (degrees || track.quaternions !== undefined) {
         node.rotationTimes = times;
         node.rotations = quaternionKeys(track, ([x,y,z]) => [-x,-y,z]);
       }
