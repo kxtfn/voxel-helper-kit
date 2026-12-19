@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "VoxelHelper_Unity": {
+      "command": "node",
+      "args": ["tools/unity_mcp.mjs"]
+    },
+    "Roblox_Studio": {
+      "command": "cmd.exe",
+      "args": ["/c", "%LOCALAPPDATA%\\Roblox\\mcp.bat"]
+    }
+  }
+}
