@@ -16,7 +16,7 @@ It has seven modes. Work out which one the user needs from their message:
 6. **Build brief**: a creature that will be written as text blocks (a `.bbt`, no Claude Design) comes in, a filled brief `<briefs>/<id>.md` goes out (the folder is `paths.briefs` of `voxel.config.json`), and the model is written from it (section 13).
 7. **Preview review**: a preview sheet of a block model (`out/preview/sheet.png`, or wherever `paths.preview` points) comes in, a verdict and a list of block edits go out (section 14).
 
-Modes 1-5 are for Claude Design. Modes 6-7 are for the text-block pipeline (`tools/*.mjs`, see README.md): any AI that can run Node can use them.
+Modes 1-5 are for Claude Design. Modes 6-7 are for the text-block pipeline (`tools/*.mjs`, see docs/guide.ru.md): any AI that can run Node can use them.
 
 Don't ask questions you can answer with a sensible default. Only ask when the creature itself is unclear.
 
@@ -195,7 +195,7 @@ The brief is the first prompt of section 2 turned into numbers: the same thinkin
    - **Предмет и работа:** where the prop sits (Prop in ArmR, Hat, Body) and its size against the body; what the Work clip does with it (the card's "Работа"), and what must stay free to move.
    - **Не делать:** 2-4 failures from the table in section 7 that threaten this creature, plus "not like <neighbour>".
 3. **Fill the header last:** `height`, `width`, `depth`, `blocks` inside the card's limits (the card prints "! заголовок брифа вне правил" when a number breaks them), `palette` with real hex values, `groups`.
-4. **Write the `.bbt` from the brief** group by group (the `.bbt` format is in README.md). Don't show the brief to the user first unless they asked to review briefs.
+4. **Write the `.bbt` from the brief** group by group (the `.bbt` format is in docs/guide.ru.md). Don't show the brief to the user first unless they asked to review briefs.
 5. **Check:** `node tools/art_brief.mjs <id> --check` (the model against the header) and `node tools/art_preview.mjs <id>` (pictures; it prints the same comparison). A miss means: fix the model, or, when a review round changed the plan on purpose, update the header and the section, so the brief always describes the model.
 
 ## 14. Reviewing a preview sheet (text-block models)

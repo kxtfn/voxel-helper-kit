@@ -4,7 +4,7 @@
 ## Модели (voxel-helper-kit)
 
 Модели делаются текстом. Перед работой прочитай:
-- `<набор>/README.md` — разделы 5 (формат .bbt), 6 (правила модели), 8 (бриф), 9 (предпросмотр);
+- `<набор>/docs/guide.ru.md` — разделы 5 (формат .bbt), 6 (правила модели), 8 (бриф), 9 (предпросмотр);
 - `<набор>/SKILL.md` — раздел 13 «Build brief» и раздел 14 «Reviewing a preview sheet» (1–12 — для Claude Design, не нужны);
 - образцы: `<набор>/example/art/briefs/fox_flare.md` (бриф) и `<набор>/example/art/helpers/fox_flare.bbt` (модель по нему).
 

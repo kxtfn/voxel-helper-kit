@@ -5,7 +5,7 @@
 // kit from anywhere: `node ../voxel-helper-kit/tools/bb2recipe.mjs` from your game's root works the same as
 // running it inside the kit.
 //
-// The README has a field-by-field description; voxel.config.json at the root of the kit is a working example.
+// The guide in docs/guide.ru.md has a field-by-field description; voxel.config.json at the root of the kit is a working example.
 import { existsSync, statSync } from "node:fs";
 import { readText } from "./files.mjs";
 import { dirname, relative, resolve } from "node:path";
