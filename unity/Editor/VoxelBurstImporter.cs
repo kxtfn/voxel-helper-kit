@@ -8,14 +8,15 @@ using UnityEngine.Rendering;
 
 namespace VoxelHelper.Editor
 {
-    [ScriptedImporter(4, "vhkfx")]
+    [ScriptedImporter(5, "vhkfx")]
     public sealed class VoxelBurstImporter : ScriptedImporter
     {
 #pragma warning disable CS0649
         [Serializable] sealed class Frame { public float[] xyz; public int[] rgba; }
         [Serializable] sealed class Cue { public string group, clip; public float phase; public float[] offset; }
         [Serializable] sealed class Trail { public float start, end, width, seconds; public int color; }
-        [Serializable] sealed class Burst { public bool loop; public Trail trail; public int schema, fps, warningFrames; public string id; public Frame[] frames; public Cue cue; }
+        [Serializable] sealed class Flash { public float range, intensity; public int color, maxLights; }
+        [Serializable] sealed class Burst { public bool loop, alphaBlend; public Trail trail; public int schema, fps, warningFrames, poolSize; public Flash light; public string id; public Frame[] frames; public Cue cue; }
 #pragma warning restore CS0649
 
         public override void OnImportAsset(AssetImportContext ctx)
@@ -35,6 +36,7 @@ namespace VoxelHelper.Editor
             if (!shader) throw new InvalidDataException(ctx.assetPath + ": import VoxelBurst.shader first");
             ctx.DependsOnSourceAsset(AssetDatabase.GetAssetPath(shader));
             var material = new Material(shader) { name = data.id + "_light" };
+            material.SetFloat("_DstBlend", (float)(data.alphaBlend ? BlendMode.OneMinusSrcAlpha : BlendMode.One));
             ctx.AddObjectToAsset("light",material);
             var root = new GameObject(data.id);
             ctx.AddObjectToAsset("root",root);
@@ -47,6 +49,18 @@ namespace VoxelHelper.Editor
             var effect = root.AddComponent<VoxelBurst>();
             effect.fps = data.fps;
             effect.loop = data.loop;
+            if (data.poolSize < 0) throw new InvalidDataException(ctx.assetPath + ": invalid VFX pool size");
+            effect.poolSize = data.poolSize;
+            if (data.light != null)
+            {
+                var flash = data.light;
+                if (flash.range < 0 || flash.intensity < 0 || flash.maxLights < 0)
+                    throw new InvalidDataException(ctx.assetPath + ": invalid VFX light");
+                effect.maxLights = flash.maxLights;
+                effect.lightIntensity = flash.intensity;
+                effect.lightRange = flash.range;
+                effect.lightColor = new Color32((byte)(flash.color>>16), (byte)(flash.color>>8), (byte)flash.color, 255);
+            }
             var trail = data.trail;
             if (trail != null && trail.width > 0)
             {

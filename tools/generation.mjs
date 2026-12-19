@@ -1,7 +1,17 @@
 import { terraceEntries } from "./terraces.mjs";
 import { dungeonEntries } from "./dungeon.mjs";
+import { buildingEntries } from "./building.mjs";
 import { configOf } from "./config.mjs";
 import { fnv1a32 } from "./colors.mjs";
+import { distributionMask } from "./distribution.mjs";
+
+// Shared with the offline building planner.
+export function generationRandom(state){
+  return n=>{
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    return Math.floor(state*n/4294967296);
+  };
+}
 
 // A job uses its own stream, independent of other jobs and dictionary order.
 export function generateLayouts(data,cfgOrPath) {
@@ -16,11 +26,7 @@ export function generateLayouts(data,cfgOrPath) {
   for (const [id,job] of Object.entries(jobs)) {
     const fail = why=>{ throw new Error(cfg.file+": generation.jobs."+id+": "+why); };
     if (!job || !Number.isSafeInteger(job.seed)) fail("expected integer seed");
-    let state = fnv1a32(job.seed);
-    const next = n => {
-      state = (Math.imul(state,1664525)+1013904223)>>>0;
-      return Math.floor(state*n/4294967296);
-    };
+    const next=generationRandom(fnv1a32(job.seed));
     const pick = (items,label) => {
       if (!Array.isArray(items) || !items.length) fail("expected choices for "+label);
       return items[next(items.length)];
@@ -30,6 +36,22 @@ export function generateLayouts(data,cfgOrPath) {
       reserved.add(key.toLowerCase());
     };
     reserve(id);
+    if(job.distribution!==undefined&&!["distribution","ruins"].includes(job.kind))
+      fail("distribution requires a distribution or ruins job");
+    if(job.kind==="distribution"){
+      if(!Array.isArray(job.choices)||!job.choices.length||job.choices.some(k=>!has(models,k)))
+        fail("choices must list existing modules");
+      if(job.batch!==undefined&&typeof job.batch!=="boolean")fail("batch must be boolean");
+      const cells=distributionMask(job,generationRandom,fail)();
+      if(!cells.length)fail("distribution: no eligible cells for a nonempty layout");
+      const entries=cells.map(({x,y,z,index})=>{
+        const draw=generationRandom(fnv1a32(job.seed+"/module/"+x+"/"+z));
+        return {name:"cell"+index,asset:job.choices[draw(job.choices.length)],at:[x*job.step,y,z*job.step],yaw:90*draw(4)};
+      });
+      layouts[id]=entries;
+      records[id]={kind:job.kind,batch:job.batch,seed:job.seed,entries};
+      continue;
+    }
     if(job.kind==="assembly"){
       if(!Array.isArray(job.parts)||!job.parts.length)fail("expected assembly parts");
       const entries=job.parts.map(part=>{
@@ -43,8 +65,9 @@ export function generateLayouts(data,cfgOrPath) {
       records[id]={kind:job.kind,seed:job.seed,entries};
       continue;
     }
-    if(job.kind==="dungeon"||job.kind==="terraces") {
-      const room=(job.kind==="terraces"?terraceEntries:dungeonEntries)(job,models,next,fail);
+    if(job.kind==="dungeon"||job.kind==="terraces"||job.kind==="building") {
+      const create=job.kind==="building"?buildingEntries:job.kind==="terraces"?terraceEntries:dungeonEntries;
+      const room=create(job,models,next,fail);
       if (job.batch!==undefined && typeof job.batch!=="boolean") fail("batch must be boolean");
       layouts[id]=room.entries;
       records[id]={kind:job.kind,batch:job.batch,seed:job.seed,...room};
@@ -73,7 +96,14 @@ export function generateLayouts(data,cfgOrPath) {
         index++;
       }
       if (job.batch !== undefined && typeof job.batch !== "boolean") fail("batch must be boolean");
-      layouts[id] = entries;
+      if(job.distribution===undefined)layouts[id]=entries;
+      else {
+        const select=distributionMask(job,generationRandom,fail);
+        const candidates=new Map(entries.filter(e=>e.name.startsWith("decor")).map(e=>
+          [[Math.round(e.at[0]/step),Math.round(e.at[2]/step)].join(","),e]));
+        const keep=new Set(select(({x,z})=>candidates.has(x+","+z)).map(({x,z})=>candidates.get(x+","+z)));
+        layouts[id]=entries.filter(e=>e.name.startsWith("tile")||keep.has(e));
+      }
     } else if (job.kind==="loadout") {
       const { base, parts, rarity, extra=[] } = job;
       if (!has(cfg.rarities,rarity) || !has(styles,rarity)) fail("unknown rarity "+rarity);
@@ -99,7 +129,18 @@ export function generateLayouts(data,cfgOrPath) {
         reserve(key);
         if (base!==undefined && (!has(animationSets,base) || !Array.isArray(animationSets[base].clips))) fail("unknown animation set "+base);
         layouts[key] = entries;
-        const clips = [...structuredClone(base===undefined?[]:animationSets[base].clips),...extra];
+        const clips = structuredClone([...(base===undefined?[]:animationSets[base].clips),...extra]);
+        if(job.grounding!==undefined){
+          const {clips:names,root,feet}=job.grounding??{};
+          if(!Array.isArray(names)||!names.length||new Set(names).size!==names.length)
+            fail("grounding.clips must list distinct clips");
+          for(const name of names){
+            const clip=clips.find(c=>c.name===name);
+            if(!clip)fail("unknown grounding clip "+name);
+            clip.ground={...clip.ground,root,feet};
+          }
+          for(const clip of clips)if(clip.ground)clip.ground.checkBetweenKeys=true;
+        }
         for (const [clipName,changes] of Object.entries(job.overrides ?? {})) {
           const clip = clips.find(c=>c.name===clipName);
           if (!clip?.poses) fail("unknown pose clip "+clipName);

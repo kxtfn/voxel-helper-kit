@@ -43,24 +43,41 @@ export function planDungeon(options) {
 
 export function inspectPlan(plan) {
   const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=4096);
-  const {floor,start,exit,accents,encounters}=plan??{};
+  const {floor,start,exit,accents,encounters,heights=[],maxStep}=plan??{};
   if(![floor,accents,encounters].every(a=>Array.isArray(a)&&a.length<=4096&&a.every(point)) ||
       !point(start)||!point(exit)) throw Error("invalid floor, markers or coordinates");
   const tiles=new Set(floor.map(String)),marks=[start,exit,...accents,...encounters].map(String);
   if(tiles.size!==floor.length || new Set(marks).size!==marks.length || marks.some(k=>!tiles.has(k)))
     throw Error("duplicate or misplaced tile or marker");
+  if(!Array.isArray(heights)||heights.length>tiles.size)
+    throw Error("invalid tile heights");
+  if((heights.length||maxStep!==undefined)&&(!Number.isFinite(maxStep)||maxStep<0))
+    throw Error("maxStep must be a nonnegative rise in grid units");
+  const offsets=new Map();
+  for(const p of heights){
+    if(!Array.isArray(p)||p.length!==3||!point(p.slice(0,2))||!Number.isSafeInteger(p[2])||Math.abs(p[2])>4096)
+      throw Error("invalid height at "+String(p));
+    const key=String(p.slice(0,2));
+    if(!tiles.has(key)||offsets.has(key))throw Error("duplicate or misplaced height at "+key);
+    offsets.set(key,p[2]);
+  }
   const blocked=new Set(accents.map(String));
   const queue=[start],parents=new Map([[String(start),null]]);
   for(const [x,z] of queue) for(const p of [[x+1,z],[x-1,z],[x,z+1],[x,z-1]]) {
     const k=String(p);
     if(tiles.has(k)&&!blocked.has(k)&&!parents.has(k)){
+      if(offsets.size&&Math.abs((offsets.get(k)??0)-(offsets.get(String([x,z]))??0))>maxStep)continue;
       queue.push(p); parents.set(k,[x,z]);
     }
   }
-  if(parents.size!==tiles.size-blocked.size) throw Error("disconnected walkable area");
+  if(parents.size!==tiles.size-blocked.size){
+    const missing=floor.find(p=>!blocked.has(String(p))&&!parents.has(String(p)));
+    throw Error("disconnected walkable area at "+missing);
+  }
   const route=[];
   for(let p=exit;p;p=parents.get(String(p)))route.push(p);
-  return route.reverse();
+  route.reverse();
+  return offsets.size?route.map(p=>[...p,offsets.get(String(p))??0]):route;
 }
 
 export function dungeonEntries(job,models,next,fail) {
@@ -70,21 +87,45 @@ export function dungeonEntries(job,models,next,fail) {
     route=inspectPlan(plan);
   } catch(e){fail(e.message);}
   const {step,height,floor,wall,decor,entry,gate,monsters,boss}=job;
-  if(!(step>0) || !Number.isFinite(step) || !Number.isFinite(height) ||
+  if(!(step>0) || !Number.isFinite(step) || !Number.isFinite(step*4097) || !Number.isFinite(height) || height<0 ||
      !Array.isArray(decor) || !decor.length || !Array.isArray(monsters) || !monsters.length ||
      ![...monsters,boss].every(n=>typeof n==="string" && /^[a-z0-9_-]+$/i.test(n)) ||
-     [floor,wall,entry,gate,...decor].some(k=>!Object.hasOwn(models,k))) fail("unknown dungeon modules or missing dimensions");
+     [floor,wall,entry,gate,...decor].some(k=>typeof k!=="string"||!Object.hasOwn(models,k))) fail("unknown dungeon modules or missing dimensions");
+  const sizes=job.sizes===undefined?{}:job.sizes;
+  if(!sizes||typeof sizes!=="object"||Array.isArray(sizes))fail("invalid sizes");
+  for(const [id,size] of Object.entries(sizes))
+    if(!Object.hasOwn(models,id)||!Array.isArray(size)||size.length!==3||!size.every(v=>Number.isFinite(v)&&v>0))
+      fail("invalid size for "+id);
+  const fitTo=(asset,w,h,d)=>{
+    if(!Object.hasOwn(sizes,asset))return;
+    const fit=[w,h,d].map((n,i)=>n===undefined?1:n/sizes[asset][i]);
+    if(!fit.every(v=>Number.isFinite(v)&&v>0))fail(asset+": invalid scale from sizes");
+    return fit;
+  };
   const entries=[],tiles=new Set(plan.floor.map(String));
-  const put=(asset,x,z,y,yaw=0)=>entries.push({name:"piece"+entries.length,asset,at:[x*step,y,z*step],yaw});
+  const offsets=new Map((plan.heights??[]).map(([x,z,y])=>[String([x,z]),y]));
+  const shift=(x,z)=>offsets.get(String([x,z]))??0;
+  const surface=(x,z)=>height+shift(x,z);
+  if(offsets.size&&height<=0)fail("raised floors require a positive tile height");
+  const put=(asset,x,z,y,yaw=0,fit)=>entries.push({name:"piece"+entries.length,asset,at:[x*step,y,z*step],yaw,...(fit?{fit}:{})});
+  const tileFit=fitTo(floor,step,height,step),wallFit=fitTo(wall,step);
   for(const [x,z] of plan.floor) {
-    put(floor,x,z,0,90*next(4));
-    for(const [dx,dz,angle] of [[1,0,90],[-1,0,-90],[0,1,0],[0,-1,180]])
-      if(!tiles.has(String([x+dx,z+dz])))put(wall,x+dx/2,z+dz/2,height,angle);
+    const y=shift(x,z),yaw=90*next(4);
+    put(floor,x,z,y,yaw,tileFit);
+    let bottom=y;
+    for(const [dx,dz,angle] of [[1,0,90],[-1,0,-90],[0,1,0],[0,-1,180]]){
+      if(!tiles.has(String([x+dx,z+dz])))put(wall,x+dx/2,z+dz/2,height+y,angle,wallFit);
+      else if(offsets.size)bottom=Math.min(bottom,surface(x+dx,z+dz));
+    }
+    // Close exposed risers without stretching the visible walking surface.
+    if(bottom<y){
+      put(floor,x,z,bottom,yaw,fitTo(floor,step,y-bottom,step)??[1,(y-bottom)/height,1]);
+    }
   }
-  for(const [x,z] of plan.accents)put(decor[next(decor.length)],x,z,height,90*next(4));
-  put(entry,...plan.start,height);
-  put(gate,...plan.exit,height);
-  const point=([x,z])=>[x*step,height,z*step];
+  for(const [x,z] of plan.accents)put(decor[next(decor.length)],x,z,surface(x,z),90*next(4));
+  put(entry,...plan.start,surface(...plan.start));
+  put(gate,...plan.exit,surface(...plan.exit));
+  const point=([x,z])=>[x*step,surface(x,z),z*step];
   const spawns=plan.encounters.map(p=>({asset:monsters[next(monsters.length)],at:point(p)}));
   spawns.push({asset:boss,at:point(plan.exit)});
   return {entries,plan,route,spawns};

@@ -59,6 +59,20 @@ export function orbitKeys(spec, grid, fail) {
   return { times, path };
 }
 
+// A uniform grid alone can miss an extremum on a parent with different key spacing.
+// Deduplicate at export precision so adjacent root keys never collapse in Unity or GLB.
+export function motionTimes(scene, groups, steps) {
+  const duration=scene.motion[0].times.at(-1), relevant=new Set(), stamps=new Map();
+  for(const name of groups){
+    for(let k=name;k&&!relevant.has(k);k=groupParent(scene,k))relevant.add(k);
+  }
+  const add=t=>stamps.set(Math.fround(t),t);
+  for(let i=0;i<=steps;i++)add(duration*(i/steps));
+  for(const t of scene.motion)if(relevant.has(t.group))for(const time of t.times)add(time);
+  add(0);add(duration);
+  return [...stamps.values()].sort((a,b)=>a-b);
+}
+
 // Correct root height from the lowest corner of the posed foot boxes.
 export function groundTrack(scene, spec, fail) {
   const { root, feet, lift } = spec;
@@ -79,28 +93,54 @@ export function groundTrack(scene, spec, fail) {
   const base = low(restBoxes);
   const duration = scene.motion[0].times.at(-1);
   const steps = Math.max((lift?.length ?? 0)*12,...scene.motion.map(t => t.times.length-1));
-  const times = Array.from({length:steps+1},(_,i) => duration*(i/steps));
-  const deltas = times.map((t,i) => {
+  const times = motionTimes(scene,feet,steps);
+  const deltas = times.map(t => {
     let extra = 0;
     if (lift) {
-      const f = i/steps*lift.length, j = Math.floor(f), u = f-j;
+      const f = t/duration*lift.length, j = Math.floor(f), u = f-j;
       const a = lift[j%lift.length], b = lift[(j+1)%lift.length];
       extra = (a+(b-a)*u*u*(3-2*u))*scene.grid;
     }
     return [0,base-low(movingBoxes({...scene,restBoxes},t))+extra,0];
   });
-  scene.motion.push({ group:root, times, deltas });
+  // Rotating soles can dip below the linear root track between two keys.
+  if(spec.checkBetweenKeys)protectSoles(scene,restBoxes,low,base,times,deltas);
+  scene.motion.push({ group:root, times, deltas, ...(scene.motion[0].holdEnd?{holdEnd:true}:{}) });
+}
+
+function protectSoles(scene,restBoxes,low,base,times,deltas){
+  const steps=times.length-1,padding=times.map(()=>0);
+  for(let i=0;i<steps;i++){
+    for(const u of [.25,.5,.75]){
+      const time=times[i]+u*(times[i+1]-times[i]);
+      const height=low(movingBoxes({...scene,restBoxes},time));
+      const missing=base-height-(deltas[i][1]*(1-u)+deltas[i+1][1]*u);
+      if(missing>1e-9){
+        padding[i]=Math.max(padding[i],missing);
+        padding[i+1]=Math.max(padding[i+1],missing);
+      }
+    }
+  }
+  if(!scene.motion[0].holdEnd)padding[0]=padding[steps]=Math.max(padding[0],padding[steps]);
+  for(let i=0;i<=steps;i++)deltas[i][1]+=padding[i];
 }
 
 export function poseTransform(scene, seconds) {
   const offsets = new Map(), rotations = new Map(), transforms = new Map();
-  for (const { group, times, deltas, degrees, direction } of scene.motion ?? []) {
-    const n = times.length - 1, frame = (seconds % times[n]) / times[n] * n;
-    const i = Math.min(n - 1, Math.floor(frame));
+  for (const { group, times, deltas, degrees, direction, holdEnd } of scene.motion ?? []) {
+    const n=times.length-1, duration=times[n];
+    let t=holdEnd?Math.max(0,Math.min(seconds,duration)):seconds%duration;
+    if(t<0)t+=duration;
+    let i=0, hi=n;
+    while(hi-i>1){
+      const mid=Math.floor((i+hi)/2);
+      if(times[mid]<=t)i=mid;else hi=mid;
+    }
+    const u=(t-times[i])/(times[hi]-times[i]);
     if (degrees) {
-      const angle = degrees[i] + (degrees[i+1]-degrees[i])*(frame-i);
+      const angle = degrees[i] + (degrees[hi]-degrees[i])*u;
       rotations.set(group, eulerZYX(...direction.map(v => v*angle)));
-    } else offsets.set(group, deltas[i].map((v, k) => v + (deltas[i+1][k] - v) * (frame - i)));
+    } else offsets.set(group, deltas[i].map((v, k) => v + (deltas[hi][k] - v) * u));
   }
   function world(key) {
     if (!key) return IDENTITY;

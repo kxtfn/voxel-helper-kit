@@ -178,6 +178,23 @@ test("bb2glb: wedge, corner and cylinder keep their shapes", () => {
   assert.equal(buildMesh(r).triangles, 8 + 6 + 60);
 });
 
+test("bb2glb: reject non-finite or non-positive atlas density before packing",()=>{
+  const probe=probeRecipe();
+  for(const texelsPerUnit of [0,-1,Infinity,NaN,null,"4"])
+    assert.throws(()=>buildMesh(probe,{texelsPerUnit}),/texelsPerUnit/);
+});
+
+test("bb2glb: touching faces keep the same tolerance on either side of a plane",()=>{
+  for(const gap of [0,5e-10,-5e-10,2e-9,-2e-9]){
+    const make=x=>({cf:[x,0,0,1,0,0,0,1,0,0,0,1],size:[1,1,1],color:"#CCCCCC",group:"Body"});
+    const restBoxes=[make(0),make(1+gap),make(2+2*gap)];
+    for(const order of [restBoxes,restBoxes.slice().reverse()]){
+      const recipe={...tinyRecipe({Body:{pivot:[0,0,0],blocks:[]}}),restBoxes:order};
+      assert.equal(buildMesh(recipe).triangles,Math.abs(gap)>1e-9?36:28);
+    }
+  }
+});
+
 test("bb2glb: atlas is a power of two within maxAtlas; texelsPerUnit halves when it does not fit", () => {
   const hd = hdRecipe();
   const m = buildMesh(hd);

@@ -7,7 +7,15 @@ namespace VoxelHelper
     {
         [HideInInspector] public Mesh[] frames;
         [HideInInspector] public int fps, warningFrames;
-        public bool WarningActive => warningFrames > 0 && previous < warningFrames;
+        public bool WarningActive => isActiveAndEnabled && warningFrames > 0 && previous < warningFrames;
+        [Min(0)] public int poolSize, maxLights;
+        [Min(0)] public float lightRange, lightIntensity;
+        public Color lightColor = Color.white;
+        internal uint PlayVersion { get; private set; }
+        static int activeLights;
+        Light point;
+        bool ownsLight;
+        MaterialPropertyBlock props;
         public bool loop;
         [HideInInspector] public float trailStart, trailEnd, trailWidth, trailSeconds;
         [HideInInspector] public Color trailColor;
@@ -21,14 +29,36 @@ namespace VoxelHelper
         float start;
         int previous;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLights() => activeLights = 0;
+
+        void OnDisable()
+        {
+            if (!ownsLight) return;
+            if (point) point.enabled = false;
+            ownsLight = false;
+            activeLights = Mathf.Max(0, activeLights - 1);
+        }
+
         void OnEnable()
         {
             filter = GetComponent<MeshFilter>();
-            var props = new MaterialPropertyBlock();
+            PlayVersion++;
+            if (props == null) props = new MaterialPropertyBlock();
             props.SetColor("_Tint", tint);
             GetComponent<MeshRenderer>().SetPropertyBlock(props);
             start = Time.time;
             previous = -1;
+            if (Application.isPlaying && activeLights < maxLights && lightRange > 0 && lightIntensity > 0)
+            {
+                if (!point) point = gameObject.AddComponent<Light>();
+                point.type = LightType.Point;
+                point.shadows = LightShadows.None;
+                point.color = lightColor * tint;
+                point.range = lightRange;
+                point.enabled = ownsLight = true;
+                activeLights++;
+            }
             Update();
         }
 
@@ -39,7 +69,13 @@ namespace VoxelHelper
             if (loop) index %= frames.Length;
             if (previous == index) return;
             previous = index;
-            if (index < frames.Length) filter.sharedMesh = frames[index];
+            if (index < frames.Length)
+            {
+                filter.sharedMesh = frames[index];
+                if (ownsLight && point)
+                    point.intensity = lightIntensity * (loop ? 1f : index < warningFrames ? 0f :
+                        (frames.Length - index) / (float)(frames.Length - warningFrames));
+            }
             else if (destroyOnFinish) Destroy(gameObject);
             else gameObject.SetActive(false);
         }

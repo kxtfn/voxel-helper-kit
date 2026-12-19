@@ -1,22 +1,23 @@
 import { auraGeometry } from "./aura.mjs";
+import { proceduralEffect } from "./effect_forms.mjs";
 const tau = Math.PI * 2;
 const add = (a,b) => a.map((v,k) => v+b[k]);
 const mul = (a,s) => a.map(v => v*s);
 const round = v => Math.round(v*100000)/100000;
 
 // Keep the outer boundary fixed. A second ring travels outward as the wind-up ends.
-function floorWarning(progress,tri,quad) {
+function floorWarning(progress,tri,quad,arc,start) {
   const point=(a,r)=>[r*Math.cos(a),0,r*Math.sin(a)];
   const pulse=0.5-0.5*Math.cos(tau*progress*3);
   for(let k=0;k<48;k++){
-    const a=tau*k/48,b=tau*(k+1)/48;
+    const a=start+arc*k/48,b=start+arc*(k+1)/48;
     tri([0,0,0],point(a,1),point(b,1),0,.085+.15*progress);
     quad(point(a,1),point(b,1),point(b,.966),point(a,.966),0,.8+.2*pulse);
     const r=.07+.89*progress;
     quad(point(a,r),point(b,r),point(b,r-.026),point(a,r-.026),1,.8);
     if(k%4===0){
-      const m=a+tau/96;
-      tri(point(m-.064,.92),point(m+.064,.92),point(m,.8+.05*pulse),2,.5+.45*pulse);
+      const m=a+arc/96,w=Math.min(.064,arc/96);
+      tri(point(m-w,.92),point(m+w,.92),point(m,.8+.05*pulse),2,.5+.45*pulse);
     }
   }
 }
@@ -26,8 +27,10 @@ export function generateEffect(id, spec, cfg) {
   const fail = msg => { throw new Error(cfg.paths.effects + ": " + id + ": " + msg); };
   const {seconds,fps,radius,seed,rings,sparks,shards,colors,cue} = spec ?? {};
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(id)) fail("invalid effect name");
+  const count=Math.round(seconds*fps);
   if (![seconds,radius].every(n => Number.isFinite(n) && n>0) ||
-      !Number.isInteger(fps) || fps<1 || !Number.isSafeInteger(seconds*fps) || seconds*fps<2)
+      !Number.isSafeInteger(fps) || fps<1 || fps>2147483647 || !Number.isSafeInteger(count) || count<2 ||
+      Math.abs(count-seconds*fps)>Number.EPSILON*count)
     fail("expected positive radius, fps and duration with an integral frame count >= 2");
   if (![rings,sparks,shards].every(n => Number.isSafeInteger(n) && n>=0) ||
       !Number.isSafeInteger(seed) || !(rings+sparks+shards)) fail("invalid seed or particle counts");
@@ -39,21 +42,35 @@ export function generateEffect(id, spec, cfg) {
     fail("invalid cue scene, clip, group, phase or offset");
   const aura = spec.kind==="aura";
   const warning=spec.kind==="telegraph";
-  if (spec.kind!==undefined && !aura && !warning && spec.kind!=="burst") fail("unknown effect kind");
+  const procedural=["smoke","fire","lightning","ice"].includes(spec.kind);
+  if (spec.kind!==undefined && !procedural && !aura && !warning && spec.kind!=="burst") fail("unknown effect kind");
+  if(procedural&&(!sparks||!Number.isFinite(spec.height)||spec.height<=0||
+    (spec.spread!==undefined&&(!Number.isFinite(spec.spread)||spec.spread<0||spec.spread>1))))
+    fail("expected positive sparks and height, spread in [0,1]");
+  const {arc=360,heading=0}=spec;
+  if(!Number.isFinite(heading)||Math.abs(heading)>360||!Number.isFinite(arc)||arc<=0||arc>360||
+     (!warning&&spec.arc!==undefined))fail("expected telegraph arc in (0,360] and heading in [-360,360]");
+  const sweep=arc*Math.PI/180,start=sweep===tau?0:(heading-90-arc/2)*Math.PI/180;
   if (aura && (!Number.isFinite(spec.height) || spec.height<=0)) fail("expected positive aura height");
   const trail = spec.trail;
   if (trail !== undefined && (!cue || aura || !trail || ![trail.start,trail.end,trail.width,trail.seconds].every(Number.isFinite) ||
       trail.start<0 || trail.start>=trail.end || trail.end>1 || trail.width<=0 || trail.seconds<=0))
     fail("expected a burst cue, trail interval within [0,1], positive width and seconds");
   const unit = cfg.defaultGrid * cfg.unityUnitsPerStud;
-  const count = seconds*fps;
+  const {poolSize=0,maxLights=0}=cfg.generation?.vfx??{};
+  if([poolSize,maxLights].some(v=>!Number.isInteger(v)||v<0||v>2147483647))
+    fail("generation.vfx.poolSize and maxLights must be non-negative integers");
+  if(spec.light!==undefined&&(!spec.light||![spec.light.range,spec.light.intensity].every(n=>Number.isFinite(n)&&n>0)))
+    fail("expected positive light range and intensity");
   const warningFrames=warning?spec.warningFrames:0;
   if (warning && (!cue || trail!==undefined || !rings || !Number.isInteger(warningFrames) ||
       warningFrames<2 || warningFrames>count-2))
     fail("telegraph needs a cue, rings, no trail, and warningFrames leaving at least two frames per stage");
   if (!warning && spec.warningFrames!==undefined) fail("warningFrames requires kind telegraph");
   // Bound allocation before expanding editable JSON to per-frame triangles.
-  if ((96*rings+2*sparks+(aura ? 10 : 4)*shards+(aura && rings ? 24 : 0))*(count-warningFrames)
+  const perFrame=procedural?sparks*(spec.kind==="lightning"?27:5):
+    96*rings+2*sparks+(aura ? 10 : 4)*shards+(aura && rings ? 24 : 0);
+  if (perFrame*(count-warningFrames)
       +252*warningFrames > 1_000_000)
     fail("too many triangles across frames, reduce frame count or particles");
   const palette = colors.map(c => parseInt(c.slice(1),16));
@@ -72,11 +89,15 @@ export function generateEffect(id, spec, cfg) {
       tri(a,c,d,col,alpha);
     }
     if (i<warningFrames) {
-      floorWarning(i/(warningFrames-1),tri,quad);
+      floorWarning(i/(warningFrames-1),tri,quad,sweep,start);
       return {xyz,rgba};
     }
     if (aura) {
       auraGeometry(spec,t,quad,random);
+      return {xyz,rgba};
+    }
+    if(procedural){
+      proceduralEffect(spec,t,tri,quad,random);
       return {xyz,rgba};
     }
     for (let j=0;j<rings;j++) {
@@ -91,17 +112,22 @@ export function generateEffect(id, spec, cfg) {
         return j%2 ? [a,b,-u*0.42] : [a,b*0.14-j*0.05,b*0.84];
       };
       for (let k=0;k<48;k++) {
-        const a = tau*k/48+t*(j+1), b = a+tau/48*(j ? 0.79 : 1);
+        const a = sweep*k/48+(arc===360?t*(j+1):start), b = a+sweep/48*(j ? 0.79 : 1);
         quad(point(a,r),point(b,r),point(b,r-w),point(a,r-w),j%2,(1-u)**1.6);
       }
     }
     for (let j=0;j<sparks+shards;j++) {
       const gem = j>=sparks, a = random()*tau, z = random()*1.7-1;
       const d = [Math.cos(a)*Math.sqrt(1-z*z),Math.sin(a)*Math.sqrt(1-z*z),z];
+      if(arc<360){
+        const theta=start+sweep*a/tau;
+        d[0]=Math.cos(theta)*Math.sqrt(1-z*z);
+        d[1]=Math.abs(z);d[2]=Math.sin(theta)*Math.sqrt(1-z*z);
+      }
       if(warning)d[1]=Math.abs(d[1]);
       const u = t/(0.55+random()*0.45);
       const speed = (0.48+0.72*random())*(warning ? .72 : 1);
-      const p = add(mul(d,(0.08+u*(2-u))*speed),[0,-0.43*u*u,-0.16*u]);
+      const p = add(mul(d,(0.08+u*(2-u))*speed),[0,-0.43*u*u,arc===360?-0.16*u:0]);
       if(warning)p[1]=Math.max(.02,p[1]);
       const w = (gem ? 0.039 : 0.012)*(0.5+random())*(1-u);
       const edge = mul([-Math.sin(a),Math.cos(a),0],w);
@@ -118,6 +144,9 @@ export function generateEffect(id, spec, cfg) {
     return {xyz,rgba};
   });
   return { schema:1,id,fps,frames,loop:aura || undefined,
+    alphaBlend:spec.kind==="smoke"||undefined,
+    poolSize:!aura&&poolSize||undefined,
+    light:spec.light&&{range:round(spec.light.range*unit),intensity:spec.light.intensity,color:palette[0],maxLights},
     warningFrames:warningFrames || undefined,
     trail:trail && {...trail,width:trail.width*unit,color:palette[0]},
     cue:cue && {...cue,offset:cue.offset.map((v,k) => round(v*unit*(k===2?-1:1)))} };

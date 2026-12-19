@@ -11,9 +11,15 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
   const satin = cfg.generation?.jobs?.[recipe.id]?.satin === true || undefined;
   const point = ([x, y, z]) => [x * scale, y * scale, -z * scale];
   const { groups, atlas, triangles, maps } = mesh;
+  const capsule=recipe.colliders?.capsule;
+  const collision=capsule?{capsule:{center:point(capsule.center),height:capsule.height*scale,radius:capsule.radius*scale}}:{};
+  function jointBox(name){
+    const box=recipe.colliders?.joints?.[name];
+    return box?{boxCollider:{center:point(box.center),size:box.size.map(v=>v*scale),trigger:box.trigger}}:{};
+  }
   const nodes = groups.map(({ name, parent, translation, pivot, meshes }) => ({
-    name, parent: parent ?? "", offset: point(translation),
-    parts: meshes.map(({ material, faces }) => {
+    name, parent: parent ?? "", offset: point(translation),...jointBox(name),
+    parts: meshes.map(({ material, faces, opacity }) => {
       const positions = [], uv = [], indices = [];
       for (const f of faces) {
         const first = positions.length / 3;
@@ -23,7 +29,7 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
         });
         for (let i = 1; i + 1 < f.world.length; i++) indices.push(first, first + i + 1, first + i);
       }
-      return { material: material ?? "base", positions, uv, indices };
+      return { material: material ?? "base", ...(opacity<1?{opacity}:{}), positions, uv, indices };
     }),
   }));
   function bind(motion, targets) {
@@ -42,10 +48,10 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
       }
     }
   }
-  const clips = recipe.clips?.map(({name,loop,motion}) => {
+  const clips = recipe.clips?.map(({name,loop,motion,events}) => {
     const tracks = [...new Set(motion.map(t => t.group))].map(name => ({name}));
     bind(motion,tracks);
-    return { name, loop, tracks };
+    return { name, loop, tracks, ...(events?.length ? { events } : {}) };
   });
   if (!clips) bind(recipe.motion ?? [],nodes);
   const layers = {};
@@ -53,7 +59,7 @@ export function unityScene(recipe, cfgOrPath, mesh = buildMesh(recipe)) {
     for (const name of ["orm", "normal", "emission", "mask"])
       layers[name] = encodePNG(atlas.width, atlas.height, maps[name]).toString("base64");
   }
-  return { schema: clips ? 2 : 1, satin, clips, ...(recipe.combat?{combat:recipe.combat}:{}), id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
+  return { schema: clips ? 2 : 1, satin, clips, ...collision, ...(recipe.combat?{combat:recipe.combat}:{}), id: recipe.id, clipName: recipe.clipName, triangles, nodes, ...layers,
     png: encodePNG(atlas.width, atlas.height, atlas.rgba).toString("base64") };
 }
 

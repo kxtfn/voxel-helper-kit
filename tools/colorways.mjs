@@ -5,12 +5,13 @@ import { readText } from "./files.mjs";
 import { decodePNG } from "./voxel_render.mjs";
 import { encodePNG } from "./png.mjs";
 
-export function colorways(id,cfgOrPath,check=false,sets=false){
+export function colorways(id,cfgOrPath,check=false,sets=false,art=false){
   const cfg=configOf(cfgOrPath);
-  const job=cfg.generation.jobs?.[id];
-  if(!job?.colorways||!Object.hasOwn(cfg.generation.jobs,id)||!/^[a-z0-9_-]+$/i.test(id))
+  const job=cfg.generation.jobs?.[id]??{};
+  if(art&&sets)throw Error("Choose --styles or --kits");
+  if(!/^[a-z0-9_-]+$/i.test(id)||(!art&&(!job.colorways||!Object.hasOwn(cfg.generation.jobs,id))))
     throw Error(cfg.file+": unknown colorway set "+id);
-  const dir=cfg.paths.export+(sets?"/kits/":"/looks/")+id;
+  const dir=cfg.paths.export+(art?"/styles/":sets?"/kits/":"/looks/")+id;
   function save(key,bytes){
     const path=dir+"/"+key;
     if(existsSync(path)&&readFileSync(path).equals(bytes))return;
@@ -18,13 +19,15 @@ export function colorways(id,cfgOrPath,check=false,sets=false){
     mkdirSync(dir,{recursive:true});
     writeFileSync(path,bytes);
   }
-  const options=sets?[{},...inventory(cfg).presets.filter(p=>p.value.id===id&&p.value.set)]:["",...Object.keys(job.colorways)].map(colorway=>({value:{colorway}}));
+  const options=art?inventory(cfg).profiles.map(p=>({title:p.title,value:{style:p.id}})):
+    sets?[{},...inventory(cfg).presets.filter(p=>p.value.id===id&&p.value.set)]:["",...Object.keys(job.colorways)].map(colorway=>({value:{colorway}}));
+  if(!options.length)throw Error(cfg.file+": no generation.artStyles");
   const names=new Set();
   const items=options.map(({value={},title})=>{
     const params={id,view:job.preview?.view??"34",mode:cfg.edges.mode,seed:job.seed,colorway:"",
       ...(cfg.edges.mode==="micro"||cfg.edges.mode==="custom"?{bevel:cfg.edges[cfg.edges.mode]}:{}),...value};
     const {files,clips,id:asset}=buildVariant(params,cfg);
-    const name=sets?asset:params.colorway||"default";
+    const name=art?params.style:sets?asset:params.colorway||"default";
     if(names.has(name))throw Error(cfg.file+": duplicate preview name "+name);
     names.add(name);
     save(name+".preset.json",Buffer.from(JSON.stringify(params,null,2)+"\n"));
@@ -35,7 +38,7 @@ export function colorways(id,cfgOrPath,check=false,sets=false){
       save(name+suffix+".vhkscene",scene);
       return {bytes,preview,triangles:JSON.parse(scene).triangles,animated:!!clips.length};
     };
-    return {id:sets?asset:params.colorway?id+"-"+params.colorway:id,name:title??job.colorways[params.colorway]?.title??job.title??id,
+    return {id:art?id+"-"+name:sets?asset:params.colorway?id+"-"+params.colorway:id,name:title??job.colorways?.[params.colorway]?.title??job.title??id,
       type:job.category??id,seed:job.seed,...variant(""),lod:job.lod?variant(".lod1"):undefined};
   });
   const html=readText(new URL("./gallery.html",import.meta.url)).replace("/*SLOTS*/","null")
@@ -57,6 +60,6 @@ export function colorways(id,cfgOrPath,check=false,sets=false){
   return dir;
 }
 if(process.argv[1]?.endsWith("colorways.mjs")){
-  try{console.log(colorways(process.argv[2],undefined,process.argv.includes("--check"),process.argv.includes("--kits")))}
+  try{console.log(colorways(process.argv[2],undefined,process.argv.includes("--check"),process.argv.includes("--kits"),process.argv.includes("--styles")))}
   catch(e){console.error(e.message);process.exitCode=1}
 }

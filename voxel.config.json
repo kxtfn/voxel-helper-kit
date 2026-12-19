@@ -1,4 +1,13 @@
 {
+  "materials": {
+    "steel": {"title":"Сталь","pattern":"brushed","tint":"#A7B9C9","mix":0.45,"metal":0.94,"rough":0.27,"wear":0.4,"detail":0.65},
+    "brass": {"title":"Латунь","pattern":"brushed","tint":"#E5AE4B","mix":0.69,"metal":0.87,"rough":0.34,"wear":0.55,"detail":0.52},
+    "leather": {"title":"Кожа","pattern":"leather","tint":"#884931","mix":0.54,"metal":0,"rough":0.71,"wear":0.48,"detail":0.8},
+    "cloth": {"title":"Ткань","pattern":"weave","tint":"#FFFFFF","mix":0,"metal":0,"rough":0.93,"wear":0.2,"detail":0.68},
+    "wood": {"title":"Дерево","pattern":"wood","tint":"#AF713C","mix":0.55,"metal":0,"rough":0.69,"wear":0.39,"detail":0.82},
+    "stone": {"title":"Камень","pattern":"stone","tint":"#878789","mix":0.64,"metal":0,"rough":0.91,"wear":0.65,"detail":0.9},
+    "glass": {"title":"Стекло · непрозрачное","pattern":"polished","tint":"#9EE9FA","mix":0.48,"metal":0,"rough":0.06,"wear":0.05,"detail":0.15}
+  },
   "edges": {
     "mode": "sharp",
     "micro": 0.04,
@@ -11,6 +20,32 @@
     }
   },
   "generation": {
+    "artStyles": {
+      "clean": {
+        "title": "Clean Voxel", "ramp": ["#16243A","#5689AE","#F5FFF9"], "mix": 0.12,
+        "finish": {"detail":0,"wear":0,"rough":0.55,"gradient":0,"occlusion":0.28}
+      },
+      "fantasy": {
+        "title": "Fantasy", "ramp": ["#1C1643","#7967B9","#FFE9A7"], "mix": 0.34,
+        "finish": {"detail":0.23,"rough":0.32,"wear":0.25,"gradient":0.34,"occlusion":0.58}
+      },
+      "dark-fantasy": {
+        "title": "Dark Fantasy", "ramp": ["#090917","#39364B","#D8AB7A"], "mix": 0.62,
+        "finish": {"detail":0.64,"rough":0.51,"wear":0.78,"gradient":0.42,"occlusion":0.89}
+      },
+      "painted": {
+        "title": "Hand Painted", "ramp": ["#30204A","#C76C53","#FFE7B3"], "mix": 0.36,
+        "finish": {"detail":0.12,"metal":0.08,"rough":0.85,"wear":0.09,"gradient":0.65,"occlusion":0.48}
+      },
+      "pixel": {
+        "title": "Pixel Art", "ramp": ["#191446","#4876B9","#FFF1A9"], "mix": 0.22, "levels": 8,
+        "finish": {"detail":0,"metal":0,"rough":0.95,"wear":0,"gradient":0,"occlusion":0.15}
+      },
+      "weathered": {
+        "title": "Weathered", "ramp": ["#211D20","#817259","#EEE4C4"], "mix": 0.54,
+        "finish": {"detail":0.95,"rough":0.74,"wear":1,"chips":1,"scratches":1,"gradient":0.18,"occlusion":0.77}
+      }
+    },
     "wardrobe": {
       "heroes": [
         "bastion",
@@ -1744,6 +1779,7 @@
       },
       "dawn": {
         "kind": "loadout",
+        "grounding": {"clips":["Idle","Walk","Run","Pulse"],"root":"hero.Legs","feet":["bootL.Body","bootR.Body"]},
         "seed": 8,
         "rarity": "legendary",
         "base": "champion",
@@ -3117,6 +3153,7 @@
       },
       "eclipse": {
         "kind": "loadout",
+        "grounding": {"clips":["Idle","Walk","Run","Pulse"],"root":"hero.Legs","feet":["bootL.Body","bootR.Body"]},
         "seed": 8,
         "rarity": "legendary",
         "base": "champion",
@@ -4390,8 +4427,18 @@
       "level": "citadel",
       "lineup": "figures"
     },
+    "bodyEditor": {
+      "min": 0.6,
+      "max": 1.6,
+      "labels": {
+        "torso": "Корпус", "hips": "Таз", "head": "Голова",
+        "arms": "Плечи", "forearms": "Предплечья", "hands": "Кисти",
+        "legs": "Бёдра", "shins": "Голени", "feet": "Стопы"
+      }
+    },
     "rigs": {
       "oathbound": {
+        "capsuleGroup": "Body",
         "zones": {
           "torso": [
             "Body"
@@ -4404,7 +4451,9 @@
           ],
           "arms": [
             "ArmL",
-            "ArmR",
+            "ArmR"
+          ],
+          "forearms": [
             "ForearmL",
             "ForearmR"
           ],
@@ -4414,7 +4463,9 @@
           ],
           "legs": [
             "ThighL",
-            "ThighR",
+            "ThighR"
+          ],
+          "shins": [
             "ShinL",
             "ShinR"
           ],
@@ -4435,6 +4486,7 @@
         "floorSocket": "bootL"
       },
       "solbody": {
+        "capsuleGroup": "Body",
         "zones": {
           "torso": [
             "Body"
@@ -4447,7 +4499,9 @@
           ],
           "arms": [
             "ArmL",
-            "ArmR",
+            "ArmR"
+          ],
+          "forearms": [
             "ForearmL",
             "ForearmR"
           ],
@@ -4457,7 +4511,9 @@
           ],
           "legs": [
             "ThighL",
-            "ThighR",
+            "ThighR"
+          ],
+          "shins": [
             "ShinL",
             "ShinR"
           ],
@@ -4500,12 +4556,22 @@
           1,
           1
         ],
+        "forearms": [
+          1,
+          1,
+          1
+        ],
         "hands": [
           1,
           1,
           1
         ],
         "legs": [
+          1,
+          1,
+          1
+        ],
+        "shins": [
           1,
           1,
           1
@@ -4537,12 +4603,22 @@
           1.06,
           1.24
         ],
+        "forearms": [
+          1.28,
+          1.06,
+          1.24
+        ],
         "hands": [
           1.2,
           1.1,
           1.16
         ],
         "legs": [
+          1.26,
+          0.94,
+          1.2
+        ],
+        "shins": [
           1.26,
           0.94,
           1.2
@@ -4574,12 +4650,22 @@
           1.1,
           0.88
         ],
+        "forearms": [
+          0.84,
+          1.1,
+          0.88
+        ],
         "hands": [
           0.94,
           1,
           0.95
         ],
         "legs": [
+          0.9,
+          1.19,
+          0.88
+        ],
+        "shins": [
           0.9,
           1.19,
           0.88
@@ -4611,12 +4697,22 @@
           0.755,
           1.14
         ],
+        "forearms": [
+          1.12,
+          0.755,
+          1.14
+        ],
         "hands": [
           1.1,
           1,
           1.1
         ],
         "legs": [
+          1.14,
+          0.71,
+          1.14
+        ],
+        "shins": [
           1.14,
           0.71,
           1.14
@@ -4862,6 +4958,14 @@
       }
     },
     "studioPresets": [
+      {
+        "title": "Сабельная гарда",
+        "file": "example/guard.preset.json"
+      },
+      {
+        "title": "Складчатый плащ",
+        "file": "example/eclipse-cloth.preset.json"
+      },
       {
         "title": "Северное сияние",
         "file": "example/aurora.preset.json"

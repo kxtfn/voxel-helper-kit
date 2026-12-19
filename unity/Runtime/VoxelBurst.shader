@@ -1,12 +1,16 @@
 Shader "VoxelHelper/Burst"
 {
-    Properties { [HDR] _Tint ("Tint", Color) = (1,1,1,1) }
+    Properties
+    {
+        [HDR] _Tint ("Tint", Color) = (1,1,1,1)
+        [HideInInspector] _DstBlend ("Destination Blend", Float) = 1
+    }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
         Pass
         {
-            Cull Off ZWrite Off Blend SrcAlpha One
+            Cull Off ZWrite Off Blend SrcAlpha [_DstBlend]
             ColorMask RGB
             CGPROGRAM
             #pragma vertex vert

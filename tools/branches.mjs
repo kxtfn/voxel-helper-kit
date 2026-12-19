@@ -41,8 +41,8 @@ function planBranches(job, fail){
       const diff=other.level-room.level;
       if(Math.abs(diff)>1)fail(label+"more than one level between rooms");
       if(span*step<minWidth)fail(label+"passage too narrow");
-      if(diff&&rise/risers>maxRise)fail(label+"step too high");
-      if(diff&&run*step/risers<minTread)fail(label+"tread too shallow");
+      if(diff&&rise/risers>Math.min(maxRise,job.maxRise??Infinity))fail(label+"step too high");
+      if(diff&&run*step/risers<Math.max(minTread,job.minTread??0))fail(label+"tread too shallow");
       const edge={from:room.cell,to:other.cell};
       if(diff)stairs.push(edge);
       else bridges.push(edge);

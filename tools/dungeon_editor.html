@@ -9,10 +9,19 @@ input{width:125px}button:hover,label:hover{border-color:#008775}button:disabled{
 .primary,[aria-pressed=true]{background:#19304b;color:white}main{background:white;border:1px solid #dde4ea;border-radius:16px;padding:18px;margin:12px 0}
 #board{overflow:auto;max-height:62vh;margin:16px 0;background:#f4f7fa;border-radius:10px}
 canvas{display:block;margin:auto;cursor:crosshair}#status{margin-right:auto;font-weight:600}p{color:#53677b}code{overflow-wrap:anywhere}
+#terrain{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#terrain[hidden]{display:none}
+#terrain label{border:0;padding:0}#terrain input{width:96px}#terrain span{color:#53677b;font-size:14px}
 </style>
 <header><div><small>VOXEL HELPER / КАРТОГРАФИЯ</small><h1></h1></div>
 <nav>Сид <input type=number id=seed aria-label="Сид"><button id=regen>Сгенерировать</button></nav></header>
-<main><nav id=tools></nav><div id=board><canvas></canvas></div>
+<main><nav id=tools></nav>
+<div id=terrain hidden>
+<label>Смещение Y <input id=offset type=number min=-4096 max=4096 step=1 value=1></label>
+<label>Допустимый перепад <input id=maxStep type=number min=0 step=any></label>
+<button id=flatten>Выровнять карту</button>
+<span>Высоты в клетках сетки. Нажми на плитку для изменения, Shift + клик берёт её высоту. Красная граница непроходима.</span>
+</div>
+<div id=board><canvas></canvas></div>
 <footer><span id=status role=status></span><button id=undo>Отменить</button>
 <label>Открыть JSON<input type=file hidden accept=".json" id=open></label><button class=primary id=save>Сохранить JSON</button></footer></main>
 <p>Выбери инструмент и нажми на клетку. Повторный клик снимает декор или врага. Для переноса входа или выхода выбери свободную плитку. Бирюзовая линия показывает кратчайший путь до босса. Декор перекрывает проход.</p>
@@ -25,11 +34,11 @@ const filename=id+'.plan.json',stack=[],size=28;
 $('h1').textContent=job.title||id;
 $('code').textContent='node tools/dungeon_editor.mjs '+id+' --build '+filename;
 $('#seed').value=job.seed;
-let plan=job.plan??planDungeon(job),mode='floor',left,top;
-const pens={floor:'Пол',erase:'Ластик',start:'Вход',exit:'Босс',accents:'Декор',encounters:'Враг'};
+let plan=job.plan??planDungeon(job),mode='floor',originX,originZ;
+const pens={floor:'Пол',erase:'Ластик',start:'Вход',exit:'Босс',accents:'Декор',encounters:'Враг',height:'Высота'};
 for(const [key,name] of Object.entries(pens)){
   const b=document.createElement('button');b.textContent=name;b.dataset.key=key;
-  b.onclick=()=>{mode=key;select()};$('#tools').append(b);
+  b.onclick=()=>{mode=key;select();draw()};$('#tools').append(b);
 }
 function select(){for(const b of $('#tools').children)b.setAttribute('aria-pressed',String(b.dataset.key===mode))}
 function bounds(p){
@@ -39,13 +48,21 @@ function bounds(p){
   return [x,z,w,h];
 }
 function draw(){
-  const [x,z,w,h]=bounds(plan);left=x;top=z;
+  const [x,z,w,h]=bounds(plan);originX=x;originZ=z;
+  const terrain=mode==='height',limit=plan.maxStep??Math.max(0,job.height);
+  $('#terrain').hidden=!terrain;$('#maxStep').value=limit;
+  $('#flatten').disabled=!plan.heights?.length;
+  const heights=new Map((plan.heights??[]).map(([i,j,y])=>[String([i,j]),y]));
+  const height=(i,j)=>heights.get(String([i,j]))??0;
   canvas.width=w*size;canvas.height=h*size;
   const X=i=>(i-x)*size+size/2,Y=j=>(j-z)*size+size/2;
   ctx.fillStyle='#ced9e3';
   for(let i=0;i<w;i++)for(let j=0;j<h;j++)ctx.fillRect(i*size+13,j*size+13,2,2);
-  ctx.fillStyle='#2e435c';
-  for(const [i,j] of plan.floor)ctx.fillRect(X(i)-13,Y(j)-13,26,26);
+  for(const [i,j] of plan.floor){
+    const y=height(i,j);
+    ctx.fillStyle=y>0?'#446856':y<0?'#38376e':'#2e435c';
+    ctx.fillRect(X(i)-13,Y(j)-13,26,26);
+  }
   const status=$('#status');
   try{
     const path=inspectPlan(plan);
@@ -53,8 +70,9 @@ function draw(){
     for(const [i,j] of path)ctx.lineTo(X(i),Y(j));ctx.stroke();
     status.textContent=plan.floor.length+' плиток   ·   '+(path.length-1)+' шагов   ·   врагов с боссом '+(plan.encounters.length+1);
     status.style.color='#007869';$('#save').disabled=false;
-  }catch{
-    status.textContent='Проход разорван. Соедини все свободные плитки.';status.style.color='#bf352c';$('#save').disabled=true;
+  }catch(error){
+    status.textContent='Нет прохода к плитке '+error.message.split(' at ').at(-1)+'. Проверь перепад высот и препятствия.';
+    status.style.color='#bf352c';$('#save').disabled=true;
   }
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 14px system-ui';
   function mark([i,j],color,s){
@@ -64,6 +82,24 @@ function draw(){
   mark(plan.start,'#60ebc6','В');mark(plan.exit,'#ffb25a','Б');
   for(const p of plan.accents)mark(p,'#b3c2d5','◆');
   for(const p of plan.encounters)mark(p,'#ff878c','×');
+  if(heights.size){
+    const tiles=new Set(plan.floor.map(String));
+    ctx.fillStyle='#ff534d';
+    for(const [i,j] of plan.floor){
+      for(const [dx,dz] of [[1,0],[0,1]]){
+        if(!tiles.has(String([i+dx,j+dz]))||Math.abs(height(i,j)-height(i+dx,j+dz))<=limit)continue;
+        if(dx)ctx.fillRect(X(i)+12,Y(j)-13,4,26);
+        else ctx.fillRect(X(i)-13,Y(j)+12,26,4);
+      }
+    }
+    if(terrain){
+      ctx.font='bold 10px system-ui';
+      for(const [i,j,y] of plan.heights){
+        ctx.fillStyle='#172437';ctx.fillRect(X(i)-12,Y(j)+2,24,11);
+        ctx.fillStyle='#fff';ctx.fillText(String(y),X(i),Y(j)+7,23);
+      }
+    }
+  }
   $('#undo').disabled=!stack.length;
 }
 function apply(next){
@@ -71,11 +107,21 @@ function apply(next){
   stack.push(plan);if(stack.length>100)stack.shift();plan=next;draw();
 }
 canvas.onclick=e=>{
-  const p=[left+Math.floor(e.offsetX/size),top+Math.floor(e.offsetY/size)];
+  const p=[originX+Math.floor(e.offsetX/size),originZ+Math.floor(e.offsetY/size)];
   const same=a=>String(a)===String(p),other=a=>!same(a);
-  if(same(plan.start)||same(plan.exit)||p.some(n=>Math.abs(n)>4096))return;
+  if((mode!=='height'&&(same(plan.start)||same(plan.exit)))||p.some(n=>Math.abs(n)>4096))return;
   const a=structuredClone(plan);
-  if(mode==='floor'){
+  if(mode==='height'){
+    if(!a.floor.some(same))return;
+    const previous=a.heights?.find(h=>same(h.slice(0,2)))?.[2]??0;
+    if(e.shiftKey){$('#offset').value=previous;return}
+    const y=$('#offset').valueAsNumber;
+    if(!Number.isSafeInteger(y)||Math.abs(y)>4096)return alert('Укажи целую высоту от −4096 до 4096');
+    if(y===previous)return;
+    a.heights=(a.heights??[]).filter(h=>other(h.slice(0,2)));
+    if(y)a.heights.push([...p,y]);
+    a.maxStep??=Math.max(0,job.height);
+  }else if(mode==='floor'){
     if(a.floor.some(same)||a.floor.length>=4096)return;
     a.floor.push(p);
   }else{
@@ -85,11 +131,22 @@ canvas.onclick=e=>{
       a[mode]=p;
     }else{
       for(const key of ['accents','encounters'])a[key]=a[key].filter(other);
-      if(mode==='erase')a.floor=a.floor.filter(other);
+      if(mode==='erase'){
+        a.floor=a.floor.filter(other);
+        if(a.heights)a.heights=a.heights.filter(h=>other(h.slice(0,2)));
+      }
       else if(!plan[mode].some(same))a[mode].push(p);
     }
   }
   apply(a);
+};
+$('#maxStep').onchange=()=>{
+  const maxStep=$('#maxStep').valueAsNumber;
+  if(!Number.isFinite(maxStep)||maxStep<0){draw();return alert('Перепад должен быть неотрицательным числом')}
+  if(maxStep!==plan.maxStep)apply({...plan,maxStep});
+};
+$('#flatten').onclick=()=>{
+  const next=structuredClone(plan);delete next.heights;apply(next);
 };
 $('#undo').onclick=()=>{if(stack.length){plan=stack.pop();draw()}};
 $('#regen').onclick=()=>{

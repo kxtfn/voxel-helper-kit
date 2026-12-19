@@ -33,6 +33,16 @@ test("Unsafe dimensions, bad assets and stairs without clearance are rejected",(
     {boss:"../exit"},{sizes:{slab:[2,0,2]}},{levels:1}])assert.throws(()=>generate(patch));
 });
 
+test("Linear flights enforce the same walkability limits as branch crossings",()=>{
+  const bounds={minWidth:18,maxRise:1.25,minTread:1.5};
+  assert.deepEqual(generate(bounds),generate({}));
+  assert.throws(()=>generate({minWidth:19}),/narrow/);
+  assert.throws(()=>generate({maxRise:1}),/high/);
+  assert.throws(()=>generate({minTread:2}),/shallow/);
+  assert.throws(()=>generate({minWidth:0}),/minWidth/);
+  assert.throws(()=>generate({sizes:{slab:[1,1,Number.MIN_VALUE]}}),/scale for slab/);
+});
+
 test("Unity and sidecar agree on elevation, route and actor positions",t=>{
   const actor={kind:"loadout",parts:[{name:"mob",choices:["slab"]}],seed:1,rarity:"common",
     extra:[{name:"Idle",poses:{mob:{seconds:1,joints:{Body:{axis:"x",angles:[0,5]}}}}}]};

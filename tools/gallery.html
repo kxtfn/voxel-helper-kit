@@ -18,6 +18,11 @@ canvas,#still{width:100%;height:100%;object-fit:contain;touch-action:none;cursor
 footer{padding:18px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}a{margin-left:auto;background:#354fdb;color:white;border:none}#time{min-width:65px;width:16%;accent-color:#354fdb}[hidden]{display:none!important}
 @media(max-width:850px){main{grid-template-columns:1fr;margin:12px auto;gap:12px}section{display:flex}section button{width:auto;min-width:max-content}section img{width:42px;height:42px}#space{height:54vh}#info{top:12px;left:14px}h1{font-size:18px}footer{padding:12px}button,select,a{font-size:13px;padding:8px}#hint{font-size:11px}}
 </style>
+<style>
+body.timeline header,body.timeline aside,body.timeline footer,body.timeline #info{display:none}
+body.timeline main{display:block;width:100%;margin:0}
+body.timeline #space{height:calc(100vh - 2px)}
+</style>
 <header><svg width="29" height="32" viewBox="0 0 30 32"><path fill="#6883ff" d="M15 0 30 8 15 16 0 8Z"/><path fill="#27348d" d="M0 10 14 18V32L0 24Z"/><path fill="#4058e9" d="M30 10 16 18V32L30 24Z"/></svg>Voxel Helper <span>Коллекция моделей</span></header>
 <main><aside><nav></nav><section></section></aside>
 <article><div id="outfit" hidden></div><div id="space"><canvas></canvas><img id="still" hidden alt="Предпросмотр">
@@ -25,7 +30,11 @@ footer{padding:18px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center
 <footer><select id="lighting" aria-label="Освещение" hidden>
 <option value="0">Студия</option><option value="1">Факел</option><option value="2">Лунный свет</option>
 <option value="3">Без света</option><option value="4">Силуэт</option></select>
-<button id="arpg" hidden>Вид ARPG</button><button id="detail" hidden></button><button id="home">Сбросить вид</button><select id="clips" aria-label="Анимация"></select><button id="pause">Пауза</button><input id="time" aria-label="Позиция" type="range" min="0" max="1" step=".001" value="0"><a id="save">Скачать GLB ↓</a></footer>
+<button id="arpg" hidden>Вид ARPG</button><button id="detail" hidden></button><button id="home" hidden>Сбросить вид</button>
+<button id="pinView" hidden title="Применять этот поворот и приближение при выборе другой модели">Закрепить ракурс</button>
+<button id="recallView" hidden>Вернуть ракурс</button>
+<label id="gridControl" hidden><input type="checkbox" id="grid"> Сетка <output id="gridStep"></output></label>
+<select id="clips" aria-label="Анимация"></select><button id="pause">Пауза</button><input id="time" aria-label="Позиция" type="range" min="0" max="1" step=".001" value="0"><a id="save">Скачать GLB ↓</a></footer>
 </article></main>
 <script>
 "use strict";
@@ -33,8 +42,33 @@ const slots=/*SLOTS*/;
 const items=/*DATA*/;
 const $=s=>document.querySelector(s), canvas=$("canvas"), gl=canvas.getContext("webgl2",{antialias:true,alpha:true});
 const clips=$("#clips"), pause=$("#pause"), timeline=$("#time");
+const embedded=globalThis.location?.hash==="#timeline";
+if(embedded)document.body.classList.add("timeline");
 let az=-28,el=15,zoom=1,selected,draw,running=true,last=0,position=0,url,version=0,clean=()=>{};
 function reset(){az=-28;el=selected.type==="Локации"?42:15;zoom=1}
+const pin=$("#pinView"),recall=$("#recallView"),grid=$("#grid"),gridStep=$("#gridStep");
+const viewKey="voxel-helper.gallery.view.v1";
+let pinned=null;
+if(!embedded)try{
+ const v=JSON.parse(globalThis.localStorage?.getItem(viewKey)??"null");
+ if(v&&[v.az,v.el,v.zoom].every(Number.isFinite)&&Math.abs(v.el)<=85&&v.zoom>=.4&&v.zoom<=4)
+  pinned=v;
+}catch{} // Local files may lack storage access. Pinning still works in memory.
+function viewControls(active){
+ for(const control of [pin,recall,$("#home"),$("#gridControl")])control.hidden=!active||embedded;
+ pin.textContent=pinned?"Открепить ракурс":"Закрепить ракурс";
+ recall.disabled=!pinned;
+}
+pin.onclick=()=>{
+ pinned=pinned?null:{az,el,zoom};
+ try{
+  if(pinned)globalThis.localStorage?.setItem(viewKey,JSON.stringify(pinned));
+  else globalThis.localStorage?.removeItem(viewKey);
+ }catch{}
+ viewControls(true);
+};
+function restore(){if(pinned)({az,el,zoom}=pinned);else reset()}
+recall.onclick=restore;
 $("#home").onclick=reset;
 $("#arpg").onclick=()=>{az=-45;el=43;zoom=1};
 const lighting=$("#lighting");
@@ -42,7 +76,7 @@ canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
 canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){az+=e.movementX*.5;el=Math.max(-85,Math.min(85,el+e.movementY*.5))}};
 canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(4,zoom*Math.exp(-e.deltaY*.001)))};
 function play(value){running=value;pause.textContent=value?"Пауза":"Играть"}
-pause.onclick=()=>play(!running);
+pause.onclick=()=>{if(!running&&position===1)position=0;play(!running)};
 clips.onchange=()=>{position=0;play(true)};
 timeline.oninput=()=>{position=Number(timeline.value);play(false)};
 const pickers={},unityLink=document.createElement("a");
@@ -95,8 +129,10 @@ function init(){
  uniform mat4 model,cam;out vec2 v;out vec3 normal;
  void main(){gl_Position=cam*model*vec4(p,1.);normal=mat3(model)*n;v=uv;}`));
  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
- precision highp float;uniform sampler2D atlas;uniform float glow;uniform int mode;in vec2 v;in vec3 normal;out vec4 outColor;
- void main(){vec3 N=normalize(normal);float k=.68+.41*max(0.,dot(N,normalize(vec3(.4,.9,.55))))+.12*max(0.,-N.x);
+ precision highp float;uniform sampler2D atlas;uniform float glow,opacity;uniform int mode;in vec2 v;in vec3 normal;out vec4 outColor;
+ void main(){
+ if(mode==5){outColor=vec4(normal,1.);return;}
+ vec3 N=normalize(normal);float k=.68+.41*max(0.,dot(N,normalize(vec3(.4,.9,.55))))+.12*max(0.,-N.x);
  vec3 light=vec3(k);
  if(mode==1)light=vec3(.31,.28,.35)+vec3(1.,.61,.26)*max(0.,dot(N,normalize(vec3(.8,.3,.5))));
  if(mode==2)light=vec3(.19,.24,.36)+vec3(.51,.68,.94)*max(0.,dot(N,normalize(vec3(-.6,.9,.4))));
@@ -104,9 +140,45 @@ function init(){
  vec3 result=base*mix(light,vec3(1.4),glow);
  if(mode==3)result=base;
  if(mode==4)result=vec3(.07,.1,.16);
- outColor=vec4(result,1.);}`));
+ outColor=vec4(result,opacity);}`));
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+}
+// The grid uses the same camera and depth buffer as the meshes. Rebuild only
+// when the visible cell size changes. GLB world coordinates are in studs.
+function gridRenderer(center,floor,buffers,arrays,mode,model){
+ let step=0,count=0,label="";
+ const vao=gl.createVertexArray(),buffer=gl.createBuffer();
+ arrays.push(vao);buffers.push(buffer);
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ for(let i=0;i<2;i++){
+  gl.enableVertexAttribArray(i);
+  gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12);
+ }
+ return span=>{
+  const target=span/14,unit=10**Math.floor(Math.log10(target));
+  const next=[1,2,5,10].find(n=>n*unit>=target)*unit;
+  gl.bindVertexArray(vao);
+  if(step!==next){
+   step=next;
+   const vertices=[],x=Math.round(center[0]/step),z=Math.round(center[2]/step);
+   const tint=i=>i%5?[.83,.86,.91]:[.67,.73,.81];
+   const line=(a,b,color)=>vertices.push(...a,...color,...b,...color);
+   for(let i=-20;i<=20;i++){
+    const u=(x+i)*step,v=(z+i)*step;
+    line([u,floor,(z-20)*step],[u,floor,(z+20)*step],u===0?[.32,.52,.79]:tint(x+i));
+    line([(x-20)*step,floor,v],[(x+20)*step,floor,v],v===0?[.78,.42,.36]:tint(z+i));
+   }
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+   count=vertices.length/6;
+   label="· шаг "+step.toLocaleString("ru",{maximumSignificantDigits:3})+" stud";
+  }
+  if(gridStep.textContent!==label)gridStep.textContent=label;
+  gl.uniform1i(mode,5);
+  gl.uniformMatrix4fv(model,false,new DOMMatrix().toFloat32Array());
+  gl.drawArrays(gl.LINES,0,count);
+ };
 }
 async function show(item,row,low=false,keep=false){
  lowDetail=low;
@@ -123,7 +195,8 @@ async function show(item,row,low=false,keep=false){
  const previousClip=keep?clips.value:null;
  const token=++version;
  for(const n of $("section").children)n.classList.toggle("active",n===row);
- selected=item;if(!keep)reset();draw=null;clean();clean=()=>{};
+ selected=item;if(!keep)restore();draw=null;clean();clean=()=>{};
+ viewControls(false);gridStep.textContent="";
  $("h1").textContent=item.name;
  $("#meta").textContent=modelData.triangles.toLocaleString("ru")+" треуг."+(item.lod?(low?" · LOD 1":" · Оригинал")+" · экономия "+Math.round(100*(1-item.lod.triangles/item.triangles))+"% на LOD 1":"")+" · Seed "+item.seed+(item.rarity?" · "+item.rarity:"");
  const bytes=Uint8Array.from(atob(modelData.bytes),c=>c.charCodeAt(0));
@@ -154,7 +227,10 @@ async function show(item,row,low=false,keep=false){
     bind(p.attributes[key],gl.ARRAY_BUFFER);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?2:3,gl.FLOAT,false,0,0);
    });
    bind(p.indices,gl.ELEMENT_ARRAY_BUFFER);
-   return {vao,idx:data.accessors[p.indices],pos:data.accessors[p.attributes.POSITION],neon:data.materials[p.material].name==="neon"};
+   const material=data.materials[p.material],pos=data.accessors[p.attributes.POSITION];
+   const opacity=material.alphaMode==="BLEND"?material.pbrMetallicRoughness?.baseColorFactor?.[3]??1:1;
+   const [x,y,z]=pos.min.map((v,i)=>(v+pos.max[i])/2);
+   return {vao,idx:data.accessors[p.indices],pos,neon:material.name==="neon",opacity,center:{x,y,z}};
   });
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(v=>-v);
   function bounds(i,parent){
@@ -168,6 +244,7 @@ async function show(item,row,low=false,keep=false){
    const s=c.samplers[ch.sampler],times=floats(s.input);
    return {times,out:floats(s.output),...ch.target};
   }));
+  const sources=new Map((data.animations??[]).map((clip,i)=>[clip.name,animations[i]]));
   clips.replaceChildren();
   for(const c of data.animations??[])clips.add(new Option(c.name));
   for(const e of [clips,pause,timeline])e.hidden=!animations.length;
@@ -177,10 +254,28 @@ async function show(item,row,low=false,keep=false){
   }
   if(!keep){position=0;play(true)}
   const loc=n=>gl.getUniformLocation(program,n),cam=loc("cam"),model=loc("model"),glow=loc("glow"),mode=loc("mode");
+  const opacity=loc("opacity");
+  function drawPart(part,mat){
+   gl.uniformMatrix4fv(model,false,mat.toFloat32Array());
+   gl.uniform1f(glow,part.neon?1:0);
+   gl.uniform1f(opacity,part.opacity);
+   gl.bindVertexArray(part.vao);
+   gl.drawElements(gl.TRIANGLES,part.idx.count,part.idx.componentType,0);
+  }
+  let drawGrid;
   draw=dt=>{
    gl.uniform1i(mode,Number(lighting.value));
-   const tracks=animations[clips.selectedIndex]??[];
-   if(tracks.length && running)position=(position+dt/tracks[0].times.at(-1))%1;
+   const edit=globalThis.editorPose;
+   // Draft clips can borrow recorded tracks or start from the rest pose.
+   const source=edit?.previewSource;
+   if(edit&&source===undefined)clips.value=edit.clip;
+   const tracks=(source===undefined?animations[clips.selectedIndex]:sources.get(source))??[];
+   if(edit)position=edit.percent/100;
+   else if(tracks.length && running){
+    const next=position+dt/tracks[0].times.at(-1);
+    if(next>=1&&data.animations[clips.selectedIndex].extras?.loop===false){position=1;play(false)}
+    else position=next%1;
+   }
    timeline.value=position;
    const pose=[];
    for(const {node,path,times,out} of tracks){
@@ -194,17 +289,33 @@ async function show(item,row,low=false,keep=false){
    const camera=new DOMMatrix().scaleSelf(scale*Math.min(1,h/w),scale*Math.min(1,w/h),-.35/extent)
     .rotateSelf(el,0,0).rotateSelf(0,az,0).translateSelf(...center.map(v=>-v));
    gl.uniformMatrix4fv(cam,false,camera.toFloat32Array());
+   const glass=[];
    function visit(i,parent){
     const n=data.nodes[i],p=pose[i],mat=parent.translate(...(p?.translation??n.translation??[0,0,0]));
-    if(p?.rotation){const [x,y,z,q]=p.rotation,r=Math.hypot(x,y,z);if(r>1e-8)mat.rotateAxisAngleSelf(x,y,z,360*Math.atan2(r,q)/Math.PI)}
+    const rotation=edit?.angles.get(n.name);
+    if(rotation)mat.rotateAxisAngleSelf(...rotation);
+    else if(p?.rotation){const [x,y,z,q]=p.rotation,r=Math.hypot(x,y,z);if(r>1e-8)mat.rotateAxisAngleSelf(x,y,z,360*Math.atan2(r,q)/Math.PI)}
     const part=parts[n.mesh];
-    if(part){gl.uniformMatrix4fv(model,false,mat.toFloat32Array());gl.uniform1f(glow,part.neon?1:0);gl.bindVertexArray(part.vao);gl.drawElements(gl.TRIANGLES,part.idx.count,part.idx.componentType,0)}
+    if(part?.opacity===1)drawPart(part,mat);
+    else if(part?.opacity>0)glass.push({part,mat,z:camera.transformPoint(mat.transformPoint(part.center)).z});
     for(const c of n.children??[])visit(c,mat);
    }
    visit(0,new DOMMatrix());
+   if(grid.checked&&!embedded){
+    drawGrid??=gridRenderer(center,lo[1],buffers,arrays,mode,model);
+    drawGrid(extent/zoom);
+   }else if(gridStep.textContent)gridStep.textContent="";
+   if(glass.length){
+    // Draw the opaque scene and grid first. Transparent meshes move with joints.
+    gl.uniform1i(mode,Number(lighting.value));
+    gl.depthMask(false);gl.enable(gl.BLEND);gl.enable(gl.CULL_FACE);
+    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    for(const entry of glass.sort((a,b)=>b.z-a.z))drawPart(entry.part,entry.mat);
+    gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);
+   }
   };
   lighting.hidden=$("#arpg").hidden=false;canvas.hidden=false;still.hidden=true;$("#hint").textContent="Потяните для поворота · Колесо для масштаба";
-  draw(0);document.body.dataset.ready=item.id+(low?".lod1":"");
+  draw(0);viewControls(true);document.body.dataset.ready=item.id+(low?".lod1":"");
  }catch(error){lighting.hidden=$("#arpg").hidden=true;draw=null;console.error(error);canvas.hidden=true;still.hidden=false;$("#hint").textContent="Статичный кадр · Для 3D нужен WebGL 2"}
 }
 function tick(t){if(draw)draw(Math.min(.1,(t-last)/1000));last=t;requestAnimationFrame(tick)}

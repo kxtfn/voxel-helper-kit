@@ -6,7 +6,8 @@
 // running it inside the kit.
 //
 // The README has a field-by-field description; voxel.config.json at the root of the kit is a working example.
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { readText } from "./files.mjs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -96,6 +97,8 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
   if (!["luau", "json"].includes(clipFormat)) fail(file, `clipFormat must be "luau" or "json"`);
 
   const edges = raw.edges ?? {mode:"sharp"};
+  if(edges.repairOverlaps!==undefined&&typeof edges.repairOverlaps!=="boolean")
+    fail(file,"edges.repairOverlaps must be boolean");
   const modes = ["sharp","micro","soft","custom"];
   if (!modes.includes(edges.mode)) fail(file,"edges.mode must be sharp, micro, soft or custom");
   for (const [key,n] of Object.entries({micro:edges.micro,custom:edges.custom})) {
@@ -106,15 +109,33 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
     fail(file,"edges.assets must be a dictionary");
   for (const [id,n] of Object.entries(edges.assets??{}))
     if (!Number.isFinite(n)||n<0||n>=1) fail(file,"edges.assets."+id+" must be in [0,1)");
-  const finishes = raw.finishes ?? {};
+  const materials=raw.materials??{};
+  if(typeof materials!=="object"||Array.isArray(materials))fail(file,"materials must be a dictionary");
+  for(const [id,m] of Object.entries(materials)){
+    const bad=key=>fail(file,"materials."+id+": invalid "+key);
+    if(!/^[a-z][a-z0-9_-]*$/.test(id)||typeof m?.title!=="string"||!m.title.trim())bad("name");
+    for(const k of Object.keys(m))if(!["title","pattern","tint","mix","metal","rough","wear","detail","opacity"].includes(k))bad(k);
+    if(m.opacity!==undefined&&(!Number.isFinite(m.opacity)||m.opacity<0||m.opacity>1))bad("opacity");
+    if(!["brushed","leather","weave","wood","stone","polished"].includes(m.pattern))bad("pattern");
+    if(typeof m.tint!=="string"||!/^#[0-9a-f]{6}$/i.test(m.tint))bad("tint");
+    for(const k of ["mix","metal","rough","wear","detail"])
+      if(!Number.isFinite(m[k])||m[k]<0||m[k]>1)bad(k);
+  }
+  const finishes = structuredClone(raw.finishes ?? {});
   for (const [id, slots] of Object.entries(finishes)) {
     if (!slots || typeof slots !== "object" || Array.isArray(slots)) fail(file, "bad finish " + id);
-    for (const [slot, settings] of Object.entries(slots)) {
+    for (const [slot, entry] of Object.entries(slots)) {
+      if(entry?.material!==undefined){
+        if(typeof entry.material!=="string"||!Object.hasOwn(materials,entry.material))
+          fail(file,"finishes."+id+"."+slot+": unknown material "+entry.material);
+        slots[slot]={...materials[entry.material],...entry};
+      }
+      const settings=slots[slot];
       for (const key of ["metal", "rough", "wear"]) {
         const n = settings?.[key];
         if (!Number.isFinite(n) || n < 0 || n > 1) fail(file, `finishes.${id}.${slot}.${key} must be in [0,1]`);
       }
-      for (const key of ["detail", "bevel", "gradient", "occlusion"]) {
+      for (const key of ["detail", "bevel", "gradient", "occlusion", "chips", "scratches", "mix", "opacity"]) {
         const n=settings[key];
         if (n!==undefined && (!Number.isFinite(n) || n<0 || n>1 || (key==="bevel" && n===1)))
           fail(file, "finishes."+id+"."+slot+"."+key+" must be "+(key==="bevel"?"in [0,1)":"in [0,1]"));
@@ -124,7 +145,7 @@ export function normalizeConfig(raw, root = ".", file = CONFIG_NAME) {
     }
   }
   return Object.freeze({
-    edges, finishes,
+    edges, finishes, materials,
     generation: raw.generation ?? {},
     root: rootPath,
     file: slash(file),
@@ -156,7 +177,7 @@ export function loadConfig(where = process.env.VOXEL_CONFIG || ".") {
   if (!statSync(file).isFile()) throw new Error(`${file} is not a file`);
   let raw;
   try {
-    raw = JSON.parse(readFileSync(file, "utf8"));
+    raw = JSON.parse(readText(file));
   } catch (e) {
     throw new Error(`${file}: not valid JSON (${e.message})`);
   }

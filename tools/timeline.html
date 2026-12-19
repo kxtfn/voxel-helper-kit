@@ -1,0 +1,41 @@
+<details id="timelinePanel" hidden>
+<summary>Анимация · ключевые кадры и события</summary>
+<details id="motionManage">
+<summary>Создать клип или изменить список</summary>
+<label>Имя клипа<input id="motionTitle" placeholder="Латиница, цифры, дефис, подчёркивание"></label>
+<label><input id="motionRepeat" type="checkbox" checked> Зациклить новый пустой клип</label>
+<div class="actions"><button id="motionNew">Пустой клип</button><button id="motionDuplicate">Копия текущего</button>
+<button id="motionRename">Переименовать</button><button id="motionDelete">Удалить клип</button></div>
+<p class="hint">Копия сохраняет длительность, режим повтора, ключи и события. Удалять и переименовывать можно только свои клипы.</p>
+</details>
+<div id="motionControls">
+<iframe title="Предпросмотр анимации" id="motionView" style="border:0;width:100%;height:clamp(260px,41vh,500px);margin-top:10px"></iframe>
+<div class="three">
+<label>Клип<select id="motionClip"></select></label>
+<label>Секунды<input type="number" step="any" min="0" id="motionSeconds"></label>
+<label>Скорость<select id="motionSpeed"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select></label>
+</div>
+<div class="bar"><button id="motionPlay">Играть</button><output id="motionTime"></output><small id="motionLoop"></small></div>
+<input id="motionPosition" type="range" min="0" max="100" step="1" aria-label="Положение в клипе">
+<div class="actions"><button id="motionCapture">Копировать позу</button><button id="motionPaste">Вставить позу</button></div>
+<label>Сустав<select id="motionGroup"></select></label>
+<div class="three">
+<label>Ось<select id="motionAxis"><option>x</option><option>y</option><option>z</option></select></label>
+<label>Угол, °<input id="motionAngle" type="number" min="-180" max="180" step="any"></label>
+<label>Переход<select id="motionEase"><option value="smooth">Плавно</option><option value="linear">Линейно</option></select></label>
+</div>
+<input id="motionDial" type="range" min="-180" max="180" step="1" aria-label="Угол сустава">
+<div id="motionKeys" class="actions"></div>
+<div class="actions"><button id="motionSet">Записать ключ</button><button id="motionDrop">Удалить ключ</button><button id="motionRevert">Вернуть сустав</button></div>
+<div class="bar"><label>Новая позиция, %<input id="motionTarget" type="number" min="0" max="100" step="1"></label>
+<button id="motionMove">Перенести ключ</button><button id="motionCopy">Копировать ключ</button></div>
+<hr>
+<label>Событие в текущей точке<input id="motionName" placeholder="Название события"></label>
+<button id="motionAdd">Добавить событие</button>
+<div class="actions" id="motionEvents"></div>
+<p class="hint">Для переноса события установите ползунок времени в нужную позицию и нажмите «Сюда» рядом с событием.</p>
+</div>
+<output id="motionNotice" role="status"></output>
+<div class="actions"><button id="motionUndo">Отменить</button><button id="motionRedo">Повторить</button><button id="motionReset">Сбросить клип</button><button id="motionBuild">Пересобрать</button></div>
+<p class="hint">Ползунок угла показывает пробную позу. Нажмите «Записать ключ», чтобы сохранить её на шкале. После пересборки обновятся контакт с полом, проверка движений и файлы экспорта.</p>
+</details>

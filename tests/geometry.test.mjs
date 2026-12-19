@@ -40,7 +40,51 @@ for (const kind of ["octagon","ellipsoid", "dome", "cylinder", "taper", "arch", 
   });
 }
 
+test("Curves and folded sheets are face-connected, symmetric and free of overlapping cells",()=>{
+  for(const [kind,args,axis] of [["cloth","13 1 1 primary 8 3 -5",0],["plate","12 3 1 primary 8",0],
+      ["bow","1 15 1 primary -9",1],["horn","6 13 5 primary 14",null],
+      ["sweep","1 1 1 primary 4,6,-3;8,0,2;4,6,-3;0,0,0",null],
+      ["sweep","4 3 2 primary 4,6,-3;8,0,2;4,6,-3;0,0,0",null]]){
+    const text=source(kind+" Body strip 0 0 0 "+args+" metal");
+    const cells=new Set();
+    for(const {at:[x,y,z],size:[w,h,d],tags} of parseBBT(text).groups[0].blocks){
+      assert.equal(tags.m,"metal");
+      for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++)for(let k=z;k<z+d;k++){
+        const key=[i,j,k].join();
+        assert.ok(!cells.has(key),kind+" overlap "+key);
+        cells.add(key);
+      }
+    }
+    if(axis!==null)for(const key of cells){
+      const p=key.split(",").map(Number);
+      p[axis]=Number(args.split(" ")[axis])-1-p[axis];
+      assert.ok(cells.has(p.join()),kind+" symmetry");
+    }
+    if(kind==="horn")assert.ok(cells.has("16,12,2"));
+    if(kind==="sweep"){
+      const center=args.split(" ").slice(0,3).map(n=>Math.floor(Number(n)/2));
+      for(const point of [[0,0,0],[4,6,-3],[8,0,2]])
+        assert.ok(cells.has(point.map((v,k)=>v+center[k]).join()));
+    }
+    if(kind==="cloth")assert.ok(cells.has("6,-8,-5"));
+    const queue=[cells.values().next().value];
+    while(queue.length){
+      const key=queue.pop();
+      if(!cells.delete(key))continue;
+      const p=key.split(",").map(Number);
+      for(let i=0;i<3;i++)for(const d of [-1,1]){
+        const q=[...p];q[i]+=d;queue.push(q.join());
+      }
+    }
+    assert.equal(cells.size,0,kind);
+  }
+});
+
 test("Form errors point to the source line and name", () => {
+  for(const path of ["1,2","1,0,2;1,0,2","-4097,0,0","0,0,0","1,2,3;"])
+    assert.throws(()=>parseBBT(source("sweep Body grip 0 0 0 1 1 1 primary "+path),"curve.bbt"),/curve.bbt:4: grip/);
+  for(const line of ["cloth Body bad 0 0 0 6 8 1 primary 1 3 2","plate Body bad 0 0 0 8 3 1 primary 5000","horn Body bad 0 0 0 3 2 3 primary 1"])
+    assert.throws(()=>parseBBT(source(line),"form.bbt"),/form.bbt:4: bad/);
   for (const line of ["ring Body bad 0 0 0 8 8 3 primary 4", "dome Body bad 0 0 0 8 8 3 primary flat:front"])
     assert.throws(() => parseBBT(source(line), "form.bbt"), /form.bbt:4: bad/);
 });

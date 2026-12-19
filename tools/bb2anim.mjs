@@ -13,7 +13,7 @@
 // Events are effect keyframes (a particle key named by its effect, or a timeline key named by its script), for
 // moments like "the gift pops out now".
 import { existsSync, readdirSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, relative } from "node:path";
 import { luauModule, writeOrCheck } from "./files.mjs";
 import { readBB } from "./bbmodel.mjs";
 import { configOf, shown, command } from "./config.mjs";
@@ -101,10 +101,12 @@ export function generateClips(cfgOrPath, errors = []) {
     const archetype = basename(f, ".bbmodel");
     try {
       const clips = toClips(readBB(`${dir}/${f}`), cfg.mannequinGrid);
+      // Source metadata is part of the output bytes. It must not depend on the caller's cwd.
+      const source = relative(cfg.root, `${dir}/${f}`).replaceAll("\\", "/");
       for (const [name, clip] of Object.entries(clips)) {
         const out = `${cfg.paths.clips}/${folderOf(archetype)}/${name}`;
-        if (cfg.clipFormat === "json") files[`${out}.json`] = JSON.stringify({ _source: shown(`${dir}/${f}`), ...clip }, null, 1) + "\n";
-        else files[`${out}.luau`] = luauModule(header(shown(`${dir}/${f}`)), clip);
+        if (cfg.clipFormat === "json") files[`${out}.json`] = JSON.stringify({ _source: source, ...clip }, null, 1) + "\n";
+        else files[`${out}.luau`] = luauModule(header(source), clip);
       }
     } catch (e) {
       errors.push(`${archetype}: ${e.message}`);

@@ -19,12 +19,21 @@ export function terraceEntries(job,models,next,fail) {
   const margin=(span-1)/2;
   const entries=[],route=[],spawns=[],stairs=[],landings=[];
   const edge=(width-1)/2, pitch=depth+run, dz=run*step/risers;
+  for(const field of ["minWidth","maxRise","minTread"])
+    if(job[field]!==undefined&&!(Number.isFinite(job[field])&&job[field]>0))fail("invalid "+field);
+  if(span*step<job.minWidth)fail("passage too narrow");
+  if(job.branches===undefined){
+    if(rise/risers>job.maxRise)fail("step too high");
+    if(dz<job.minTread)fail("tread too shallow");
+  }
   const put=(asset,at,fit,yaw=0)=>entries.push({name:"part"+entries.length,asset,at,fit,yaw});
   // Slab modules have their top at local y=0.
   const slab=(asset,x,y,z,w,h,d)=>{
     const size=job.sizes?.[asset]??[2,2,2];
     if(!Array.isArray(size)||size.length!==3||!size.every(v=>Number.isFinite(v)&&v>0))fail("invalid slab size for "+asset);
-    put(asset,[x,y,z],[w/size[0],h/size[1],d/size[2]]);
+    const fit=[w/size[0],h/size[1],d/size[2]];
+    if(!fit.every(v=>Number.isFinite(v)&&v>0))fail("invalid slab scale for "+asset);
+    put(asset,[x,y,z],fit);
   };
   if(job.branches!==undefined)
     return branchEntries(job,next,fail,{entries,put,slab});

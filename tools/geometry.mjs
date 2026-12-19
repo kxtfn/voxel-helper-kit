@@ -1,7 +1,12 @@
+import { sweep } from "./sweep.mjs";
 // Rasterize at voxel centres. Merge adjacent equal spans, keeping the surface stepped.
-export const FORMS = Object.freeze(["octagon", "ellipsoid", "dome", "cylinder", "taper", "arch", "ring"]);
+export const FORM_ARGS = Object.freeze({
+  arch:["wall"],ring:["wall"],cloth:["sag","folds","bend"],plate:["bend"],horn:["bend"],bow:["bend"],sweep:["path"]
+});
+export const FORMS = Object.freeze(["octagon", "ellipsoid", "dome", "cylinder", "taper", ...Object.keys(FORM_ARGS)]);
 
-export function expandForm(kind, block, wall, fail) {
+export function expandForm(kind, block, options, fail) {
+  const {wall,sag,folds,bend}=typeof options==="object"&&options?options:{wall:options};
   const [width, height, depth] = block.size;
   const planar = kind === "arch" || kind === "ring";
   const arch = kind === "arch";
@@ -12,7 +17,35 @@ export function expandForm(kind, block, wall, fail) {
   // Bound work before expanding untrusted source text, independent of game budgets.
   if (!block.size.every(Number.isSafeInteger) || height * (planar ? 1 : depth) > 1_000_000)
     fail(block.name + ": too many scan lines, split the form");
+  if(kind==="sweep")return sweep(block,options.path,fail);
   const parts = [];
+  if(FORM_ARGS[kind]?.includes("bend")){
+    if(!Number.isSafeInteger(bend)||Math.abs(bend)>4096)fail(block.name+": invalid bend");
+    if(kind==="cloth"||kind==="plate"){
+      if(width<3||width>65536)fail(block.name+": strip width must be 3..65536");
+      if(kind==="cloth"&&(!Number.isSafeInteger(sag)||sag<0||sag>4096||
+          !Number.isSafeInteger(folds)||folds<0||2*folds>=width))
+        fail(block.name+": invalid sag or too many folds for width");
+      // Join each neighbouring pair through a shared face, even on one-voxel sheets.
+      function sample(i){
+        const t=i/(width-1),arc=4*t*(1-t);
+        const wave=kind==="plate"?arc:Math.sin(Math.PI*folds*t)**2;
+        return [-Math.round((sag??0)*arc),Math.sign(bend)*Math.round(Math.abs(bend)*wave)];
+      }
+      for(let x=0;x<width;x++){
+        const i=Math.min(x,width-1-x);
+        const [y,z]=sample(i),[outerY,outerZ]=sample(Math.max(0,i-1));
+        const dy=Math.max(0,outerY-y-height+1);
+        const dz=Math.max(0,Math.abs(z-outerZ)-depth+1);
+        const at=[block.at[0]+x,block.at[1]+y,block.at[2]+z-(outerZ<z?dz:0)];
+        const size=[1,height+dy,depth+dz];
+        const last=parts.at(-1);
+        if(last&&[1,2].every(k=>last.at[k]===at[k]&&last.size[k]===size[k]))last.size[0]++;
+        else parts.push({...block,at,size,name:block.name+"_"+(parts.length+1)});
+      }
+      return parts;
+    }
+  }
   const previous = new Map();
   function span(x, y, z, w, d) {
     if (w <= 0) return;
@@ -32,15 +65,27 @@ export function expandForm(kind, block, wall, fail) {
     if (remaining < 0) return Math.ceil(width / 2);
     return Math.max(0, Math.ceil(width / 2 - rx * Math.sqrt(remaining) - 0.5 - 1e-10));
   }
-  if(kind==="octagon"){
-    const cut=Math.floor(Math.min(width,depth)/4);
+  if(kind==="horn"||kind==="bow"||kind==="octagon"){
+    if(kind!=="octagon"&&height<3)fail(block.name+": curved profile needs at least 3 rows");
+    const offsetAt=i=>{
+      if(kind==="octagon")return 0;
+      const t=i/(height-1);
+      return Math.sign(bend)*Math.round(Math.abs(bend)*(kind==="horn"?t*t:4*t*(1-t)));
+    };
     for(let y=0;y<height;y++){
-      for(let d=0;d<cut;d++){
-        const inset=cut-d;
-        span(inset,y,d,width-2*inset,1);
-        span(inset,y,depth-1-d,width-2*inset,1);
+      const i=kind==="bow"?Math.min(y,height-1-y):y;
+      const offset=offsetAt(i);
+      const next=offsetAt(kind==="horn"?Math.min(i+1,height-1):Math.max(0,i-1));
+      const scale=kind==="horn"?1-y/(height-1):1;
+      const w=1+Math.round((width-1)*scale),d=1+Math.round((depth-1)*scale);
+      const x=Math.floor((width-w)/2)+Math.min(next,offset),z=Math.floor((depth-d)/2);
+      const cut=Math.floor(Math.min(w,d)/4),run=w+Math.abs(offset-next);
+      for(let i=0;i<cut;i++){
+        const inset=cut-i;
+        span(x+inset,y,z+i,run-2*inset,1);
+        span(x+inset,y,z+d-1-i,run-2*inset,1);
       }
-      span(0,y,cut,width,depth-2*cut);
+      span(x,y,z+cut,run,d-2*cut);
     }
     return parts;
   }

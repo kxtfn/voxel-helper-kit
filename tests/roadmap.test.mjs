@@ -28,9 +28,15 @@ test("Self-contained roadmap switches builds, filters tasks and preserves projec
   assert.match(ids.cmd.textContent,/hero --edges custom$/);
   ids.query.value="no-such-item";ids.query.oninput();
   assert.equal(ids.expand.disabled,true);
+  // Exercise mixed states even when the real release plan has one status.
+  const [first,second]=api.rows;
+  first.state="Запланировано";
+  second.state="Проверить";
   ids.query.value="";ids.state.value="Проверить";
   ids.state.onchange();
-  assert.ok(api.rows.some(r=>r.row.hidden));
+  assert.equal(first.row.hidden,true);
+  assert.equal(second.row.hidden,false);
+  assert.ok(api.rows.every(r=>r.row.hidden===(r.state!==ids.state.value)));
   ids.expand.onclick();
   assert.ok(api.rows.some(r=>r.row.open));
   ids.open.files=[{text:async()=>'{"paths":{},"edges":{"assets":{"item":0}}}'}];

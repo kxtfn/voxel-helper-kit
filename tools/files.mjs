@@ -5,8 +5,13 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
 // Git on Windows may check files out with CRLF; every script reads text through this so it never notices.
-export function readText(path) {
+function normalizedLines(path) {
   return readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+}
+
+// Windows editors may prefix source files with a UTF-8 byte order mark.
+export function readText(path) {
+  return normalizedLines(path).replace(/^\uFEFF/, "");
 }
 
 export function sha256(text) {
@@ -19,7 +24,7 @@ export function writeOrCheck(files, check) {
   const differ = [];
   for (const [path, text] of Object.entries(files)) {
     let current = null;
-    try { current = readText(path); } catch { /* not there yet */ }
+    try { current = normalizedLines(path); } catch { /* not there yet */ }
     if (current === text) continue;
     differ.push(path);
     if (!check) {

@@ -1,0 +1,13 @@
+{
+  "id": "eclipse",
+  "view": "rear",
+  "mode": "sharp",
+  "seed": 8,
+  "edits": [
+    {"key":"sollinen/Body/rib","shape":"cloth","sag":2,"folds":3,"bend":2},
+    {"key":"sollinen/Body/skirt","shape":"cloth","sag":3,"folds":3,"bend":3},
+    {"key":"sollinen/Body/end","shape":"cloth","sag":3,"folds":3,"bend":3},
+    {"key":"sollinen/Body/tail","shape":"cloth","sag":1,"folds":1,"bend":2},
+    {"key":"sollinen/Body/tailrim","shape":"cloth","sag":1,"folds":1,"bend":2}
+  ]
+}

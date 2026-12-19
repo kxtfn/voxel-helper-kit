@@ -1,0 +1,21 @@
+{
+  "id": "solblade",
+  "view": "side",
+  "mode": "sharp",
+  "edits": [
+    {
+      "key": "solblade/Body/grip",
+      "shape": "sweep",
+      "xyz": [-1,-2,-6,2,4,1],
+      "path": [[0,0,3],[0,-1,8],[0,0,14]]
+    },
+    {
+      "key": "solblade/Body/pommel",
+      "copy": {
+        "shape": "sweep",
+        "xyz": [-1,-5,10,2,2,2],
+        "path": [[1,-2,1],[2,-7,-2],[2,-9,-8],[1,-8,-13],[0,-6,-17]]
+      }
+    }
+  ]
+}

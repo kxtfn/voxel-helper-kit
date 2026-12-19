@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 namespace VoxelHelper.Editor
 {
-    [ScriptedImporter(7, "vhkscene")]
+    [ScriptedImporter(11, "vhkscene")]
     public sealed class VoxelSceneImporter : ScriptedImporter
     {
         // Field names mirror the versioned JSON emitted by bb2unity.
@@ -20,14 +20,31 @@ namespace VoxelHelper.Editor
             public bool satin;
             public string orm, normal, mask, emission;
             public Joint[] nodes;
+            public CapsuleData capsule;
             public Motion[] clips;
             public VoxelCombat.Profile combat;
+        }
+        [Serializable] sealed class CapsuleData
+        {
+            public float[] center;
+            public float radius, height;
+        }
+        [Serializable] sealed class BoxData
+        {
+            public float[] center, size;
+            public bool trigger;
         }
         [Serializable] sealed class Motion
         {
             public string name;
             public bool loop;
             public Joint[] tracks;
+            public Marker[] events;
+        }
+        [Serializable] sealed class Marker
+        {
+            public string name;
+            public float percent, time;
         }
         [Serializable] sealed class Joint
         {
@@ -35,16 +52,99 @@ namespace VoxelHelper.Editor
             public float[] offset;
             public float[] times, positions, rotationTimes, rotations;
             public Part[] parts;
+            public BoxData boxCollider;
         }
         [Serializable] sealed class Part
         {
             public string material;
+            public float opacity;
             public float[] positions, uv;
             public int[] indices;
         }
 #pragma warning restore CS0649
 
         static Vector3 Read3(float[] v, int i) => new Vector3(v[i], v[i+1], v[i+2]);
+
+        // Check the hierarchy and all mesh buffers before allocating any native objects.
+        static SceneData Parse(string json,string path)
+        {
+            var data=JsonUtility.FromJson<SceneData>(json);
+            if (data==null || (data.schema!=1 && data.schema!=2) || data.nodes==null)
+                throw new InvalidDataException(path+": expected VHK scene v1 or v2");
+            var parents=new Dictionary<string,string>();
+            var opacities=new Dictionary<string,float>();
+            bool Invalid(float value)=>float.IsInfinity(value) || float.IsNaN(value);
+            foreach (var node in data.nodes)
+            {
+                if (node==null || string.IsNullOrEmpty(node.name) || parents.ContainsKey(node.name))
+                    throw new InvalidDataException(path+": missing or duplicate joint "+node?.name);
+                parents.Add(node.name,node.parent);
+                if (node.offset==null || node.offset.Length!=3 || Array.Exists(node.offset,Invalid) || node.parts==null)
+                    throw new InvalidDataException(path+": invalid offset or parts for "+node.name);
+                var names=new HashSet<string>();
+                foreach (var part in node.parts)
+                {
+                    if (part==null || string.IsNullOrEmpty(part.material) || !names.Add(part.material))
+                        throw new InvalidDataException(path+": missing or duplicate material on "+node.name);
+                    string key=node.name+"/"+part.material;
+                    if (part.positions==null || part.uv==null || part.positions.Length%3!=0 ||
+                        part.uv.Length!=part.positions.Length/3*2 || Array.Exists(part.positions,Invalid) || Array.Exists(part.uv,Invalid))
+                        throw new InvalidDataException(path+": invalid vertex data for "+key);
+                    int count=part.positions.Length/3;
+                    if (part.indices==null || part.indices.Length%3!=0 || Array.Exists(part.indices,i=>i<0 || i>=count))
+                        throw new InvalidDataException(path+": invalid triangle indices for "+key);
+                    if (part.material.StartsWith("glass_",StringComparison.Ordinal))
+                    {
+                        if (!(part.opacity>=0 && part.opacity<=1) ||
+                            (opacities.TryGetValue(part.material,out var prior) && prior!=part.opacity))
+                            throw new InvalidDataException(path+": invalid or conflicting opacity for "+key);
+                        opacities[part.material]=part.opacity;
+                    }
+                }
+            }
+            var checkedNodes=new HashSet<string>();
+            foreach (string key in parents.Keys)
+            {
+                var chain=new HashSet<string>();
+                for (string at=key; !string.IsNullOrEmpty(at) && !checkedNodes.Contains(at); at=parents[at])
+                {
+                    if (!parents.ContainsKey(at)) throw new InvalidDataException(path+": missing parent "+at+" of "+key);
+                    if (!chain.Add(at)) throw new InvalidDataException(path+": cyclic parent at "+at);
+                }
+                checkedNodes.UnionWith(chain);
+            }
+            return data;
+        }
+
+        public static void ValidateGeometry(string json,string path) => Parse(json,path);
+
+        static void SetTransparency(Material mat, bool srp, float opacity)
+        {
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.SetColor(srp ? "_BaseColor" : "_Color", new Color(1f, 1f, 1f, opacity));
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.DisableKeyword("_ALPHATEST_ON");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            if (srp)
+            {
+                mat.SetFloat("_Surface", 1f);
+                mat.SetFloat("_Blend", 0f);
+                if (mat.HasProperty("_SrcBlendAlpha")) mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+                if (mat.HasProperty("_DstBlendAlpha")) mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+                if (mat.HasProperty("_BlendModePreserveSpecular")) mat.SetFloat("_BlendModePreserveSpecular", 0f);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.SetShaderPassEnabled("DepthOnly", false);
+            }
+            else
+            {
+                mat.SetFloat("_Mode", 2f); // Standard Fade
+                mat.EnableKeyword("_ALPHABLEND_ON");
+            }
+            mat.SetShaderPassEnabled("ShadowCaster", false);
+            mat.renderQueue = (int)RenderQueue.Transparent;
+        }
 
         static Texture2D LoadMap(AssetImportContext ctx, string key, string png, Texture2D atlas, bool linear)
         {
@@ -78,13 +178,12 @@ namespace VoxelHelper.Editor
 
         public override void OnImportAsset(AssetImportContext ctx)
         {
-            var data = JsonUtility.FromJson<SceneData>(File.ReadAllText(ctx.assetPath));
-            if (data == null || (data.schema != 1 && data.schema != 2) || data.nodes == null)
-                throw new InvalidDataException(ctx.assetPath + ": expected VHK scene v1");
+            var data = Parse(File.ReadAllText(ctx.assetPath),ctx.assetPath);
 
             bool srp = GraphicsSettings.currentRenderPipeline != null;
             var shader = Shader.Find(srp ? "Universal Render Pipeline/Lit" : "Standard");
             if (!shader) throw new InvalidDataException(ctx.assetPath + ": missing URP Lit or Standard shader");
+            var litShader = shader;
 
             // Keep the pipeline's lit shader for SRP and manual installs without the optional shader.
             bool satin = false;
@@ -114,6 +213,16 @@ namespace VoxelHelper.Editor
             var root = new GameObject(data.id);
             ctx.AddObjectToAsset("root", root);
             ctx.SetMainObject(root);
+            if (data.capsule?.center != null)
+            {
+                var c = data.capsule;
+                if (c.center.Length != 3 || !(c.radius > 0 && c.height >= 2 * c.radius))
+                    throw new InvalidDataException(ctx.assetPath + ": invalid body capsule");
+                var capsule = root.AddComponent<CapsuleCollider>();
+                capsule.center = Read3(c.center, 0);
+                capsule.radius = c.radius;
+                capsule.height = c.height;
+            }
             var joints = new Dictionary<string, Transform>();
             var materials = new Dictionary<string, Material>();
             foreach (var node in data.nodes)
@@ -127,12 +236,21 @@ namespace VoxelHelper.Editor
                     throw new InvalidDataException(ctx.assetPath + ": missing parent of " + node.name);
                 joint.SetParent(parent, false);
                 joint.localPosition = Read3(node.offset, 0);
+                if (node.boxCollider?.center != null)
+                {
+                    var box = node.boxCollider;
+                    if (box.center.Length != 3 || box.size == null || box.size.Length != 3 ||
+                        Array.Exists(box.size, v => !(v > 0)))
+                        throw new InvalidDataException(ctx.assetPath + ": invalid box for " + node.name);
+                    var collider = joint.gameObject.AddComponent<BoxCollider>();
+                    collider.center = Read3(box.center, 0);
+                    collider.size = Read3(box.size, 0);
+                    collider.isTrigger = box.trigger;
+                }
 
                 foreach (var part in node.parts)
                 {
                     string key = node.name + "/" + part.material;
-                    if (part.positions.Length % 3 != 0 || part.uv.Length != part.positions.Length / 3 * 2)
-                        throw new InvalidDataException(ctx.assetPath + ": invalid vertex data for " + key);
                     var vertices = new Vector3[part.positions.Length / 3];
                     var uv = new Vector2[vertices.Length];
                     for (int i = 0; i < vertices.Length; i++)
@@ -151,14 +269,21 @@ namespace VoxelHelper.Editor
                     ctx.AddObjectToAsset("mesh/" + key, mesh);
                     if (!materials.TryGetValue(part.material, out var mat))
                     {
-                        mat = new Material(shader) { name = part.material };
+                        // Legacy scenes lacked an opacity field, including for ice.
+                        float opacity = part.material == "ice" ? 0.75f :
+                            part.material.StartsWith("glass_", StringComparison.Ordinal) ? part.opacity : 1f;
+                        if (!(opacity >= 0f && opacity <= 1f))
+                            throw new InvalidDataException(ctx.assetPath + ": invalid opacity for " + key);
+                        bool useSatin = satin && opacity == 1f;
+                        mat = new Material(useSatin ? shader : litShader) { name = part.material };
+                        if (opacity < 1f) SetTransparency(mat, srp, opacity);
                         mat.SetTexture(srp ? "_BaseMap" : "_MainTex", atlas);
                         if (part.material == "metal") mat.SetFloat("_Metallic", 1f);
                         if (surface)
                         {
                             mat.SetTexture("_MetallicGlossMap", surface);
-                            if (!satin) mat.SetTexture("_OcclusionMap", surface);
-                            if (!satin) mat.SetFloat(srp ? "_Smoothness" : "_GlossMapScale", 1f);
+                            if (!useSatin) mat.SetTexture("_OcclusionMap", surface);
+                            if (!useSatin) mat.SetFloat(srp ? "_Smoothness" : "_GlossMapScale", 1f);
                             mat.EnableKeyword(srp ? "_METALLICSPECGLOSSMAP" : "_METALLICGLOSSMAP");
                             mat.EnableKeyword("_OCCLUSIONMAP");
                         }
@@ -228,6 +353,27 @@ namespace VoxelHelper.Editor
                 }
                 if (!clip) continue;
                 clip.EnsureQuaternionContinuity();
+                if (motion.events != null && motion.events.Length > 0)
+                {
+                    if (!root.GetComponent<VoxelAnimationEvents>()) root.AddComponent<VoxelAnimationEvents>();
+                    var markers = new AnimationEvent[motion.events.Length];
+                    for (int i = 0; i < markers.Length; i++)
+                    {
+                        var marker = motion.events[i];
+                        if (marker == null || string.IsNullOrWhiteSpace(marker.name) ||
+                            !(marker.time >= 0 && marker.time <= clip.length &&
+                              marker.percent >= 0 && marker.percent <= 100) ||
+                            (motion.loop && (marker.percent == 100 || marker.time == clip.length)))
+                            throw new InvalidDataException(ctx.assetPath + ": invalid event " + i + " on " + clip.name);
+                        markers[i] = new AnimationEvent {
+                            time = marker.time,
+                            functionName = nameof(VoxelAnimationEvents.OnVoxelAnimationEvent),
+                            stringParameter = marker.name,
+                            floatParameter = marker.percent
+                        };
+                    }
+                    UnityEditor.AnimationUtility.SetAnimationEvents(clip, markers);
+                }
                 ctx.AddObjectToAsset(data.schema == 1 ? "orbit" : "clip/" + clip.name, clip);
                 if (!player) player = root.AddComponent<Animation>();
                 player.AddClip(clip, clip.name);

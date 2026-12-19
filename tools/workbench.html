@@ -23,12 +23,18 @@ button:disabled{opacity:.5;cursor:default}#build{width:100%;background:#116b61;c
 @media(max-width:670px){main{display:block}main>*{margin-bottom:14px}nav{gap:4px}nav a{font-size:13px}#view{max-height:46vh}}
 #partPanel{border-block:1px solid #e1e6ed;padding:12px 0;margin-top:8px}summary{font-weight:650;cursor:pointer}#fields{margin-top:12px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#fields input[type=color]{width:54px;height:34px;padding:2px;margin:6px 0}#fields button,#partPanel button{padding:6px 9px;font-size:13px}
 #view[hidden],#editSpace[hidden]{display:none}
+#pair:not([hidden]){display:flex;gap:12px}
+#pair>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#reference{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#e5e8ed}
+#pair small{display:block;margin-top:6px}
+#reportRows button{width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:4px}
+@media(max-width:980px){#pair{flex-direction:column}}
 #shapeView{display:block;width:min(100%,61vh);aspect-ratio:1;margin:auto;touch-action:none;cursor:grab}
 #shapeView:active{cursor:grabbing}#editSpace{background:#e8edf2;border-radius:12px;padding:8px}#editSpace p{margin:8px;font-size:13px}
 #togglePick{color:white;background:#1a635b}#togglePick:hover{background:#0d4945}#togglePick[hidden]{display:none}
 </style>
 <header><strong>Voxel Helper <span style="color:#6c7f95">/ Студия</span></strong>
-<nav><a href="Gallery.html">3D-галерея</a><a href="Effects.html">Эффекты</a><a href="loot/Loot.html">Иконки</a><a href="DungeonEditor.html">Подземелья</a><a href="Roadmap.html">План</a></nav></header>
+<nav><!--PAGES--></nav></header>
 <div id="notice" hidden>Открыт готовый каталог. Для генерации запустите <b>Start-Studio.cmd</b> в корне проекта или выполните <code>node tools/workbench.mjs --serve</code> и откройте локальный адрес из терминала.</div>
 <main><aside><h2>Библиотека</h2><input id="query" type="search" placeholder="Поиск по названию" aria-label="Поиск">
 <select id="type" aria-label="Категория"><option value="">Все категории</option></select><small id="count"></small><div id="list"></div></aside>
@@ -36,35 +42,94 @@ button:disabled{opacity:.5;cursor:default}#build{width:100%;background:#116b61;c
 <div id="editSpace" hidden><canvas id="shapeView" width="640" height="640" aria-label="Выбор блоков в исходной позе"></canvas>
 <p>Выберите деталь и тяните за X, Y или Z. Вращение мышью, колесо для масштаба, Shift для сдвига камеры. Показана исходная поза без текстур. После перемещения пересоберите модель.</p>
 <div class="bar"><button id="homePick">Сброс камеры</button><button id="exportPick">Пересобрать</button></div></div>
-<img id="view" alt="Модель"><div class="bar" style="margin-top:12px"><button id="togglePick">Править в 3D</button><button id="compare" disabled>Сравнить с исходной</button><span id="meta"></span></div>
+<!--TIMELINE-->
+<details id="motionReport" hidden>
+<summary id="reportTitle"></summary>
+<p class="hint">Выберите пересечение, чтобы перейти к ближайшему кадру. Отчёт относится к последней сборке. Полный список доступен в JSON.</p>
+<div class="three"><label>Клип<select id="reportClip"></select></label>
+<label>Сустав или блок<input id="reportSearch" type="search"></label>
+<label>Глубина от, stud<input id="reportDepth" type="number" step="any" min="0"></label></div>
+<small id="reportCount"></small>
+<div id="reportRows" style="max-height:260px;overflow:auto"></div>
+<button id="reportMore">Показать ещё</button>
+</details>
+<div id="pair">
+<div id="left" hidden><img id="reference" alt="Закреплённая сборка"><small id="leftLabel"></small>
+<a id="leftPreset">Скачать пресет A</a></div>
+<div><img id="view" alt="Модель"><small id="rightLabel"></small></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="togglePick">Править в 3D</button><button id="compare" disabled>Сравнить с исходной</button><button id="pinBuild" hidden>Закрепить как A</button><button id="unpin" hidden>Убрать A</button><span id="meta"></span></div>
 <div id="status" role="status"></div><div class="actions"><a id="viewer" hidden target="_blank" rel="noopener">Открыть в 3D ↗</a></div><div class="actions" id="downloads"></div><details id="versions" hidden><summary>Текстуры и дополнительные файлы</summary><div id="extra" class="actions"></div></details></article>
 <section><h2>Параметры модели</h2>
-<label>Ракурс<select id="angle"><option value="portrait">Портрет</option><option value="34">Три четверти</option><option value="front">Спереди</option><option value="side">Сбоку</option></select></label>
+<div class="actions"><button id="undo" aria-keyshortcuts="Control+z Meta+z">Отменить</button><button id="redo" aria-keyshortcuts="Control+y Control+Shift+z Meta+Shift+z">Повторить</button></div>
+<p class="hint" id="historyHint">Общая история параметров, блоков, креплений и анимации.</p>
+<label id="styleLabel">Художественный стиль<select id="artStyle"><option value="">Исходный</option></select></label>
+<label>Ракурс<select id="angle"><option value="portrait">Портрет</option><option value="34">Три четверти</option><option value="front">Спереди</option><option value="side">Сбоку</option><option value="rear">Со спины</option></select></label>
 <label>Обработка граней<select id="mode"><option value="sharp">Sharp · острые</option><option value="micro">Micro · узкие фаски</option><option value="soft">Soft · по материалу</option><option value="custom">Custom · свои фаски</option></select></label>
+<label><input id="repairOverlaps" type="checkbox"> Устранять наложения граней</label>
+<small>При совпадении поверхностей внутри сустава приоритет у последнего блока.</small>
+<label><input id="checkMotion" type="checkbox"> Проверять пересечения в движении</label>
+<small>Сравнить ключевые позы с исходным положением. На сложных сборках проверка занимает больше времени.</small>
+<label><input id="roblox" type="checkbox"> Добавить Roblox Studio и Luau</label>
 <label id="cut">Фаска <output id="cutValue"></output><input type="range" id="bevel" min="0" max=".99" step=".01"></label>
 <label><input type="checkbox" id="noise"> Изменить зерно материала</label>
 <label id="grain">Интенсивность <output id="grainValue"></output><input id="detail" type="range" min="0" max="1" step=".001" value=".08"></label>
 <label id="seedLabel">Сид генерации<input id="seed" type="number" step="1"></label>
 <label id="theme">Палитра комплекта<select id="colorway"></select></label>
 <label id="fitting">Комплектация<select id="set"></select></label><div id="gear"></div><div id="cycle" hidden><div class="actions"><button id="prevKit">Назад</button><button id="nextKit">Следующий комплект</button></div><small id="kitCount"></small></div>
+<details id="bodyPanel"><summary>Пропорции персонажа</summary>
+<label id="baseLabel">Телосложение<select id="baseBody"></select></label>
+<p class="hint" id="bodyHint"></p>
+<div class="three"><small>Ширина</small><small>Высота</small><small>Глубина</small></div>
+<div id="bodyFields"></div>
+<button id="clearBody">Вернуть пропорции профиля</button>
+<label>Коллайдеры при экспорте
+<select id="colliders"><option value="">Не добавлять</option><option value="capsule">Капсула тела</option><option value="joints">Блоки суставов</option><option value="both">Капсула и триггеры суставов</option></select></label>
+<small>Размеры рассчитываются без экипировки. Unity создаёт компоненты при импорте. GLB хранит параметры в extras.</small>
+</details>
+<!--GRIPS-->
 <details id="partPanel"><summary>Редактор деталей <span id="changes"></span></summary>
 <p id="help">Соберите вариант, чтобы загрузить список блоков.</p>
 <div id="fields" hidden>
 <label>Модуль<select id="module"></select></label>
 <label>Блок<select id="piece"></select></label>
+<div class="actions"><button id="newBlock">Новый блок</button><button id="cloneBlock">Дублировать</button>
+<button id="removeBlock">Удалить блок</button></div>
+<p class="hint">Новый блок появится над выбранным в той же группе. Задайте размеры и нажмите «Применить». Для обновления сетки пересоберите вариант.</p>
 <label><input id="copy" type="checkbox"> Сделать копию блока</label>
 <label><input id="hide" type="checkbox"> Скрыть оригинал</label>
 <label>Форма<select id="shape"></select></label><label id="wallLabel">Толщина стенки<input id="wall" type="number" min="1" value="1"></label>
+<label id="sagLabel">Провисание вниз<input id="sag" type="number" min="0" max="4096"></label>
+<label id="foldsLabel">Число складок<input id="folds" type="number" min="0"></label>
+<label id="bendLabel"><span id="bendTitle"></span><input id="bend" type="number" min="-4096" max="4096"></label>
+<div id="pathPanel" hidden>
+<label>Точки кривой · X Y Z<textarea id="curvePoints" rows="5" spellcheck="false" style="width:100%;resize:vertical"></textarea></label>
+<small>Начало 0 0 0 уже задано. В каждой строке задайте смещение от начала. Размеры блока определяют толщину профиля по трём осям.</small>
+<button id="straightPath">Выпрямить по длинной оси</button>
+</div>
 <small>Положение X, Y, Z от нижнего угла</small>
 <div class="three"><input type="number" id="n0" aria-label="X"><input type="number" id="n1" aria-label="Y"><input type="number" id="n2" aria-label="Z"></div>
 <small>Ширина, высота, глубина</small>
 <div class="three"><input type="number" id="n3" min="1" aria-label="Ширина"><input type="number" id="n4" min="1" aria-label="Высота"><input type="number" id="n5" min="1" aria-label="Глубина"></div>
 <div class="bar"><label><input id="tint" type="checkbox"> Свой цвет</label><input type="color" id="paint" aria-label="Цвет блока"></div>
+<details id="finishPanel"><summary>Грани и материал блока</summary>
+<label id="materialLabel">Материал<select id="material"><option value="">Как в модели</option></select></label>
+<p class="hint">От 0 до 1. Пустое поле наследует значение материала. Нулевая фаска оставляет острые края. Чтобы сохранить исходный цвет, задайте примесь оттенка 0.</p>
+<div id="finishFields" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+<button id="inheritFinish">Очистить поля материала</button></details>
 <div class="actions"><button id="apply">Применить</button><button id="clearOne">Вернуть блок</button><button id="uncopy">Убрать копию</button></div>
 <p class="hint">Копия редактируется отдельно при включённой галочке. Парные блоки зеркалятся. Изменения затрагивают все экземпляры выбранного модуля.</p>
 </div>
-<div class="actions"><button id="undo">Отменить</button><button id="redo">Повторить</button><button id="clearParts">Очистить</button></div></details>
+<div class="actions"><button id="clearParts">Очистить правки блоков</button></div></details>
 <button id="build">Собрать вариант</button>
+<details id="projectPanel"><summary>Сборка проекта</summary>
+<p class="hint">Весь каталог из конфигурации, GLB, Unity, Roblox, редакторы и проверка геометрии. Результат сохранится в отдельной папке releases.</p>
+<label><input id="includeVariant" type="checkbox" checked> Включить текущий вариант и пресет</label>
+<div class="actions"><button id="projectBuild">Собрать весь проект</button><button id="projectStop" hidden>Остановить</button></div>
+<progress id="projectProgress" hidden style="width:100%"></progress>
+<output id="projectInfo" style="display:block;overflow-wrap:anywhere" role="status"></output>
+<a id="projectFiles" href="/manifest.json" download="manifest.json" hidden>Скачать список файлов и контрольные суммы</a>
+</details>
 <p class="hint">Фаски и зерно применяются к деталям с материалом. Сид влияет на задания, в которых есть случайный выбор. Сборка не меняет исходники.</p>
 <hr><h2>Пресет</h2><div class="actions" id="examples"></div><div class="actions"><button id="save">Сохранить</button><button id="open">Загрузить</button><button id="reset">Сброс</button></div><input id="file" type="file" accept=".json" hidden></section></main>
 <script>
@@ -72,13 +137,118 @@ button:disabled{opacity:.5;cursor:default}#build{width:100%;background:#116b61;c
 const data=/*DATA*/;
 const $=id=>document.getElementById(id);
 const online=location.protocol==="http:";
+/*EDITORS*/
+// History holds only committed editor values, never meshes, images or blobs.
+const journal=(()=>{
+  const past=[],future=[];
+  function buttons(){
+    for(const [ids,stack,label] of [[["undo","motionUndo"],past,"Отменить"],[["redo","motionRedo"],future,"Повторить"]]){
+      for(const id of ids){
+        $(id).disabled=!stack.length;
+        $(id).title=stack.length?label+" · "+stack.at(-1).label:label;
+      }
+    }
+    $("historyHint").textContent=past.length?"Последнее действие · "+past.at(-1).label:
+      "Общая история параметров, блоков, креплений и анимации.";
+  }
+  function step(from,to,key,label){
+    if(!from.length)return;
+    const entry=from.pop();
+    entry.restore(structuredClone(entry[key]));
+    to.push(entry);buttons();
+    $("status").textContent=label+" · "+entry.label+". Для экспорта пересоберите вариант.";
+  }
+  const undo=()=>step(past,future,"before","Отменено");
+  const redo=()=>step(future,past,"after","Повторено");
+  $("undo").onclick=undo;$("redo").onclick=redo;
+  document.addEventListener?.("keydown",event=>{
+    if(event.defaultPrevented||event.isComposing||event.altKey||!(event.ctrlKey||event.metaKey))return;
+    const target=event.target;
+    if(target?.isContentEditable||target?.tagName==="TEXTAREA"||
+       target?.tagName==="INPUT"&&!["range","checkbox","radio","button"].includes(target.type))return;
+    if(event.code==="KeyZ"||event.code==="KeyY"){
+      event.preventDefault();
+      if(event.code==="KeyY"||event.shiftKey)redo();else undo();
+    }
+  });
+  return {
+    undo,redo,
+    reset(){past.length=future.length=0;buttons()},
+    record(label,before,after,restore){
+      if(JSON.stringify(before)===JSON.stringify(after))return;
+      past.push({label,before:structuredClone(before),after:structuredClone(after),restore});
+      if(past.length>64)past.shift();
+      future.length=0;buttons();
+    }
+  };
+})();
+const gripEditor=mountGrips(journal),timelineEditor=mountTimeline(angleAt,active=>{
+  if(active&&!$("editSpace").hidden)picking(false);
+  $("pair").hidden=active||!$("editSpace").hidden;
+  $("togglePick").disabled=active;
+  $("compare").disabled=active||!$("editSpace").hidden||!result;
+  showPair();
+},transferPose,journal);
+$("materialLabel").hidden=!Object.keys(data.materials).length;
+for(const [id,m] of Object.entries(data.materials))$("material").add(new Option(m.title,id));
+$("styleLabel").hidden=!data.profiles.length;
+for(const p of data.profiles)$("artStyle").add(new Option(p.title,p.id));
 const names={eclipse:"Арсенал затмения",loadout:"Комплекты",character:"Персонажи",prop:"Объекты",equipment:"Экипировка",layout:"Сборки",ruins:"Руины",assembly:"Композиции",wardrobe:"Оружие",armory:"Броня",figures:"Телосложение"};
 let current,original,result,version=0,comparing=false;
+let snapshot=null;
+function showPair(){
+  const pinned=!$("left").hidden;
+  $("pinBuild").hidden=!snapshot||comparing||$("pair").hidden;
+  $("pinBuild").textContent=pinned?"Заменить A":"Закрепить как A";
+  $("unpin").hidden=!pinned;
+  $("rightLabel").textContent=pinned?"B · "+(comparing||!snapshot?"Исходная":snapshot.label):"";
+}
+$("pinBuild").onclick=()=>{
+  $("reference").src=snapshot.image;
+  $("leftLabel").textContent="A · "+snapshot.label;
+  $("leftPreset").href="data:application/json;charset=utf-8,"+encodeURIComponent(snapshot.json);
+  $("leftPreset").download=current.id+"-A.preset.json";
+  $("left").hidden=false;showPair();
+};
+$("unpin").onclick=()=>{
+  $("left").hidden=true;$("reference").src="";$("leftPreset").href="";showPair();
+};
 const urls=[];
 function clearLinks(){
+  $("motionReport").hidden=true;$("reportRows").replaceChildren();$("reportMore").onclick=null;
+  $("reportClip").onchange=$("reportSearch").oninput=$("reportDepth").oninput=null;
   $("viewer").hidden=true;
   while(urls.length)URL.revokeObjectURL(urls.pop());
   $("downloads").replaceChildren();$("extra").replaceChildren();$("versions").hidden=true;
+}
+function reportMotion(rows){
+  $("motionReport").hidden=false;
+  $("reportTitle").textContent=rows.length?"Пересечения в движении · "+rows.length:"В проверенных позах новых пересечений нет";
+  $("reportClip").replaceChildren(new Option("Все",""),...[...new Set(rows.map(r=>r.clip))].map(id=>new Option(id,id)));
+  $("reportClip").value=$("reportSearch").value=$("reportDepth").value="";
+  let start=0,filtered;
+  $("reportMore").onclick=()=>{
+    for(const hit of filtered.slice(start,start+25)){
+      const b=document.createElement("button");
+      b.textContent=hit.clip+" · "+Number(hit.percent.toFixed(2))+"% · "+hit.groupA+" / "+hit.blockA+
+        " ↔ "+hit.groupB+" / "+hit.blockB+" · глубина "+Number(hit.depth.toPrecision(4));
+      b.onclick=()=>{
+        if(timelineEditor.focus(hit.clip,hit.groupA,hit.percent))
+          $("timelinePanel").scrollIntoView?.({block:"start"});
+        else $("status").textContent="Клип изменён. Пересоберите вариант для обновления отчёта.";
+      };
+      $("reportRows").append(b);
+    }
+    start+=25;$("reportMore").hidden=start>=filtered.length;
+  };
+  $("reportClip").onchange=$("reportSearch").oninput=$("reportDepth").oninput=()=>{
+    const clip=$("reportClip").value,min=$("reportDepth").valueAsNumber||0,q=$("reportSearch").value.toLowerCase().trim();
+    filtered=rows.filter(h=>(!clip||h.clip===clip)&&h.depth>=min&&
+      [h.groupA,h.groupB,h.blockA,h.blockB].some(name=>name.toLowerCase().includes(q)));
+    $("reportCount").textContent="Найдено "+filtered.length+" из "+rows.length;
+    start=0;$("reportRows").replaceChildren();$("reportMore").onclick();
+  };
+  $("reportClip").onchange();
 }
 function link(name,href,more=false){
   const a=document.createElement("a");a.href=href;a.download=name;
@@ -110,34 +280,124 @@ async function cycle(direction){
   const fields=kitFields();
   if(cycleGear(fields,direction)<2)return;
   for(const f of fields)f.select.selectedIndex=f.selectedIndex;
+  bodyHints();
+  rememberSettings("Перебор комплекта");
   await $("build").onclick();
 }
 $("nextKit").onclick=()=>cycle(1);
 $("prevKit").onclick=()=>cycle(-1);
+let figureSlot;
+const bodyFields=new Map();
+function bodyHints(){
+  if(!current.body)return;
+  $("baseLabel").hidden=!!figureSlot;
+  const profile=figureSlot?.value||$("baseBody").value||current.body.base;
+  for(const [zone,row] of bodyFields)row.forEach((field,i)=>{
+    field.placeholder=String(Number(((data.physiques?.[profile]?.[zone]?.[i]??1)*100).toFixed(3)));
+  });
+}
+function bodyEditor(value){
+  const rig=current.body;
+  $("bodyPanel").hidden=!rig;
+  $("bodyPanel").open=!!value||!!$("colliders").value;
+  bodyFields.clear();$("bodyFields").replaceChildren();
+  if(!rig)return;
+  $("baseBody").replaceChildren(new Option("Исходное",""));
+  for(const id of rig.profiles)$("baseBody").add(new Option(data.bodyNames[id]??id,id));
+  $("baseBody").value=value?.profile??"";
+  $("bodyHint").textContent="Размеры в процентах от исходной модели, от "+rig.min*100+" до "+rig.max*100+". Пустое поле берёт значение профиля. Броня подгоняется при сборке.";
+  for(const {key,title} of rig.zones){
+    const row=document.createElement("div");row.className="three";
+    const fields=["Ширина","Высота","Глубина"].map((axis,i)=>{
+      const input=document.createElement("input"),n=value?.scales?.[key]?.[i];
+      Object.assign(input,{type:"number",min:rig.min*100,max:rig.max*100,step:"any",value:n==null?"":Number((n*100).toFixed(6))});
+      input.onchange=()=>rememberSettings("Пропорции персонажа");
+      input.setAttribute("aria-label",title+" · "+axis+" (%)");
+      row.append(input);return input;
+    });
+    bodyFields.set(key,fields);$("bodyFields").append(title,row);
+  }
+}
+function bodyParams(){
+  if(!current.body)return;
+  const profile=figureSlot?undefined:$("baseBody").value||undefined;
+  const scales={};
+  for(const [zone,row] of bodyFields){
+    const values=row.map(input=>{
+      if(input.validity&&!input.validity.valid){
+        $("bodyPanel").open=true;input.reportValidity();
+        throw Error("Проверьте пропорции персонажа.");
+      }
+      return input.value===""?null:input.valueAsNumber/100;
+    });
+    if(values.some(v=>v!==null))scales[zone]=values;
+  }
+  if(profile||Object.keys(scales).length)return {profile,scales};
+}
+$("baseBody").onchange=bodyHints;
+$("clearBody").onclick=()=>{
+  for(const row of bodyFields.values())for(const field of row)field.value="";
+  rememberSettings("Сброс пропорций");
+};
 function gear(values={}){
+  figureSlot=undefined;
   $("gear").replaceChildren();
   for(const slot of data.fittings[$("set").value]?.slots??[]){
     const label=document.createElement("label"),s=document.createElement("select");
     label.append(slot.title||slot.key,s);s.dataset.key=slot.key;
     for(const o of slot.options)s.add(new Option(o.title,o.id));
     if(Object.hasOwn(values,slot.key))s.value=values[slot.key];
+    if(slot.type==="physique")figureSlot=s;
+    s.onchange=()=>{bodyHints();rememberSettings(slot.title||slot.key)};
     const pin=document.createElement("label"),lock=document.createElement("input");
-    lock.type="checkbox";lock.style.width="auto";lock.onchange=kitCount;s.lock=lock;
+    lock.type="checkbox";lock.style.width="auto";s.lock=lock;
+    lock.onchange=()=>{kitCount();rememberSettings("Фиксация слота")};
     pin.append(lock," Закрепить · "+(slot.title||slot.key));
     $("gear").append(label,pin);
   }
-  $("cycle").hidden=!online||!$("set").value;kitCount();
+  $("cycle").hidden=!online||!$("set").value;kitCount();bodyHints();
 }
-let parts=[],edits=[],undo=[],redo=[];
+const settingNames={
+  angle:"Ракурс",artStyle:"Художественный стиль",mode:"Обработка граней",bevel:"Фаска",
+  noise:"Зерно материала",detail:"Интенсивность зерна",seed:"Сид генерации",colorway:"Палитра",
+  set:"Комплектация",baseBody:"Телосложение",colliders:"Коллайдеры",repairOverlaps:"Наложения граней",
+  checkMotion:"Проверка пересечений",roblox:"Экспорт Roblox"
+};
+const checkSettings=new Set(["noise","repairOverlaps","checkMotion","roblox"]);
+let lastSettings;
+function settingsState(){
+  const controls={};
+  for(const id of Object.keys(settingNames))if($(id))controls[id]=checkSettings.has(id)?!!$(id).checked:$(id).value;
+  const slots={},locks={};
+  for(const {select,locked} of kitFields()){
+    slots[select.dataset.key]=select.value;locks[select.dataset.key]=locked;
+  }
+  const scales=Object.fromEntries([...bodyFields].map(([zone,row])=>[zone,row.map(input=>input.value)]));
+  return {controls,slots,locks,scales};
+}
+function restoreSettings({controls,slots,locks,scales}){
+  for(const [id,value] of Object.entries(controls))$(id)[checkSettings.has(id)?"checked":"value"]=value;
+  for(const [zone,row] of bodyFields)row.forEach((input,i)=>input.value=scales[zone][i]);
+  gear(slots);
+  for(const {select} of kitFields())select.lock.checked=!!locks[select.dataset.key];
+  kitCount();settings();lastSettings=settingsState();
+}
+function rememberSettings(label){
+  const next=settingsState();
+  journal.record(label,lastSettings,next,restoreSettings);
+  lastSettings=next;
+}
+let parts=[],edits=[];
 const inputs=Array.from({length:6},(_,i)=>$("n"+i));
 function updateButtons(){
   $("changes").textContent=edits.length?"· "+edits.length:"";
-  $("undo").disabled=!undo.length;$("redo").disabled=!redo.length;
   $("clearParts").disabled=!edits.length;
 }
 /*PICKER*/
 let picker=null,geometry=null,applied=[];
 function picking(active){
+  if(active)$("timelinePanel").open=false;
+  $("pair").hidden=active;showPair();
   $("editSpace").hidden=!active;$("view").hidden=active;
   $("togglePick").textContent=active?"Показать рендер":"Править в 3D";
   $("compare").disabled=active||!result;
@@ -186,35 +446,71 @@ $("exportPick").onclick=()=>$("build").onclick();
 
 function resetParts(next=[]){
   geometry=picker=null;applied=[];picking(false);
-  parts=[];edits=structuredClone(next);undo=[];redo=[];
+  parts=[];edits=structuredClone(next);
   $("fields").hidden=true;$("help").hidden=false;
   $("help").textContent="Соберите вариант, чтобы загрузить список блоков.";
   $("copy").checked=false;updateButtons();
 }
 const selectedPart=()=>parts.find(p=>p.key===$("piece").value);
+const finishInputs=new Map();
+for(const [field,title] of Object.entries({bevel:"Фаска < 1",detail:"Зерно",metal:"Металличность",rough:"Шероховатость",wear:"Износ",chips:"Сколы",scratches:"Царапины",mix:"Примесь оттенка",opacity:"Непрозрачность"})){
+  const label=document.createElement("label"),input=document.createElement("input");
+  Object.assign(input,{type:"number",min:"0",max:field==="bevel"?"0.999":"1",step:"any",placeholder:"Авто"});
+  label.append(title,input);$("finishFields").append(label);finishInputs.set(field,input);
+}
+$("material").onchange=()=>{
+  const m=data.materials[$("material").value];
+  for(const [key,input] of finishInputs)input.placeholder=m?.[key]??"Авто";
+};
+$("inheritFinish").onclick=()=>{
+  $("material").value="";$("material").onchange();
+  for(const input of finishInputs.values())input.value="";
+};
 function inspect(){
   syncPick();
   updateButtons();
   const part=selectedPart();if(!part)return;
+  $("clearOne").disabled=!!part.added;
+  $("removeBlock").textContent=part.added?"Удалить блок":"Скрыть блок";
   const change=edits.find(e=>e.key===part.key)??{};
   const value=$("copy").checked?change.copy??change:change;
-  const shapes=part.kind==="boxm"?{boxm:"Зеркальная пара"}:{box:"Блок",octagon:"Срезанные углы",cylinder:"Цилиндр",ellipsoid:"Эллипсоид",dome:"Купол",taper:"Конус",arch:"Арка",ring:"Кольцо"};
+  $("finishPanel").hidden=!!part.neon;
+  $("material").value=value.material??"";
+  $("material").onchange();
+  for(const [field,input] of finishInputs){
+    input.disabled=part.neon||(field==="bevel"&&!part.canBevel);
+    input.value=value.finish?.[field]??"";
+  }
+  const shapes=part.kind==="boxm"?{boxm:"Зеркальная пара"}:{box:"Блок",octagon:"Срезанные углы",cylinder:"Цилиндр",ellipsoid:"Эллипсоид",dome:"Купол",taper:"Конус",arch:"Арка",ring:"Кольцо",cloth:"Ткань / плащ",plate:"Гнутая пластина",horn:"Изогнутый рог",bow:"Дуга лука",sweep:"Профиль по кривой"};
   $("shape").replaceChildren(...Object.entries(shapes).map(([k,v])=>new Option(v,k)));
   $("shape").value=value.shape??part.kind;
   $("wall").value=value.wall??part.wall??1;
-  $("shape").onchange();
+  $("sag").value=value.sag??part.sag??1;
+  $("folds").value=value.folds??part.folds??1;
+  $("bend").value=value.bend??part.bend??2;
+  $("curvePoints").value=(value.path??part.path??[]).map(p=>p.join(" ")).join("\n");
   const xyz=[...(value.xyz??part.xyz)];
   if($("copy").checked&&!change.copy)xyz[1]+=xyz[4];
   inputs.forEach((input,i)=>input.value=xyz[i]);
+  $("shape").onchange();
   $("hide").checked=!!change.hidden;
   $("tint").checked=!!value.color;
   $("paint").value=value.color??part.color??"#888888";
   $("uncopy").disabled=!change.copy;
 }
-function listParts(preferred){
-  const entries=parts.filter(p=>p.id===$("module").value);
+function syncAdded(preferred=$("piece").value){
+  const live=new Set(edits.filter(e=>e.added).map(e=>e.key));
+  // Keep the index of every picked mesh until the next rebuild.
+  for(const e of edits)if(e.added&&!parts.some(p=>p.key===e.key)){
+    const [id,group,name]=e.key.split("/");
+    parts.push({id,group,name,key:e.key,kind:"box",added:true,xyz:e.xyz,color:e.color,canBevel:true});
+  }
+  const entries=parts.filter(p=>p.id===$("module").value&&(!p.added||live.has(p.key)));
   $("piece").replaceChildren(...entries.map(p=>new Option(p.group+" / "+p.name+(p.kind==="boxm"?" ×2":""),p.key)));
-  if(entries.some(p=>p.key===preferred))$("piece").value=preferred;
+  $("piece").value=entries.find(p=>p.key===preferred)?.key??entries[0]?.key??"";
+}
+function listParts(preferred){
+  syncAdded(preferred);
   inspect();
 }
 function showParts(rows){
@@ -223,14 +519,74 @@ function showParts(rows){
   if(!parts.length){$("help").textContent="У модели нет редактируемых блоков.";return}
   const modules=[...new Set(parts.map(p=>p.id))];
   $("module").replaceChildren(...modules.map(id=>new Option(id,id)));
-  if(modules.includes(previous))$("module").value=previous;
+  $("module").value=modules.includes(previous)?previous:modules[0];
   listParts(key);
 }
-function changeParts(next){
-  undo.push(edits);if(undo.length>64)undo.shift();
-  edits=next;redo=[];inspect();$("status").textContent="Правки сохранены в пресете. Пересоберите вариант для просмотра.";
+function createBlock(duplicate){
+  const part=selectedPart();if(!part)return;
+  if(edits.length>=128){$("status").textContent="Достигнут предел в 128 правок.";return}
+  const old=edits.find(e=>e.key===part.key);
+  const value=($("copy").checked?old?.copy:old)??{};
+  const [x,y,z,w,h,d]=value.xyz??part.xyz;
+  const keyBase=part.id+"/"+part.group+"/block_";
+  let i=1;
+  while(parts.some(p=>p.key===keyBase+i)||edits.some(e=>e.key===keyBase+i))i++;
+  const key=keyBase+i;
+  const entry={key,added:true,color:value.color??part.color??"#FFFFFF",
+    xyz:[x,Math.min(4096,y+h),z,...(duplicate?[w,h,d]:[1,1,1])],shape:"box"};
+  if(duplicate){
+    const shape=value.shape??part.kind;
+    entry.shape=shape==="boxm"?"box":shape;
+    for(const field of ["wall","sag","folds","bend","path","material","finish"]){
+      const v=value[field]??part[field];if(v!==undefined)entry[field]=structuredClone(v);
+    }
+  }
+  $("copy").checked=false;
+  changeParts([...edits,entry]);listParts(key);
 }
-$("shape").onchange=()=>$("wallLabel").hidden=!["arch","ring"].includes($("shape").value);
+$("newBlock").onclick=()=>createBlock(false);
+$("cloneBlock").onclick=()=>createBlock(true);
+$("removeBlock").onclick=()=>{
+  const p=selectedPart();if(!p)return;
+  const rest=edits.filter(e=>e.key!==p.key);
+  if(!p.added)rest.push({...edits.find(e=>e.key===p.key),key:p.key,hidden:true});
+  $("copy").checked=false;changeParts(rest);listParts(p.key);
+};
+function changeParts(next){
+  const added=next.find(e=>e.added&&!edits.some(p=>p.key===e.key));
+  const updated={...partState(),edits:next};
+  if(added)updated.key=added.key;
+  journal.record("Блоки и материалы",partState(),updated,restoreParts);
+  restoreParts(updated);
+  $("status").textContent="Правки сохранены в пресете. Пересоберите вариант для просмотра.";
+}
+function partState(){
+  return {edits,key:$("piece").value,copy:!!$("copy").checked};
+}
+function restoreParts(saved){
+  edits=saved.edits;
+  const part=parts.find(p=>p.key===saved.key);
+  if(part)$("module").value=part.id;
+  $("copy").checked=saved.copy;
+  syncAdded(saved.key);inspect();
+}
+$("straightPath").onclick=()=>{
+  const sizes=inputs.slice(3).map(i=>i.valueAsNumber);
+  const length=Math.max(...sizes),axis=sizes.indexOf(length);
+  const offset=[0,0,0];
+  if(axis<0||!Number.isInteger(length)||length<1)return;
+  offset[axis]=Math.max(1,length-1);
+  inputs[3+axis].value=1;
+  $("curvePoints").value=offset.join(" ");
+};
+$("shape").onchange=()=>{
+  const shape=$("shape").value;
+  $("pathPanel").hidden=shape!=="sweep";
+  $("wallLabel").hidden=!["arch","ring"].includes(shape);
+  $("sagLabel").hidden=$("foldsLabel").hidden=shape!=="cloth";
+  $("bendLabel").hidden=!["cloth","plate","horn","bow"].includes(shape);
+  $("bendTitle").textContent=shape==="cloth"?"Глубина складок по Z":shape==="plate"?"Изгиб по Z":"Изгиб по X";
+};
 $("module").onchange=()=>{$("copy").checked=false;listParts()};
 $("piece").onchange=()=>{$("copy").checked=false;inspect()};
 $("copy").onchange=inspect;
@@ -241,8 +597,34 @@ $("apply").onclick=()=>{
     $("status").textContent="Введите целые координаты от −4096 до 4096 и размеры от 1 до 256.";return;
   }
   const value={xyz,shape:$("shape").value,...($("wallLabel").hidden?{}:{wall:$("wall").valueAsNumber}),...($("tint").checked?{color:$("paint").value}:{})};
+  if(!$("finishPanel").hidden&&$("material").value)value.material=$("material").value;
+  if(value.shape==="sweep"){
+    const lines=$("curvePoints").value.trim().split(/\r?\n/);
+    if(lines.length>64){$("status").textContent="Укажите не более 64 точек.";return}
+    value.path=[];
+    for(const [i,line] of lines.entries()){
+      const p=line.trim().split(/\s+/).map(Number);
+      const prev=value.path.at(-1)??[0,0,0];
+      if(p.length!==3||!p.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=4096)||p.every((v,k)=>v===prev[k])){
+        $("status").textContent="Точка "+(i+1)+". Введите три целых числа от −4096 до 4096. Соседние точки должны отличаться.";return;
+      }
+      value.path.push(p);
+    }
+  }
+  for(const field of ["sag","folds","bend"])if(!$(field+"Label").hidden){
+    if(!Number.isSafeInteger($(field).valueAsNumber)){$("status").textContent="Задайте целые параметры изгиба.";return}
+    value[field]=$(field).valueAsNumber;
+  }
+  for(const [field,input] of finishInputs){
+    if(input.disabled)continue;
+    if(input.validity&&!input.validity.valid){
+      input.reportValidity();return;
+    }
+    if(input.value!=="")(value.finish??={})[field]=input.valueAsNumber;
+  }
   const old=edits.find(e=>e.key===key);
   const patch=$("copy").checked?{...old,copy:value}:{...value,...(old?.copy?{copy:old.copy}:{})};
+  if(old?.added){patch.added=true;patch.color??=old.color}
   changeParts([...edits.filter(e=>e.key!==key),{...patch,key,hidden:$("hide").checked}]);
 };
 $("clearOne").onclick=()=>{$("copy").checked=false;changeParts(edits.filter(e=>e.key!==$("piece").value))};
@@ -251,24 +633,31 @@ $("uncopy").onclick=()=>{
   changeParts(edits.map(e=>e.key===$("piece").value?{...e,copy:undefined}:e));
 };
 $("clearParts").onclick=()=>changeParts([]);
-function step(from,to){
-  if(!from.length)return;
-  to.push(edits);edits=from.pop();inspect();$("status").textContent="Для просмотра пересоберите вариант.";
-}
-$("undo").onclick=()=>step(undo,redo);$("redo").onclick=()=>step(redo,undo);
 
 function select(item,p={}){
+  gripEditor.reset(p.grips);timelineEditor.reset(p);
+  snapshot=null;
   resetParts(p.edits);
   current=item;version++;clearLinks();result=null;comparing=false;
+  showPair();
   $("name").textContent=item.title;$("key").textContent=item.id;
   original="catalog/"+item.id+".png";$("view").src=original;
   $("compare").disabled=true;$("compare").textContent="Сравнить с исходной";$("meta").textContent="";
   $("status").textContent="Исходная сборка";$("build").disabled=!online;
   for(const ext of [".glb",".vhkscene",".png"])link(item.id+ext,"catalog/"+item.id+ext);
+  configureSettings(item,p);
+  journal.reset();
+  for(const b of $("list").children)b.setAttribute("aria-pressed",String(item.id===b.value));
+}
+function configureSettings(item,p){
   $("theme").hidden=!item.colorways.length;
   $("colorway").replaceChildren(new Option("Исходная",""));
   for(const c of item.colorways)$("colorway").add(new Option(c.title,c.id));
   $("colorway").value=p.colorway??"";
+  $("artStyle").value=p.style??"";
+  $("repairOverlaps").checked=p.repairOverlaps??data.edges.repairOverlaps??true;
+  $("checkMotion").checked=p.checkMotion??false;
+  $("roblox").checked=p.roblox??false;
   $("angle").value=p.view??item.view??"34";$("mode").value=p.mode??data.edges.mode;
   $("bevel").value=p.bevel??data.edges[$("mode").value]??0;
   $("noise").checked=p.detail!=null;$("detail").value=p.detail??.08;
@@ -276,8 +665,10 @@ function select(item,p={}){
   $("set").replaceChildren(new Option("Исходная",""));
   for(const [k,v] of Object.entries(data.fittings))if(v.heroes.includes(item.id))$("set").add(new Option(names[k]??k,k));
   $("fitting").hidden=$("set").options.length===1;
+  $("colliders").value=item.body?p.colliders??"":"";
+  bodyEditor(p.body);
   $("set").value=p.set??"";gear(p.selection);settings();
-  for(const b of $("list").children)b.setAttribute("aria-pressed",String(item.id===b.value));
+  lastSettings=settingsState();
 }
 function list(){
   const q=$("query").value.toLowerCase(),type=$("type").value;$("list").replaceChildren();
@@ -291,14 +682,17 @@ function list(){
 }
 function params(){
   const selection=Object.fromEntries([...$("gear").querySelectorAll("select")].map(s=>[s.dataset.key,s.value]));
-  return {edits,colorway:$('colorway').value,id:current.id,view:$("angle").value,mode:$("mode").value,bevel:$("bevel").valueAsNumber,
+  return {version:1,roblox:!!$("roblox").checked,checkMotion:$("checkMotion").checked,edits,...timelineEditor.value(),grips:gripEditor.value(),repairOverlaps:$("repairOverlaps").checked,body:bodyParams(),colliders:$("colliders").value||undefined,style:$("artStyle").value,colorway:$('colorway').value,id:current.id,view:$("angle").value,mode:$("mode").value,bevel:$("bevel").valueAsNumber,
     detail:$("noise").checked?$("detail").valueAsNumber:null,seed:current.seed==null?null:$("seed").valueAsNumber,set:$("set").value,selection};
 }
 $("build").onclick=async()=>{
   const ticket=++version;
   $("status").textContent="Собираю геометрию, текстуры и файлы…";$("build").disabled=true;
   try{
-    const options=params();
+    const options=structuredClone(params());
+    const titles=[...kitFields().map(f=>f.select),$("colorway"),$("artStyle"),$("angle"),$("mode")]
+      .map(s=>s.options[s.selectedIndex]?.textContent).filter(Boolean);
+    if(options.body?.profile)titles.push(data.bodyNames[options.body.profile]??options.body.profile);
     if(current.seed!=null&&!Number.isSafeInteger(options.seed))throw Error("Сид должен быть целым числом");
     const response=await fetch("/build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(options)});
     if(!response.ok)throw Error(await response.text());
@@ -306,6 +700,7 @@ $("build").onclick=async()=>{
     const editing=!$("editSpace").hidden;
     picker=null;geometry=built.geometry;applied=structuredClone(options.edits);
     clearLinks();showParts(built.parts);
+    gripEditor.load(built.availableGrips);
     for(const [name,encoded] of Object.entries(built.files)){
       const raw=atob(encoded),bytes=new Uint8Array(raw.length);
       for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
@@ -329,33 +724,66 @@ $("build").onclick=async()=>{
     $("extra").append(exportPage);$("versions").hidden=false;
     $("view").src=result;comparing=false;$("compare").disabled=false;$("compare").textContent="Сравнить с исходной";
     if(editing){picking(true);syncPick()}
+    timelineEditor.load(built.animationData,built.groups,$("viewer").href,options.animations,options.customClips);
+    if(options.checkMotion&&built.animationData.length)reportMotion(built.overlaps);
     $("meta").textContent=built.blocks+" блоков · "+built.triangles+" треугольников";
+    if(built.colliderCount)$("meta").textContent+=" · Коллайдеры "+built.colliderCount;
+    if(options.repairOverlaps)$("meta").textContent+=" · Исправлено граней "+built.repairs.full+
+      (built.repairs.lod1===undefined?"":" · LOD1 "+built.repairs.lod1);
+    snapshot={image:"data:image/png;base64,"+files[key+".png"],json:JSON.stringify(options,null,2),
+      label:[current.title,...titles,$("meta").textContent].join(" · ")};
+    showPair();
     $("status").textContent=built.id+(built.clips.length?" · "+built.clips.join(", "):"");
+    if(built.collisions.length)$("status").textContent+=" ⚠ Ниже пола — "+built.collisions.map(hit=>hit.group+" ("+hit.name+", "+hit.seconds.toFixed(2)+" с)").join(", ");
   }catch(e){if(ticket===version)$("status").textContent=e.message}
   finally{if(ticket===version)$("build").disabled=false}
 };
 $("compare").onclick=()=>{
   comparing=!comparing;$("view").src=comparing?original:result;
+  showPair();
   $("compare").textContent=comparing?"Показать вариант":"Сравнить с исходной";
 };
 $("save").onclick=()=>{
   const a=document.createElement("a");a.download=current.id+".preset.json";
-  a.href=blob(JSON.stringify(params(),null,2),"application/json");a.click();
+  try{a.href=blob(JSON.stringify(params(),null,2),"application/json");a.click()}
+  catch(e){$("status").textContent=e.message}
 };
 $("open").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
   try{
     const file=$("file").files[0];if(!file)return;
-    if(file.size>65536)throw Error("Слишком большой пресет");
-    const p=JSON.parse(await file.text()),item=data.items.find(x=>x.id===p.id);
-    if((p.edits!==undefined&&!Array.isArray(p.edits))||!item||!["sharp","micro","custom","soft"].includes(p.mode)||!["34","front","side","portrait"].includes(p.view))throw Error("Неизвестный пресет");
+    if(file.size>1048576)throw Error("Слишком большой пресет");
+    const p=normalizePreset(JSON.parse(await file.text())),item=data.items.find(x=>x.id===p.id);
+    if(p.style&&!data.profiles.some(s=>s.id===p.style))throw Error("Неизвестный художественный стиль "+p.style);
+    if((p.edits!==undefined&&!Array.isArray(p.edits))||!item||!["sharp","micro","custom","soft"].includes(p.mode)||!["34","front","side","portrait","rear"].includes(p.view))throw Error("Неизвестный пресет");
     select(item,p);$("status").textContent="Параметры загружены. Нажмите «Собрать вариант».";
   }catch(e){$("status").textContent=e.message}
   $("file").value="";
 };
 $("mode").onchange=()=>{$("bevel").value=data.edges[$("mode").value]??0;settings()};
 $("noise").onchange=$("bevel").oninput=$("detail").oninput=settings;
-$("set").onchange=()=>gear();$("reset").onclick=()=>select(current);
+$("set").onchange=()=>gear();
+for(const [id,title] of Object.entries(settingNames)){
+  const input=$(id);if(!input)continue;
+  const update=input.onchange;
+  input.onchange=()=>{update?.();rememberSettings(title)};
+}
+function documentState(){
+  return {settings:settingsState(),blocks:partState(),grips:gripEditor.state(),motion:timelineEditor.state()};
+}
+function restoreDocument(saved){
+  restoreSettings(saved.settings);restoreParts(saved.blocks);
+  gripEditor.restore(saved.grips);timelineEditor.restore(saved.motion);
+}
+$("reset").onclick=()=>{
+  const before=documentState();
+  configureSettings(current,{});
+  restoreParts({...before.blocks,edits:[],copy:false});
+  gripEditor.restore({...before.grips,edits:[]});
+  timelineEditor.restore({...before.motion,changes:[],custom:[],events:[],time:0});
+  journal.record("Сброс параметров",before,documentState(),restoreDocument);
+  $("status").textContent="Параметры сброшены. Пересоберите вариант для просмотра.";
+};
 $("query").oninput=$("type").onchange=list;
 for(const t of new Set(data.items.map(x=>x.type)))$("type").add(new Option(names[t]??t,t));
 for(const preset of data.presets){
@@ -367,5 +795,38 @@ for(const preset of data.presets){
   };
   if(online)$("examples").append(button);
 }
+$("projectPanel").hidden=!online;
+async function projectStatus(action,body){
+  const info=$("projectInfo"),bar=$("projectProgress");
+  $("projectBuild").disabled=true;
+  try{
+    const reply=await fetch(action,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+    if(!reply.ok&&reply.status!==409)throw Error(await reply.text());
+    const s=reply.status===409?{running:true,step:"Сборка уже выполняется"}:await reply.json();
+    $("projectStop").hidden=bar.hidden=!s.running;$("projectFiles").hidden=!s.result;
+    $("projectBuild").disabled=s.running;
+    if(s.running){
+      bar.max=s.total||1;bar.value=s.completed||0;
+      info.textContent=(s.total?s.completed+" / "+s.total+" · ":"")+s.step;
+      setTimeout(()=>projectStatus("/project"),700);
+    }else if(s.error)info.textContent=s.error;
+    else if(s.result){
+      const r=s.result;
+      info.textContent=r.assets+" позиций · "+r.files+" файлов · "+(r.bytes/1048576).toFixed(1)+" МиБ · "+
+        (r.elapsedMs/1000).toFixed(1)+" с · пик памяти процесса "+Math.ceil(r.peakKiB/1024)+" МиБ. "+r.folder;
+    }
+  }catch(error){info.textContent=error.message;$("projectBuild").disabled=false;bar.hidden=$("projectStop").hidden=true}
+}
+$("projectBuild").onclick=()=>{
+  try{projectStatus("/project",{preset:$("includeVariant").checked?params():null})}
+  catch(e){$("projectInfo").textContent=e.message}
+};
+$("projectStop").onclick=async()=>{
+  try{await fetch("/project/cancel",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})}
+  catch(e){$("projectInfo").textContent=e.message}
+};
+$("projectPanel").ontoggle=()=>{
+  if($("projectPanel").open&&!$("projectBuild").disabled)projectStatus("/project");
+};
 $("notice").hidden=online;list();select(data.items.find(i=>i.id===data.initial)??data.items[0]);
 </script></html>

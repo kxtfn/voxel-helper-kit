@@ -27,8 +27,8 @@ import { configOf, shown, command } from "./config.mjs";
 export const VIEWS = ["front", "side", "34"];
 const FOV = 50;
 const FILL = 0.86; // how much of the half frame the figure may take
-const ELEVATION = { portrait: 16, front: 8, side: 8, 34: 28 }; // degrees above the horizon
-const AZIMUTH = { portrait: 24, front: 0, side: 90, 34: 45 }; // degrees from -Z towards +X
+const ELEVATION = { rear: 12, portrait: 16, front: 8, side: 8, 34: 28 }; // degrees above the horizon
+const AZIMUTH = { rear: 160, portrait: 24, front: 0, side: 90, 34: 45 }; // degrees from -Z towards +X
 
 // ---- arguments -------------------------------------------------------------------------------
 export function parseArgs(argv, cfgOrPath) {
@@ -91,7 +91,7 @@ const crossV = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], 
 // The camera of a view looks at the middle of the figure from its side (front from -Z, side from +X, 34 in between
 // and a bit higher) and backs off until every corner fits a square frame at FOV 50.
 export function viewFor(boxes, name, aspect = 1) {
-  if (name!=="portrait"&&!VIEWS.includes(name)) throw new Error(`unknown view "${name}" (views: ${VIEWS.join(", ")})`);
+  if (!Object.hasOwn(AZIMUTH,name)) throw new Error(`unknown view "${name}" (views: ${Object.keys(AZIMUTH).join(", ")})`);
   const corners = visibleBoxes(boxes).flatMap(boxCorners);
   if (!corners.length) corners.push([0, 0, 0], [0, 1, 0]);
   // Animated scenes can exceed the JS argument limit when spread into Math.min/max.

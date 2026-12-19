@@ -6,7 +6,7 @@ using UnityEditor;
 
 namespace VoxelHelper.Editor
 {
-    static class VoxelAssembly
+    public static class VoxelAssembly
     {
         const string Lod = "Assets/Voxel Helper/Create LOD prefab";
         const string Map = "Assets/Voxel Helper/Assemble dungeon";
@@ -38,32 +38,50 @@ namespace VoxelHelper.Editor
         static void CreateLod()
         {
             string path=PathOfSelection, lowPath=Path.ChangeExtension(path,"lod1.vhkscene");
-            float screen=JsonUtility.FromJson<Options>(File.ReadAllText(lowPath)).lodScreen;
-            if (!(screen>0 && screen<1)) throw new InvalidDataException(lowPath + ": invalid screen threshold");
-            var low=Load(lowPath);
             var root=(GameObject)PrefabUtility.InstantiatePrefab(Load(path));
             try
             {
-                var high=root.GetComponentsInChildren<MeshRenderer>();
-                var far=low.GetComponentsInChildren<MeshRenderer>().Select(renderer=>{
-                    var joint=renderer.transform.parent;
-                    string target=AnimationUtility.CalculateTransformPath(joint,low.transform);
-                    var parent=root.transform.Find(target);
-                    if (!parent || Vector3.Distance(joint.localPosition,parent.localPosition)>0.0001f)
-                        throw new InvalidDataException(lowPath+": incompatible joint "+target);
-                    var obj=new GameObject(renderer.name+"_LOD1");
-                    obj.transform.SetParent(parent,false);
-                    obj.AddComponent<MeshFilter>().sharedMesh=renderer.GetComponent<MeshFilter>().sharedMesh;
-                    var r=obj.AddComponent<MeshRenderer>();
-                    r.sharedMaterial=renderer.sharedMaterial;
-                    return r;
-                }).ToArray();
-                var lod=root.AddComponent<LODGroup>();
-                lod.SetLODs(new[]{new LOD(screen,high),new LOD(0,far)});
-                lod.RecalculateBounds();
+                AttachLod(root,lowPath);
                 Save(root,Path.ChangeExtension(path,null)+"-LOD.prefab");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        // Validate every binding before modifying the destination hierarchy.
+        public static LODGroup AttachLod(GameObject root,string lowPath)
+        {
+            if (!root || EditorUtility.IsPersistent(root) || root.GetComponent<LODGroup>())
+                throw new InvalidDataException(lowPath+": expected a scene instance without an LODGroup");
+            float screen=JsonUtility.FromJson<Options>(File.ReadAllText(lowPath)).lodScreen;
+            if (!(screen>0 && screen<1)) throw new InvalidDataException(lowPath+": invalid screen threshold");
+            var low=Load(lowPath);
+            var high=root.GetComponentsInChildren<MeshRenderer>(true);
+            var bindings=low.GetComponentsInChildren<MeshRenderer>(true).Select(renderer=>{
+                var joint=renderer.transform.parent;
+                string target=AnimationUtility.CalculateTransformPath(joint,low.transform);
+                var parent=string.IsNullOrEmpty(target)?root.transform:root.transform.Find(target);
+                if (!parent || Vector3.Distance(joint.localPosition,parent.localPosition)>0.0001f)
+                    throw new InvalidDataException(lowPath+": incompatible joint "+target);
+                var filter=renderer.GetComponent<MeshFilter>();
+                if (!filter || !filter.sharedMesh) throw new InvalidDataException(lowPath+": missing mesh "+target);
+                return (renderer,parent,mesh:filter.sharedMesh);
+            }).ToArray();
+            if (high.Length==0 || bindings.Length==0) throw new InvalidDataException(lowPath+": empty LOD");
+            var far=bindings.Select(binding=>{
+                var source=binding.renderer;
+                var obj=new GameObject(source.name+"_LOD1");
+                obj.transform.SetParent(binding.parent,false);
+                obj.transform.SetLocalPositionAndRotation(source.transform.localPosition,source.transform.localRotation);
+                obj.transform.localScale=source.transform.localScale;
+                obj.AddComponent<MeshFilter>().sharedMesh=binding.mesh;
+                var r=obj.AddComponent<MeshRenderer>();
+                r.sharedMaterials=source.sharedMaterials;
+                return r;
+            }).ToArray();
+            var lod=root.AddComponent<LODGroup>();
+            lod.SetLODs(new[]{new LOD(screen,high),new LOD(0,far)});
+            lod.RecalculateBounds();
+            return lod;
         }
 
         [MenuItem(Map,true)]

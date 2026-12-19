@@ -1,4 +1,55 @@
 import { groupParent, groupPivot } from "./pose.mjs";
+import { configOf } from "./config.mjs";
+
+// Socket offsets already follow the body. Apply its outer dimensions to fitted
+// slots as well, in the item's local frame, preserving authored fit and scale.
+export function equipmentFit(host,pin,fit,yaw,cfgOrPath){
+  const rig=configOf(cfgOrPath).generation.rigs?.[host.asset];
+  if(!rig?.fitSlots?.includes(pin.slot))return fit;
+  return fit.map((factor,axis)=>{
+    const k=yaw%180&&axis!==1?2-axis:axis;
+    return factor*(pin.stretch?.[k]??1)*host.fit[k]*host.factor;
+  });
+}
+
+export function bodyRig(id,cfgOrPath){
+  const {generation:g,file}=configOf(cfgOrPath);
+  const job=g.jobs?.[id],limits=g.bodyEditor;
+  if(!limits||job?.kind!=="loadout")return;
+  const part=job.parts.find(p=>p.choices?.length===1&&Object.hasOwn(g.rigs??{},p.choices[0]));
+  if(!part)return;
+  const {min,max,labels}=limits;
+  if(!Number.isFinite(min)||!Number.isFinite(max)||min<=0||min>1||max<1)
+    throw Error(file+": generation.bodyEditor: invalid min/max");
+  const keys=Object.keys(g.rigs[part.choices[0]].zones);
+  const zones=keys.map(key=>({key,title:labels?.[key]??key}));
+  const profiles=Object.entries(g.physiques??{}).filter(([,p])=>keys.every(k=>Object.hasOwn(p,k))
+    &&Object.keys(p).length===keys.length).map(([name])=>name);
+  return {target:part.name,zones,profiles,min,max,base:part.physique};
+}
+
+// Only modify the private generation copy used by a single Studio build.
+export function customizeBody(id,body,cfgOrPath){
+  const cfg=configOf(cfgOrPath),g=cfg.generation,rig=bodyRig(id,cfg);
+  const fail=why=>{throw Error(cfg.file+": "+id+" / body: "+why)};
+  if(!rig)fail("no editable rig");
+  const {profile,scales}=body??{};
+  if(!scales||typeof scales!=="object"||Array.isArray(scales))fail("expected zone scales");
+  if(profile!==undefined&&(!rig.profiles.includes(profile)||rig.base&&profile!==rig.base))fail("incompatible profile "+profile);
+  const base=g.physiques?.[profile??rig.base];
+  const resolved=Object.fromEntries(rig.zones.map(({key})=>[key,[...(base?.[key]??[1,1,1])]]));
+  for(const [zone,values] of Object.entries(scales)){
+    if(!Object.hasOwn(resolved,zone)||!Array.isArray(values)||values.length!==3)fail("invalid zone "+zone);
+    for(const [i,n] of values.entries()){
+      if(n===null)continue;
+      if(!Number.isFinite(n)||n<rig.min||n>rig.max)fail(zone+"."+"XYZ"[i]+" outside "+rig.min+".."+rig.max);
+      resolved[zone][i]=n;
+    }
+  }
+  const name="studio-"+id;
+  g.physiques={...g.physiques,[name]:resolved};
+  g.jobs[id].parts.find(p=>p.name===rig.target).physique=name;
+}
 
 // Stretch each joint's local frame about its pivot. The pivot itself follows its parent.
 export function physique(recipe, def, profile, fail) {

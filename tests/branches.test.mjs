@@ -52,6 +52,8 @@ test("Branch validation names the disconnected room or unsafe crossing",()=>{
     [{heights:Array.from({length:15},()=>Array(15).fill(0)),exit:[14,14]},/4096/]
   ])assert.throws(()=>generate(patch),re);
   assert.throws(()=>generate({},{depth:4}),/odd depth/);
+  assert.throws(()=>generate({},{maxRise:1}),/step too high/);
+  assert.throws(()=>generate({},{minTread:3}),/tread too shallow/);
 });
 
 test("The branching route and every encounter survive the Unity coordinate conversion",t=>{

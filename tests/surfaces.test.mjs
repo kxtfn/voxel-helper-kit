@@ -8,6 +8,8 @@ import { fromGLB, toGLB } from "../tools/bb2glb.mjs";
 import { unityScene } from "../tools/bb2unity.mjs";
 import { decodePNG } from "../tools/voxel_render.mjs";
 import { studioFrame } from "../tools/studio.mjs";
+import { partEditor } from "../tools/parts.mjs";
+import { buildVariant } from "../tools/workbench.mjs";
 import { viewFor } from "../tools/art_preview.mjs";
 
 const sample = { metal: 0.6, rough: 0.3, wear: 0.7, mask: "g" };
@@ -24,6 +26,92 @@ function fixture(t) {
   t.after(() => removeProject(dir));
   return { dir, ...loadCatalog(dir) };
 }
+
+test("Local finish overrides global edges and separates scratches and chips from grain",t=>{
+  const {dir}=fixture(t),cfg=configOf(dir);
+  const render=(chips,scratches)=>{
+    const editor=partEditor([{key:"panel/Body/plate",finish:{bevel:0,detail:0,chips,scratches}}],assert.fail);
+    const scene=loadCatalog({...cfg,edges:{...cfg.edges,mode:"micro",micro:.1}},editor.transform,editor.trace).build("fixed");
+    editor.finish();
+    assert.equal(scene.restBoxes[0].finish.bevel,0);
+    assert.equal(scene.restBoxes[0].finish.metal,sample.metal);
+    assert.equal(scene.restBoxes[1].finish,undefined);
+    return buildMesh(scene).maps;
+  };
+  const clean=render(0,0),chips=render(1,0),scratches=render(0,1);
+  assert.notDeepEqual(clean.normal,chips.normal);
+  assert.notDeepEqual(clean.normal,scratches.normal);
+  assert.notDeepEqual(clean.orm,chips.orm);
+  assert.deepEqual(clean.orm,scratches.orm);
+  assert.deepEqual(clean,render(0,0));
+});
+
+const oak={title:"Oak",pattern:"wood",tint:"#A17848",mix:.6,metal:0,rough:.62,wear:.5,detail:.8};
+test("Patterned neon emits its actual tinted albedo at different atlas resolutions",t=>{
+  const scene=fixture(t).build("panel");
+  scene.restBoxes=scene.restBoxes.map(b=>({...b,finish:oak}));
+  for(const texelsPerUnit of [1,2,4,8]){
+    const mesh=buildMesh(scene,{texelsPerUnit});
+    const neon=mesh.faces.filter(f=>f.mat==="neon");
+    assert.ok(neon.length);
+    for(const {rect:{x,y,w,h}} of neon){
+      for(let j=y-1;j<=y+h;j++)for(let i=x-1;i<=x+w;i++){
+        const o=(j*mesh.atlas.width+i)*4;
+        const color=mesh.atlas.rgba.subarray(o,o+4);
+        assert.deepEqual(mesh.maps.emission.subarray(o,o+4),color);
+        assert.deepEqual(mesh.maps.studio.subarray(o,o+4),color);
+      }
+    }
+  }
+});
+test("Material library validates references and permits slot overrides",()=>{
+  const config=(m,material)=>normalizeConfig({...RULES_RAW,materials:{oak:m},
+    finishes:{board:{primary:{material,rough:.37}}}});
+  const cfg=config(oak,"oak");
+  assert.equal(cfg.finishes.board.primary.rough,.37);
+  assert.equal(cfg.finishes.board.primary.pattern,"wood");
+  assert.equal(cfg.materials.oak.rough,.62);
+  assert.throws(()=>config(oak,"missing"),/finishes.board.primary.*missing/);
+  for(const patch of [{mix:-1},{pattern:"bad"},{tint:"red"},{metal:2}])
+    assert.throws(()=>config({...oak,...patch},"oak"),/materials.oak/);
+});
+
+test("Material wear is confined to exposed edges and texture patterns are distinct",t=>{
+  const scene=fixture(t).build("panel");
+  const plate=scene.restBoxes[0];
+  const render=(pattern,wear)=>buildMesh({...scene,restBoxes:[{...plate,finish:{...oak,pattern,wear}}]});
+  const clean=render("wood",0),worn=render("wood",1);
+  const {x,y,w,h}=clean.faces.find(f=>f.n[1]>0).rect;
+  let edges=0,inside=0;
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+    const o=((y+j)*clean.atlas.width+x+i)*4;
+    const edge=Math.min(i,j,w-1-i,h-1-j);
+    if(edge>=2){
+      assert.equal(clean.atlas.rgba[o],worn.atlas.rgba[o]);
+      assert.equal(clean.maps.orm[o+1],worn.maps.orm[o+1]);inside++;
+    }else if(clean.atlas.rgba[o]!==worn.atlas.rgba[o])edges++;
+  }
+  assert.ok(edges&&inside);
+  const patterns=["wood","brushed","leather","weave","stone","polished"];
+  assert.equal(new Set(patterns.map(p=>Buffer.from(render(p,0).maps.normal).toString("base64"))).size,patterns.length);
+});
+
+test("Block material and local edits export matching GLB and Unity maps",t=>{
+  const cfg={...configOf(fixture(t).dir),materials:{oak}};
+  const key="panel/Body/plate";
+  const build=(material,finish)=>buildVariant({id:"panel",mode:"sharp",view:"front",edits:[{key,material,finish}]},cfg);
+  const v=build("oak",{metal:.5});
+  assert.deepEqual(v.files,build("oak",{metal:.5}).files);
+  assert.notEqual(v.files["panel.orm.png"],build("oak").files["panel.orm.png"]);
+  const bytes=Buffer.from(v.files["panel.glb"],"base64"),{json}=fromGLB(bytes);
+  const unity=JSON.parse(Buffer.from(v.files["panel.vhkscene"],"base64"));
+  for(const layer of ["orm","normal","emission"]){
+    const view=json.bufferViews[json.images.find(i=>i.name===layer).bufferView];
+    const start=28+bytes.readUInt32LE(12)+view.byteOffset;
+    assert.equal(bytes.subarray(start,start+view.byteLength).toString("base64"),unity[layer]);
+  }
+  assert.throws(()=>build("missing"),/panel\/Body\/plate: invalid material/);
+});
 
 test("Surface inputs include file, finish and field in diagnostics", () => {
   for (const patch of [{ detail:-1 }, { bevel:1 }, { detail:"1" }, { metal: 2 }, { wear: -1 }, { mask: "z" }, { rough: "0" }]) {

@@ -46,6 +46,7 @@ namespace VoxelHelper.Editor
 
         static void AddCapsule(GameObject instance)
         {
+            if (instance.GetComponent<CapsuleCollider>()) return;
             // Assembly joints share one instance prefix. Equipment has its own prefix.
             var all = instance.GetComponentsInChildren<MeshFilter>();
             Transform torso = null;

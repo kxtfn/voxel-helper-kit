@@ -164,9 +164,16 @@ export function toGLB(recipe, opts = {}) {
   };
 
   const nodes = [{ name: "Root", children: [] }];
+  const capsule=recipe.colliders?.capsule;
+  if(capsule)nodes[0].extras={voxelCollider:{type:"capsule",...capsule,center:turnY(capsule.center)}};
   const index = new Map(mesh.groups.map((g, i) => [g.name, i + 1]));
   const meshes = [];
   const usedMats = MESH_MATERIALS.filter((m) => mesh.groups.some((g) => g.meshes.some((x) => x.material === m)));
+  const glass=new Map();
+  for(const g of mesh.groups)for(const part of g.meshes){
+    if(part.material?.startsWith("glass_"))glass.set(part.material,part.opacity);
+  }
+  usedMats.push(...glass.keys());
   const materialIndex = (m) => (m ? 1 + usedMats.indexOf(m) : 0);
   const extra = []; // material nodes, after the groups
   const writeMesh = (g, part) => {
@@ -198,6 +205,8 @@ export function toGLB(recipe, opts = {}) {
   };
   for (const g of mesh.groups) {
     const node = { name: g.name, translation: turnY(g.translation) };
+    const collider=recipe.colliders?.joints?.[g.name];
+    if(collider)node.extras={voxelCollider:{type:"box",...collider,center:turnY(collider.center)}};
     for (const part of g.meshes) {
       if (!part.material) node.mesh = writeMesh(g, part);
       else extra.push({ group: g.name, node: { name: part.name, mesh: writeMesh(g, part) } });
@@ -218,7 +227,7 @@ export function toGLB(recipe, opts = {}) {
     name, mimeType: "image/png", bufferView: view(encodePNG(mesh.atlas.width, mesh.atlas.height, mesh.maps[name])),
   })) : [];
   const clips = recipe.clips ?? [{ name: recipe.clipName ?? "Orbit", motion: recipe.motion ?? [] }];
-  const animations = clips.filter(c => c.motion.length).map(({name, motion, loop: repeat}) => {
+  const animations = clips.filter(c => c.motion.length).map(({name, motion, loop: repeat, events}) => {
     const loop = { name: name, channels: [], samplers: [] };
     for (const track of motion) {
       const { group, times, deltas, degrees } = track;
@@ -236,6 +245,7 @@ export function toGLB(recipe, opts = {}) {
       if (degrees) channel("rotation", quaternionKeys(track, turnY), "VEC4");
     }
     if (repeat !== undefined) loop.extras = { loop: repeat };
+    if (events?.length) (loop.extras ??= {}).events = events;
     return loop;
   });
   const pad = (4 - (length % 4)) % 4;
@@ -251,7 +261,11 @@ export function toGLB(recipe, opts = {}) {
     meshes,
     materials: [
       { name: id, pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 1 } },
-      ...usedMats.map((m) => MATERIAL_JSON[m]),
+      ...usedMats.map((m) => MATERIAL_JSON[m]??{
+        name:m,alphaMode:"BLEND",pbrMetallicRoughness:{
+          baseColorTexture:{index:0},baseColorFactor:[1,1,1,glass.get(m)],metallicFactor:0,roughnessFactor:1
+        }
+      }),
     ],
     textures: [{ sampler: 0, source: 0 }],
     samplers: [{ magFilter: NEAREST, minFilter: NEAREST, wrapS: CLAMP, wrapT: CLAMP }],
@@ -323,9 +337,11 @@ export function fromGLB(buf) {
     if (n.mesh === undefined) return;
     const off = nodes[ni].fileWorld;
     // a material node (<Group>_<material>) belongs to its parent group
-    const group = MESH_MATERIALS.some((m) => n.name.endsWith(`_${m}`)) && nodes[ni].parent ? nodes[ni].parent : n.name;
     for (const prim of json.meshes[n.mesh].primitives) {
-      const material = json.materials[prim.material ?? 0]?.name ?? null;
+      const mat=json.materials[prim.material ?? 0];
+      const material = mat?.name ?? null;
+      const group=prim.material>0&&n.name===nodes[ni].parent+"_"+material?nodes[ni].parent:n.name;
+      const opacity=mat?.alphaMode==="BLEND"?mat.pbrMetallicRoughness?.baseColorFactor?.[3]??1:1;
       const pos = read(prim.attributes.POSITION), nrm = read(prim.attributes.NORMAL), uv = read(prim.attributes.TEXCOORD_0), idx = read(prim.indices);
       // faces: triangles that share a vertex (each face has its own vertices)
       const count = pos.length / 3;
@@ -345,6 +361,7 @@ export function fromGLB(buf) {
           group,
           node: n.name,
           material,
+          opacity,
           neon: material === "neon",
           texture,
         });

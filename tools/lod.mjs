@@ -7,7 +7,7 @@ const sameBasis = (a,b)=>a.cf.slice(3).every((v,k)=>v===b.cf[k+3]);
 function combine(a,b,fill) {
   const box=a.box, other=b.box;
   if (box.group!==other.group || box.shape || other.shape || box.material!==other.material ||
-      box.slot!==other.slot || !sameBasis(box,other)) return;
+      box.slot!==other.slot || box.finish?.opacity!==other.finish?.opacity || !sameBasis(box,other)) return;
   const delta=other.cf.slice(0,3).map((v,i)=>v-box.cf[i]);
   const local=delta.map((_,k)=>delta.reduce((d,v,j)=>d+v*box.cf[3+j*3+k],0));
   const size=[],offset=[];

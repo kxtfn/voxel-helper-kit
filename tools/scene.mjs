@@ -7,7 +7,15 @@ const EPS = 1e-9;
 // Roblox materials that get their own mesh and glTF material (a rig loading the GLB can set each part's
 // Material from the "_<material>" suffix of its name)
 export const MESH_MATERIALS = Object.freeze(["neon", "metal", "ice"]);
-const meshMaterial = (box) => (MESH_MATERIALS.includes(box.material) ? box.material : null);
+function meshMaterial(box){
+  const opacity=box.finish?.opacity;
+  if(opacity!==undefined&&box.material!=="neon"){
+    if(!Number.isFinite(opacity)||opacity<0||opacity>1)throw Error(box.group+": invalid opacity");
+    if(opacity<1)return "glass_"+String(opacity).replace(".","_");
+    if(box.material==="ice")return null;
+  }
+  return MESH_MATERIALS.includes(box.material)?box.material:null;
+}
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
@@ -23,14 +31,15 @@ function blockFaces(boxes) {
     const [x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22] = box.cf;
     const toWorld = (p) => [x + r00 * p[0] + r01 * p[1] + r02 * p[2], y + r10 * p[0] + r11 * p[1] + r12 * p[2], z + r20 * p[0] + r21 * p[1] + r22 * p[2]];
     const rot = (n) => [r00 * n[0] + r01 * n[1] + r02 * n[2], r10 * n[0] + r11 * n[1] + r12 * n[2], r20 * n[0] + r21 * n[1] + r22 * n[2]];
-    const shape = shapeOf(box);
+    const shape = shapeOf(box),mat=meshMaterial(box);
+    const opacity=mat==="ice" ? 0.75 : mat?.startsWith("glass_") ? box.finish.opacity : 1;
     for (const f of shape.faces) {
       let local = f.idx.map((i) => shape.v[i]);
       // counter-clockwise seen from outside (glTF front faces): the polygon's own normal along the outward one
       let area = [0, 0, 0];
       for (let k = 0; k < local.length; k++) area = add(area, cross(local[k], local[(k + 1) % local.length]));
       if (dot(area, f.n) < 0) local = [...local].reverse();
-      faces.push({ box: bi, group: box.group, mat: meshMaterial(box), local, localN: f.n, world: local.map(toWorld), n: rot(f.n) });
+      faces.push({ box: bi, group: box.group, mat, opacity, local, localN: f.n, world: local.map(toWorld), n: rot(f.n) });
     }
   });
   return faces;
@@ -49,7 +58,12 @@ function rectOf(face) {
 }
 
 // Same-facing rectangles on one plane can flicker. Restrict comparisons to one joint.
-export function coplanarPairs(mesh) {
+export function coplanarPairs(mesh,{allPlanes=false}={}) {
+  if(allPlanes){
+    const pairs=[];
+    trimOverlaps(mesh.faces,pairs);
+    return pairs;
+  }
   const planes = new Map(), pairs = [];
   for (const face of mesh.faces) {
     const rect = rectOf(face);
@@ -67,27 +81,112 @@ export function coplanarPairs(mesh) {
   return pairs;
 }
 
+// Clip convex faces after baking. Interpolate the original atlas coordinates
+// and box-local vertices at each cut, including on animated and bevelled parts.
+function subtractFace(face,cover){
+  let inside=face.world.map((world,i)=>({world,local:face.local[i],uv:face.uv[i]}));
+  const outside=[];
+  for(let i=0;i<cover.world.length;i++){
+    const origin=cover.world[i],end=cover.world[(i+1)%cover.world.length];
+    const inward=normalize(cross(cover.n,sub(end,origin)));
+    const distances=inside.map(v=>dot(inward,sub(v.world,origin)));
+    if(distances.every(d=>d<=EPS))return [face];
+    if(distances.every(d=>d>=-EPS))continue;
+    const keep=[],cut=[];
+    for(let j=0;j<inside.length;j++){
+      const k=(j+1)%inside.length,a=inside[j],b=inside[k];
+      const da=distances[j],db=distances[k];
+      if(da>=-EPS)keep.push(a);
+      if(da<=EPS)cut.push(a);
+      if((da>EPS&&db<-EPS)||(da<-EPS&&db>EPS)){
+        const t=da/(da-db);
+        const mix=key=>a[key].map((x,n)=>x+(b[key][n]-x)*t);
+        const v={world:mix("world"),local:mix("local"),uv:mix("uv")};
+        keep.push(v);cut.push(v);
+      }
+    }
+    outside.push({...face,world:cut.map(v=>v.world),local:cut.map(v=>v.local),uv:cut.map(v=>v.uv)});
+    inside=keep;
+  }
+  return outside;
+}
+
+// Later blocks win only within a single rigid joint. Sweep along the widest
+// projected dimension to avoid scanning every pair in a large tiled plane.
+function trimOverlaps(faces,report){
+  const planes=new Map(),fragments=new Map();
+  for(const [index,face] of faces.entries()){
+    const n=normalize(face.n),plane=dot(n,face.world[0]);
+    const key=[face.group,...n.map(v=>Math.round(v/EPS)),Math.round(plane/EPS)].join("|");
+    const axis=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs)));
+    const axes=[(axis+1)%3,(axis+2)%3];
+    const lo=axes.map(k=>Math.min(...face.world.map(p=>p[k])));
+    const hi=axes.map(k=>Math.max(...face.world.map(p=>p[k])));
+    if(!planes.has(key))planes.set(key,[]);
+    planes.get(key).push({index,lo,hi});
+  }
+  for(const rows of planes.values()){
+    if(rows.length<2)continue;
+    const extent=[0,1].map(k=>rows.reduce((m,r)=>Math.max(m,r.hi[k]),-Infinity)-rows.reduce((m,r)=>Math.min(m,r.lo[k]),Infinity));
+    const u=extent[0]>=extent[1]?0:1,v=1-u;
+    rows.sort((a,b)=>a.lo[u]-b.lo[u]);
+    for(let i=0;i<rows.length;i++){
+      const a=rows[i];
+      for(let j=i+1;j<rows.length&&rows[j].lo[u]<a.hi[u]-EPS;j++){
+        const b=rows[j];
+        if(Math.min(a.hi[v],b.hi[v])-Math.max(a.lo[v],b.lo[v])<=EPS)continue;
+        if(faces[a.index].box===faces[b.index].box)continue;
+        const lower=Math.min(a.index,b.index);
+        const cover=faces[Math.max(a.index,b.index)];
+        // A transparent layer cannot replace an opaque backing.
+        if(cover.opacity<1&&cover.mat!==faces[lower].mat)continue;
+        if(report){
+          const face=faces[lower];
+          if(subtractFace(face,cover)[0]!==face)
+            report.push({group:face.group,normal:face.n,boxes:[face.box,cover.box]});
+          continue;
+        }
+        const pieces=fragments.get(lower)??[faces[lower]];
+        if(!pieces.length)continue;
+        const remaining=pieces.flatMap(piece=>subtractFace(piece,cover));
+        if(remaining[0]!==faces[lower])fragments.set(lower,remaining);
+      }
+    }
+  }
+  if(report)return;
+  return {faces:fragments.size?faces.flatMap((face,i)=>fragments.get(i)??[face]):faces,repaired:fragments.size};
+}
+
 // faces covered whole by the opposite face of one touching block of the same mesh (group + material)
 function hiddenSet(faces) {
   const rects = faces.map(rectOf);
-  const buckets = new Map(); // group|axis -> face indices
+  const buckets = new Map(); // group|material|axis -> opposite face lists
   rects.forEach((r, i) => {
     if (!r) return;
     const key = `${faces[i].group}|${faces[i].mat ?? ""}|${r.axis}`;
-    if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push(i);
+    if (!buckets.has(key)) buckets.set(key, [[],[]]);
+    buckets.get(key)[r.side>0?1:0].push(i);
   });
   const hidden = new Set();
-  for (const list of buckets.values()) {
-    for (const i of list) {
+  const byPlane=(i,j)=>rects[i].plane-rects[j].plane;
+  for (const [front,back] of buckets.values()) {
+    if(!front.length||!back.length)continue;
+    front.sort(byPlane);back.sort(byPlane);
+    // Compare each pair once, keeping the exact plane tolerance across cell boundaries.
+    let first=0;
+    for (const i of front) {
       const a = rects[i];
-      for (const j of list) {
+      while(first<back.length&&a.plane-rects[back[first]].plane>EPS)first++;
+      for (let k=first;k<back.length;k++) {
+        const j=back[k];
         const b = rects[j];
-        if (faces[j].box === faces[i].box || b.side !== -a.side || Math.abs(b.plane - a.plane) > EPS) continue;
+        if (b.plane-a.plane>EPS) break;
+        if (faces[j].box === faces[i].box) continue;
         if (b.lo[0] <= a.lo[0] + EPS && b.lo[1] <= a.lo[1] + EPS && b.hi[0] >= a.hi[0] - EPS && b.hi[1] >= a.hi[1] - EPS) {
           hidden.add(i);
-          break;
         }
+        if (a.lo[0] <= b.lo[0] + EPS && a.lo[1] <= b.lo[1] + EPS && a.hi[0] >= b.hi[0] - EPS && a.hi[1] >= b.hi[1] - EPS)
+          hidden.add(j);
       }
     }
   }
@@ -139,8 +238,10 @@ function packAtlas(items, maxAtlas) {
 
 const isPow2 = (n) => Number.isInteger(n) && n > 0 && (n & (n - 1)) === 0;
 
-export function buildMesh(recipe, { textured = true, texelsPerUnit = 4, maxAtlas = 1024 } = {}) {
+export function buildMesh(recipe, { textured = true, texelsPerUnit = 4, maxAtlas = 1024, repairOverlaps=recipe.repairOverlaps } = {}) {
   if (!isPow2(maxAtlas)) throw new Error(`bb2glb: maxAtlas ${maxAtlas} is not a power of two`);
+  if (!Number.isFinite(texelsPerUnit) || texelsPerUnit <= 0)
+    throw new Error(`bb2glb: invalid texelsPerUnit ${texelsPerUnit}`);
   const grid = gridOf(recipe);
   const boxes = recipe.restBoxes ?? posedBoxes(recipe, null, 0);
   const names = Object.keys(recipe.groups ?? {});
@@ -150,7 +251,7 @@ export function buildMesh(recipe, { textured = true, texelsPerUnit = 4, maxAtlas
   const blockOf = boxes.map((b) => { const i = (seen.get(b.group) ?? 0) + 1; seen.set(b.group, i); return [b.group, i]; });
   const all = blockFaces(boxes);
   const hidden = hiddenSet(all);
-  const faces = all.filter((_, i) => !hidden.has(i));
+  let faces = all.filter((_, i) => !hidden.has(i));
 
   // texel rectangles; halve the texel density until they fit
   let tpu = texelsPerUnit, frames, packed;
@@ -205,17 +306,27 @@ export function buildMesh(recipe, { textured = true, texelsPerUnit = 4, maxAtlas
     f.uv = f.local.map((_, k) => [(rect.x + (fr.s[k] - fr.sMin) / ts) / AW, (rect.y + (fr.t[k] - fr.tMin) / ts) / AH]);
   });
 
+  let repaired=0;
+  if(repairOverlaps)({faces,repaired}=trimOverlaps(faces));
   let triangles = 0;
+  const byGroup=new Map(names.map(name=>[name,[]]));
+  for(const face of faces)byGroup.get(face.group)?.push(face);
   const groups = names.map((name) => {
     const parent = groupParent(recipe, name);
     const p = pivot.get(name), pp = parent ? pivot.get(parent) : [0, 0, 0];
-    const own = faces.filter((f) => f.group === name);
+    const own = byGroup.get(name);
     triangles += own.reduce((n, f) => n + f.world.length - 2, 0);
-    // meshes of the group: the plain one, then neon, metal, ice (only those with faces)
-    const meshes = [null, ...MESH_MATERIALS].map((mat) => ({
-      name: mat ? `${name}_${mat}` : name, material: mat, faces: own.filter((f) => f.mat === mat),
-    })).filter((m) => m.faces.length);
+    // Keep legacy material order, then one draw per distinct opacity.
+    const buckets=new Map([null,...MESH_MATERIALS].map(m=>[m,[]]));
+    for(const face of own){
+      if(!buckets.has(face.mat))buckets.set(face.mat,[]);
+      buckets.get(face.mat).push(face);
+    }
+    const meshes=[];
+    for(const [mat,parts] of buckets)if(parts.length)meshes.push({
+      name:mat?`${name}_${mat}`:name,material:mat,faces:parts,opacity:parts[0].opacity
+    });
     return { name, parent, pivot: p, translation: sub(p, pp), faces: own, meshes };
   });
-  return { groups, faces, atlas: { width: AW, height: AH, rgba }, maps: surfaces?.maps, texelsPerUnit: tpu, triangles };
+  return { groups, faces, repaired, atlas: { width: AW, height: AH, rgba }, maps: surfaces?.maps, texelsPerUnit: tpu, triangles };
 }

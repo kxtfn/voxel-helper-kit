@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace VoxelHelper
 {
@@ -14,21 +15,67 @@ namespace VoxelHelper
         public Vector3 targetOffset;
         public float arcHeight;
 
+        // Retain a bounded set per cue. Overflow plays once without stealing a live flight.
+        readonly List<(VoxelBurst source, VoxelBurst instance)> pool = new List<(VoxelBurst, VoxelBurst)>();
+        // Trigger a one-shot from gameplay code without requiring an animation marker.
+        public VoxelBurst SpawnOnce(VoxelBurst prefab, Vector3 worldPosition)
+        {
+            if (!Application.isPlaying || !isActiveAndEnabled || !prefab || prefab.loop) return null;
+            var spawned = Acquire(prefab, worldPosition);
+            spawned.transform.localScale = Vector3.Scale(transform.lossyScale, prefab.transform.localScale);
+            Spawned?.Invoke(spawned);
+            return spawned;
+        }
+
+        VoxelBurst Acquire(VoxelBurst prefab, Vector3 position)
+        {
+            pool.RemoveAll(slot => !slot.instance);
+            foreach (var slot in pool)
+            {
+                var entry = slot.instance;
+                if (slot.source != prefab || entry.gameObject.activeSelf) continue;
+                entry.transform.SetPositionAndRotation(position, transform.rotation);
+                entry.transform.localScale = prefab.transform.localScale;
+                entry.tint = prefab.tint;
+                entry.speed = prefab.speed;
+                entry.destroyOnFinish = false;
+                entry.maxLights = prefab.maxLights;
+                entry.lightRange = prefab.lightRange;
+                entry.lightColor = prefab.lightColor;
+                entry.lightIntensity = prefab.lightIntensity;
+                entry.enabled = true;
+                entry.gameObject.SetActive(true);
+                return entry;
+            }
+            var instance = Instantiate(prefab, position, transform.rotation);
+            if (pool.Count < prefab.poolSize)
+            {
+                instance.destroyOnFinish = false;
+                pool.Add((prefab, instance));
+            }
+            else instance.destroyOnFinish = true;
+            instance.enabled = true;
+            if (!instance.gameObject.activeSelf) instance.gameObject.SetActive(true);
+            return instance;
+        }
+
         IEnumerator Fly(VoxelBurst shot, Transform destination)
         {
+            uint version = shot.PlayVersion;
             var start = shot.transform.position;
             var end = destination.TransformPoint(targetOffset);
             for (float time = 0; time < flightSeconds; time += Time.deltaTime)
             {
                 if (destination) end = destination.TransformPoint(targetOffset);
                 float t = time / flightSeconds;
-                if (shot) shot.transform.position = Vector3.Lerp(start, end, t)
+                if (shot && shot.PlayVersion == version && shot.isActiveAndEnabled)
+                    shot.transform.position = Vector3.Lerp(start, end, t)
                     + Vector3.up * (4 * arcHeight * t * (1 - t));
                 yield return null;
             }
-            if (shot) shot.transform.position = end;
+            if (shot && shot.PlayVersion == version && shot.isActiveAndEnabled) shot.transform.position = end;
             if (impact && !impact.loop)
-                Instantiate(impact, end, transform.rotation);
+                Acquire(impact, end);
         }
 
         Animation player;
@@ -44,21 +91,25 @@ namespace VoxelHelper
         }
 
         VoxelBurst warning;
+        uint warningVersion;
         public event System.Action<VoxelBurst> Spawned;
         void CancelWarning()
         {
-            if (warning && warning.WarningActive)
+            if (warning && warning.PlayVersion == warningVersion && warning.WarningActive)
             {
                 warning.gameObject.SetActive(false);
-                Destroy(warning.gameObject);
+                if (warning.destroyOnFinish) Destroy(warning.gameObject);
             }
             warning = null;
         }
-        void OnDisable() { CancelWarning(); ClearTrail(); }
+        void OnDisable() { StopAllCoroutines(); CancelWarning(); ClearTrail(); }
 
         void OnDestroy()
         {
             if (ribbon) Destroy(ribbon.gameObject);
+            foreach (var slot in pool)
+                if (slot.instance) Destroy(slot.instance.gameObject);
+            pool.Clear();
         }
 
         void TrackHand(float phase)
@@ -145,8 +196,8 @@ namespace VoxelHelper
             TrackHand(Mathf.Repeat(tNow,1f));
             if (Mathf.FloorToInt(tNow - effect.phase) > Mathf.FloorToInt(last - effect.phase) && tNow >= effect.phase)
             {
-                var spawned = Instantiate(effect, joint.TransformPoint(effect.offset), transform.rotation);
-                if (effect.warningFrames > 0) warning = spawned;
+                var spawned = Acquire(effect, joint.TransformPoint(effect.offset));
+                if (effect.warningFrames > 0) { warning = spawned; warningVersion = spawned.PlayVersion; }
                 if (target) StartCoroutine(Fly(spawned, target));
                 spawned.transform.localScale = Vector3.Scale(transform.lossyScale, effect.transform.localScale);
                 Spawned?.Invoke(spawned);

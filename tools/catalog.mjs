@@ -1,6 +1,7 @@
 import { inlay } from "./inlay.mjs";
+import { animationEditor,assembleClips } from "./keyframes.mjs";
 import { combatProfile } from "./combat.mjs";
-import { physique } from "./physique.mjs";
+import { equipmentFit, physique } from "./physique.mjs";
 import { distantScene } from "./lod.mjs";
 // Static asset assemblies. All placement coordinates are in project grid units.
 import { generateLayouts } from "./generation.mjs";
@@ -16,7 +17,7 @@ import { toGLB } from "./bb2glb.mjs";
 import { unityScene } from "./bb2unity.mjs";
 import { viewFor } from "./art_preview.mjs";
 import { render } from "./voxel_render.mjs";
-import { groundTrack, orbitKeys, jointKeys, movingBoxes } from "./orbit.mjs";
+import { orbitKeys, jointKeys, movingBoxes } from "./orbit.mjs";
 import { buildMesh } from "./scene.mjs";
 import { studioFrame } from "./studio.mjs";
 import { encodePNG } from "./png.mjs";
@@ -26,7 +27,7 @@ const vec = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 const shift = v => translation(...v);
 const origin = [0, 0, 0];
 
-export function loadCatalog(cfgOrPath,transformSource,trace) {
+export function loadCatalog(cfgOrPath,transformSource,trace,animationEdits=[],customClips=[]) {
   const cfg = configOf(cfgOrPath), file = cfg.paths.catalog;
   const fail = msg => { throw new Error(file + ": " + msg); };
   let data;
@@ -60,19 +61,6 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
       fail(id + ": subdivision must be a positive integer");
     const recipe = toRecipe(parseBB(toBBModel(source)), { id, kind: def.kind, grid: grid / subdivision });
     const boxes = posedBoxes(recipe);
-    if(trace){
-      // posedBoxes uses sorted groups and retains the parser's local block order.
-      const byName=new Map(source.groups.map(g=>[g.name,g.blocks]));
-      const seen=new Map();
-      for(const box of boxes){
-        const index=seen.get(box.group)??0;
-        const pick=byName.get(box.group)[index].pick;
-        if(!pick)fail(id+": missing source for "+box.group+" block "+index);
-        const unit=recipe.grid;
-        box.pick={...pick,axes:[[pick.mirror?-unit:unit,0,0],[0,unit,0],[0,0,unit]]};
-        seen.set(box.group,index+1);
-      }
-    }
     if (def.finish !== undefined) {
       if (!Object.hasOwn(cfg.finishes, def.finish)) fail(id + ": unknown finish " + def.finish);
       for (const box of boxes) {
@@ -82,6 +70,24 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
             mode==="custom" ? (assets[id]??custom) : 0;
           box.finish={...settings,bevel};
         }
+      }
+    }
+    if(trace){
+      // posedBoxes uses sorted groups and retains the parser's local block order.
+      const byName=new Map(source.groups.map(g=>[g.name,g.blocks]));
+      const seen=new Map();
+      for(const box of boxes){
+        const index=seen.get(box.group)??0;
+        const pick=byName.get(box.group)[index].pick;
+        if(!pick)fail(id+": missing source for "+box.group+" block "+index);
+        const unit=recipe.grid;
+        const {finish,...selection}=pick;
+        if(finish){
+          const base=box.finish??{metal:box.material==="metal"?1:0,rough:.65,wear:0,gradient:0};
+          box.finish={...base,...finish};
+        }
+        box.pick={...selection,axes:[[pick.mirror?-unit:unit,0,0],[0,unit,0],[0,0,unit]]};
+        seen.set(box.group,index+1);
       }
     }
     if (!boxes.length) fail(id + ": empty model");
@@ -95,7 +101,7 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
     return cache.get(id);
   }
 
-  function build(id, overrides) {
+  function build(id, overrides, editor) {
     if (Object.hasOwn(sets, id)) {
       const { layout, clips } = sets[id] ?? {};
       if (!Object.hasOwn(layouts, layout) || !Array.isArray(clips) || !clips.length)
@@ -103,7 +109,7 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
       const names = new Set();
       const scene = build(layout);
       scene.id = id;
-      scene.clips = clips.map(spec => {
+      const originals = clips.map(spec => {
         const { name, poses, loop = true, ground } = spec ?? {};
         if (!valid(name) || names.has(name) || typeof loop !== "boolean")
           fail(id + ": invalid or duplicate clip " + name);
@@ -113,23 +119,11 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
           fail(id + "/" + name + ": invalid pose targets");
         const frame = build(layout, poses);
         if (!frame.motion.length) fail(id + "/" + name + ": no motion");
-        if (ground) groundTrack(frame, ground, msg => fail(id + "/" + name + ": " + msg));
-        return { name, loop, motion: frame.motion };
+        return { name, loop, motion: frame.motion, ground };
       });
-      // Reset unused joints when switching clips, including after a one-shot.
-      const defaults = new Map();
-      for (const clip of scene.clips) for (const t of clip.motion)
-        defaults.set(t.group + (t.degrees ? "/r" : "/t"), t);
-      for (const clip of scene.clips) for (const t of defaults.values()) {
-        if (clip.motion.some(a => a.group === t.group && !!a.degrees === !!t.degrees)) continue;
-        const times = [0, clip.motion[0].times.at(-1)];
-        clip.motion.push({ group:t.group, times, ...(t.degrees ?
-          { direction:t.direction, degrees:[0,0] } : { deltas:[origin,origin] }) });
-      }
+      assembleClips(scene,originals,customClips,editor,msg=>fail(id+"/"+msg));
       const combat=cfg.generation.jobs?.[id]?.combat;
       if(combat!==undefined)scene.combat=combatProfile(scene,combat,msg=>fail(id+" combat: "+msg));
-      scene.motion = scene.clips[0].motion;
-      scene.clipName = scene.clips[0].name;
       return scene;
     }
     if (Object.hasOwn(models, id)) return { ...model(id).recipe, restBoxes: model(id).boxes };
@@ -173,7 +167,7 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
         const pin = host?.sockets?.[socket];
         if (!pin || extra.length || !def.slot || def.slot !== pin.slot || occupied.has(attach))
           fail(label + "missing, incompatible or occupied socket " + attach);
-        if(pin.stretch)fit=fit.map((v,k)=>v*pin.stretch[yaw%180 && k!==1?2-k:k]);
+        fit=equipmentFit(host,pin,fit,yaw,cfg);
         occupied.add(attach);
         base = mulCF(host.matrix, shift(pin.at.map((n,k) => n * host.step * host.fit[k])));
         parent = target + "." + pin.group;
@@ -190,7 +184,7 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
         matrix = mulCF(matrix, shift(path[0]));
       }
       if (attach !== undefined) matrix = mulCF(matrix, shift((def.anchor ?? origin).map((n,k) => -n * step * fit[k])));
-      placed.set(name, { matrix, sockets:rig?.sockets??def.sockets, step, fit });
+      placed.set(name, { asset, matrix, sockets:rig?.sockets??def.sockets, step, fit, factor });
       const pose = overrides ? overrides[name] : entry.pose;
       if (pose !== undefined) {
         const tracks = jointKeys(pose, recipe.groups, matrix, msg => fail(label + msg));
@@ -223,12 +217,28 @@ export function loadCatalog(cfgOrPath,transformSource,trace) {
     const clipName = motion.some(t => t.degrees) || (records[id]?.kind==="assembly" && motion.length) ? id : undefined;
     return { id, kind: "layout", grid, groups, restBoxes, motion, clipName };
   }
-  return { ids, build, records };
+  let original=[];
+  function assemble(id,overrides){
+    original=[];
+    const editor=animationEditor(animationEdits,msg=>fail(id+"/"+msg));
+    const scene=build(id,overrides,editor);
+    if(!scene.clips){
+      const name=scene.clipName??"Orbit";
+      if(!Array.isArray(customClips)||customClips.length){
+        const originals=scene.motion?.length?[{name,loop:true,motion:scene.motion}]:[];
+        assembleClips(scene,originals,customClips,editor,msg=>fail(id+"/"+msg));
+      }else if(scene.motion?.length)editor.apply(scene,name,true);
+    }
+    original=editor.finish();
+    if(cfg.edges?.repairOverlaps)scene.repairOverlaps=true;
+    return scene;
+  }
+  return {ids,build:assemble,records,animationData:()=>structuredClone(original)};
 }
 
-export function assetFiles(id,catalog,cfgOrPath,view) {
+export function assetFiles(id,catalog,cfgOrPath,view,scene=catalog.build(id)) {
   const cfg=configOf(cfgOrPath);
-  const scene = catalog.build(id), boxes = scene.restBoxes;
+  const boxes = scene.restBoxes;
   const base = cfg.paths.export + "/catalog/" + id;
   const frame = scene.clipName ? movingBoxes(scene, 0) : boxes;
   const previewSettings=cfg.generation.jobs?.[id]?.preview??{};
@@ -238,7 +248,8 @@ export function assetFiles(id,catalog,cfgOrPath,view) {
     if(!/^#[a-f0-9]{6}$/i.test(previewSettings.background))throw Error(cfg.file+": "+id+" invalid preview background");
     opts.background=previewSettings.background;opts.shadow=false;
   }
-  const preview = mesh.maps ? studioFrame(mesh, boxes, frame, camera, opts) : null;
+  const preview = mesh.maps||mesh.repaired ? studioFrame(mesh, boxes, frame, camera, opts) : null;
+  const repairs={full:mesh.repaired};
   const files = {
     [base + ".glb"]: toGLB(scene, { mesh }),
     [base + ".vhkscene"]: Buffer.from(JSON.stringify(unityScene(scene, cfg, mesh)) + "\n"),
@@ -247,11 +258,12 @@ export function assetFiles(id,catalog,cfgOrPath,view) {
   const low = distantScene(scene,cfg);
   if(low) {
     const far = buildMesh(low,{texelsPerUnit:2});
+    repairs.lod1=far.repaired;
     const detail = unityScene(low,cfg,far);
     detail.lodScreen = low.screen;
     files[base+".lod1.glb"]=toGLB(low,{mesh:far});
     files[base+".lod1.vhkscene"]=Buffer.from(JSON.stringify(detail)+"\n");
-    files[base+".lod1.png"]=far.maps ?
+    files[base+".lod1.png"]=far.maps||far.repaired ?
       encodePNG(opts.width,opts.height,studioFrame(far,low.restBoxes,movingBoxes(low,0),camera,opts).rgba) :
       render(movingBoxes(low,0),camera,opts);
   }
@@ -260,14 +272,18 @@ export function assetFiles(id,catalog,cfgOrPath,view) {
     const job = cfg.generation.jobs[id];
     const unit = cfg.defaultGrid * cfg.unityUnitsPerStud;
     const unity = ([x,y,z])=>[x,y,-z].map(v=>Number((v*unit).toFixed(7)));
-    const directions = record.kind==="terraces" ? record.route.map(unity) :
-      record.route.map(([x,z])=>unity([x*job.step,job.height,z*job.step]));
+    const directions = record.kind==="terraces"||record.kind==="building" ? record.route.map(unity) :
+      record.route.map(([x,z,offset=0])=>unity([x*job.step,job.height+offset,z*job.step]));
     const spawns = record.spawns.map(s=>({asset:s.asset,position:unity(s.at)}));
     const sceneFile = JSON.parse(files[base+".vhkscene"].toString());
     sceneFile.spawns=spawns;
     sceneFile.route=directions.flat();
     files[base+".vhkscene"]=Buffer.from(JSON.stringify(sceneFile)+"\n");
-    files[base+".map.json"]=Buffer.from(JSON.stringify({id,plan:record.plan,unit,route:directions,spawns})+"\n");
+    const extra=record.kind==="building"?{
+      interactions:record.interactions.map(({asset,at,access,yaw})=>({asset,position:unity(at),access:unity(access),yaw:-yaw})),
+      stairs:record.flights.map(({from,to,points})=>({from,to,points:points.map(unity)}))
+    }:{};
+    files[base+".map.json"]=Buffer.from(JSON.stringify({id,plan:record.plan,unit,route:directions,spawns,...extra})+"\n");
   }
   if (mesh.maps) {
     for (const layer of ["albedo", "orm", "normal", "emission", "mask"]) {
@@ -275,7 +291,7 @@ export function assetFiles(id,catalog,cfgOrPath,view) {
         layer === "albedo" ? mesh.atlas.rgba : mesh.maps[layer]);
     }
   }
-  return {files,base,blocks:boxes.length,scene,mesh};
+  return {files,base,blocks:boxes.length,scene,mesh,repairs};
 }
 
 export function main(argv, cfgOrPath) {
@@ -295,7 +311,7 @@ export function main(argv, cfgOrPath) {
   if (!ids.length) throw new Error("Usage: node tools/catalog.mjs <id ... | --all> [--check]");
   const stale = [];
   for (const id of ids) {
-    const {files,base,blocks}=assetFiles(id,catalog,cfg);
+    const {files,base,blocks,repairs}=assetFiles(id,catalog,cfg);
     for (const [file, bytes] of Object.entries(files)) {
       if (existsSync(file) && readFileSync(file).equals(bytes)) continue;
       if (check) stale.push(file);
@@ -304,7 +320,7 @@ export function main(argv, cfgOrPath) {
         writeFileSync(file, bytes);
       }
     }
-    console.log(base + ": " + blocks + " blocks");
+    console.log(base + ": " + blocks + " blocks"+(cfg.edges?.repairOverlaps?" | trimmed faces: "+JSON.stringify(repairs):""));
   }
   if (stale.length) throw new Error("Out of date: " + stale.join(", "));
 }

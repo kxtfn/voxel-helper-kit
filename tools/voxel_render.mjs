@@ -199,7 +199,8 @@ export function renderRGBA(boxes, view, opts = {}) {
     const world = shape.v.map(toWorld);
     for (const face of shape.faces) {
       const wv = face.idx.map((i) => world[i]);
-      const poly = { world: wv, n: rot(face.n), rgb, neon, transparency: box.transparency ?? 0, id: faceId++ };
+      const opacity=box.finish?.opacity??(box.material==="ice" ? 0.75 : 1);
+      const poly = { world: wv, n: rot(face.n), rgb, neon, transparency: box.transparency ?? (1-opacity), id: faceId++ };
       if (textured && box.tex) {
         const m = faceShader(box, face.n);
         poly.attrs = wv;
@@ -208,12 +209,12 @@ export function renderRGBA(boxes, view, opts = {}) {
       polys.push(poly);
     }
   }
-  return rasterize(polys, shown.flatMap(boxCorners), view, opts);
+  return rasterize(polys, shown.flatMap(b=>b.finish?.opacity===0?[]:boxCorners(b)), view, opts);
 }
 
 export function renderTriangles(tris, view, opts = {}) {
   const polys = tris.map((t, i) => {
-    const poly = { world: t.p, n: normalize(t.n), rgb: t.color ? hexToRGB(t.color) : [255, 255, 255], neon: !!t.neon, additive: t.additive, transparency: 0, id: t.face ?? i };
+    const poly = { world: t.p, n: normalize(t.n), rgb: t.color ? hexToRGB(t.color) : [255, 255, 255], neon: !!t.neon, additive: t.additive, transparency: 1-(t.opacity??1), id: t.face ?? i };
     if (t.texture && t.uv) {
       const { width: tw, height: th, rgba } = t.texture;
       poly.attrs = t.uv;
@@ -226,7 +227,7 @@ export function renderTriangles(tris, view, opts = {}) {
     }
     return poly;
   });
-  return rasterize(polys, tris.flatMap((t) => t.p), view, opts);
+  return rasterize(polys, tris.flatMap((t) => t.opacity===0?[]:t.p), view, opts);
 }
 
 // poly = { world: convex polygon [[x,y,z]…], n: outward normal, rgb, neon, transparency, id: face id,
@@ -265,6 +266,7 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
     }
   }
 
+  const glass=[];
   for (const poly of polys) {
     const { world, n, rgb, neon, id } = poly;
     const t = poly.transparency ?? 0;
@@ -272,14 +274,17 @@ function rasterize(polys, footprint, view, { width, height, background = DEFAULT
     const p = world.map((q) => cam.project(q));
     if (p.some((q) => q[2] <= 1e-3)) continue; // behind the eye
     const light = neon ? 1.15 : AMBIENT + DIFFUSE * Math.max(0, dot(n, LIGHT));
-    const fc = rgb.map((c, k) => {
-      const lit = Math.min(255, c * light);
-      return t > 0 ? lit * (1 - t) + bg[k] * t : lit;
-    });
+    if(t>=1)continue;
+    const fc = rgb.map(c=>Math.min(255,c*light));
     const shade = poly.shade ? (attr) => poly.shade(attr, fc, light) : null;
     const a = poly.attrs;
-    for (let k = 1; k + 1 < p.length; k++) fillTriangle(p[0], p[k], p[k + 1], fc, id, W, H, color, depth, ids, shade, shade && [a[0], a[k], a[k + 1]], poly.additive);
+    for (let k = 1; k + 1 < p.length; k++){
+      const attrs=shade&&[a[0],a[k],a[k+1]];
+      if(t>0)glass.push({vertices:[p[0],p[k],p[k+1]],fc,id,shade,attrs,t});
+      else fillTriangle(p[0], p[k], p[k + 1], fc, id, W, H, color, depth, ids, shade, attrs, poly.additive);
+    }
   }
+  if(glass.length)blendGlass(glass,W,H,color,depth,ids);
 
   // edges: neighbouring pixels of different faces both take the darkened colour of the nearer one
   if (edges) {
@@ -366,14 +371,58 @@ function faceShader(box, localNormal) {
   };
 }
 
+// Intersecting surfaces can swap order within one triangle. Keep a sorted
+// fragment list per sample, recycling storage after each strip of scanlines.
+function blendGlass(glass,W,H,color,depth,ids){
+  const rows=16,strips=[];
+  for(const g of glass){
+    const [a,b,c]=g.vertices;
+    const first=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])/rows));
+    const last=Math.floor(Math.min(H-1,Math.max(a[1],b[1],c[1]))/rows);
+    for(let k=first;k<=last;k++)(strips[k]??=[]).push(g);
+  }
+  const heads=new Uint32Array(W*rows);
+  let fragments=new Float64Array(6144),next=0;
+  const strip={start:0,end:0,add(i,z,sample,t){
+    const pixel=i-strip.start*W;
+    if(next===fragments.length){
+      const larger=new Float64Array(next*2);
+      larger.set(fragments);
+      fragments=larger;
+    }
+    // Each entry stores the next offset, reciprocal depth, transparency and RGB.
+    let prev=0,at=heads[pixel];
+    while(at&&fragments[at+1]<=z){prev=at;at=fragments[at]}
+    if(prev)fragments[prev]=next;else heads[pixel]=next;
+    fragments[next]=at;fragments[next+1]=z;fragments[next+2]=t;
+    for(let k=0;k<3;k++)fragments[next+3+k]=sample[k];
+    next+=6;
+  }};
+  strips.forEach((batch,index)=>{
+    strip.start=index*rows;
+    strip.end=Math.min(H,strip.start+rows);
+    heads.fill(0);next=6;
+    for(const g of batch)
+      fillTriangle(...g.vertices,g.fc,g.id,W,H,color,depth,ids,g.shade,g.attrs,false,g.t,strip);
+    for(let p=0;p<(strip.end-strip.start)*W;p++){
+      const i=(strip.start*W+p)*3;
+      for(let j=heads[p];j;j=fragments[j]){
+        const t=fragments[j+2];
+        for(let k=0;k<3;k++)color[i+k]=fragments[j+3+k]*(1-t)+color[i+k]*t;
+      }
+    }
+  });
+}
+
 // shade(attr) -> [r,g,b]: attr = the perspective-correct mix of the three vertex values in wv
-function fillTriangle(a, b, c, rgb, id, W, H, color, depth, ids, shade, wv, additive) {
+function fillTriangle(a, b, c, rgb, id, W, H, color, depth, ids, shade, wv, additive,transparency=0,strip=null) {
   const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   if (Math.abs(area) < 1e-12) return;
   const minX = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), maxX = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
-  const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), maxY = Math.min(H - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+  const minY = Math.max(strip?.start??0, Math.floor(Math.min(a[1], b[1], c[1]))), maxY = Math.min((strip?.end??H) - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
   const ia = 1 / a[2], ib = 1 / b[2], ic = 1 / c[2];
   const inv = 1 / area;
+  const topLeft=(p,q)=>p[1]===q[1]?p[0]<q[0]:p[1]<q[1];
   for (let y = minY; y <= maxY; y++) {
     const py = y + 0.5;
     for (let x = minX; x <= maxX; x++) {
@@ -381,7 +430,11 @@ function fillTriangle(a, b, c, rgb, id, W, H, color, depth, ids, shade, wv, addi
       const w0 = ((b[0] - px) * (c[1] - py) - (b[1] - py) * (c[0] - px)) * inv;
       const w1 = ((c[0] - px) * (a[1] - py) - (c[1] - py) * (a[0] - px)) * inv;
       const w2 = 1 - w0 - w1;
-      if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+      if(transparency){
+        // Exactly one triangle owns a shared edge when depth writes are off.
+        if(w0 < -1e-10||w1 < -1e-10||w2 < -1e-10||
+          (w0<=1e-10&&topLeft(b,c))||(w1<=1e-10&&topLeft(c,a))||(w2<=1e-10&&topLeft(a,b)))continue;
+      }else if (w0 < 0 || w1 < 0 || w2 < 0) continue;
       const z = w0 * ia + w1 * ib + w2 * ic;
       const i = y * W + x;
       if (z <= depth[i]) continue;
@@ -391,16 +444,18 @@ function fillTriangle(a, b, c, rgb, id, W, H, color, depth, ids, shade, wv, addi
         ids[i] = id;
         continue;
       }
-      depth[i] = z;
-      ids[i] = id;
+      let sample=rgb;
       if (shade) {
         // perspective-correct barycentrics -> the world point of this pixel
         const q0 = (w0 * ia) / z, q1 = (w1 * ib) / z, q2 = (w2 * ic) / z;
-        const c = shade(wv[0].map((_, k) => q0 * wv[0][k] + q1 * wv[1][k] + q2 * wv[2][k]));
-        color[i * 3] = c[0]; color[i * 3 + 1] = c[1]; color[i * 3 + 2] = c[2];
-      } else {
-        color[i * 3] = rgb[0]; color[i * 3 + 1] = rgb[1]; color[i * 3 + 2] = rgb[2];
+        sample = shade(wv[0].map((_, k) => q0 * wv[0][k] + q1 * wv[1][k] + q2 * wv[2][k]));
       }
+      if(transparency){
+        strip.add(i,z,sample,transparency);
+        continue;
+      }
+      depth[i]=z;ids[i]=id;
+      color[i*3]=sample[0];color[i*3+1]=sample[1];color[i*3+2]=sample[2];
     }
   }
 }

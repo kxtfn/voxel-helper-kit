@@ -17,7 +17,7 @@ export function sprite(scene,rotation,size,mesh=buildMesh(scene)){
   const camera=viewFor(boxes,rotation?"front":"34");
   function pass(background){
     const opts={width:size,height:size,background,edges:false,bloom:false,shadow:false};
-    return (mesh.maps?studioFrame(mesh,scene.restBoxes,boxes,camera,opts):renderRGBA(boxes,camera,opts)).rgba;
+    return (mesh.maps||mesh.repaired?studioFrame(mesh,scene.restBoxes,boxes,camera,opts):renderRGBA(boxes,camera,opts)).rgba;
   }
   const pixels=pass("#000000"),white=pass("#FFFFFF");
   for(let i=0;i<pixels.length;i+=4){

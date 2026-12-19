@@ -22,7 +22,8 @@ import { encodePNG } from "./png.mjs";
 import { SLOTS, TOP_GROUPS, EXTRA_GROUPS, MATERIALS, SHAPES, FLAT_FACES, TEX_KINDS, COLOUR_FORMS, parseBB, parseColour, colourField } from "./bbmodel.mjs";
 import { toneHex } from "./colors.mjs";
 import { configOf, command } from "./config.mjs";
-import { FORMS, expandForm } from "./geometry.mjs";
+import { FORMS, FORM_ARGS, expandForm } from "./geometry.mjs";
+import { readPath } from "./sweep.mjs";
 
 // Where a main group hangs when the .bbt doesn't say: the joint table of the rig (pose.mjs uses the same one).
 // "Root" means the top level. If the model has no such parent, the group hangs on Body (or on nothing).
@@ -134,11 +135,14 @@ export function parseBBT(text, file = "<bbt>", trace) {
     };
 
     if (FORMS.includes(kw)) {
-      const hollow = kw === "arch" || kw === "ring";
-      need(hollow ? 10 : 9, hollow ? 12 : 11, "<Group> <name> x y z sx sy sz <slot>" + (hollow ? " <wall>" : "") + " [tags]");
+      const fields=FORM_ARGS[kw]??[];
+      need(9+fields.length,11+fields.length,"<Group> <name> x y z sx sy sz <slot> "+fields.join(" ")+" [tags]");
       const g = groupOf(args[0]);
-      const wall = hollow ? int(args.splice(9, 1)[0], "wall") : undefined;
-      for (const part of expandForm(kw, readBox(), wall, fail)) addBlock(g, part);
+      const params=Object.fromEntries(fields.map(k=>{
+        const token=args.splice(9,1)[0];
+        return [k,k==="path"?readPath(token,why=>fail(args[1]+": "+why)):int(token,args[1]+": "+k)];
+      }));
+      for (const part of expandForm(kw, readBox(), params, fail)) addBlock(g, part);
       return;
     }
     switch (kw) {
