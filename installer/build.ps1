@@ -1,5 +1,5 @@
 param(
-    [string]$Archive = "$PSScriptRoot\..\out\VoxelHelper-1.1.0-Source.zip",
+    [string]$Archive = "$PSScriptRoot\..\out\VoxelHelper-1.2.0-Source.zip",
     [string]$NodeExe = (Get-Command node.exe -ErrorAction Stop).Source,
     [string]$NodeLicense = "$PSScriptRoot\..\out\installer-runtime\node-official.txt",
     [string]$Compiler,
@@ -36,10 +36,12 @@ try {
     [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path -LiteralPath $Archive).Path, $stage)
     $kit = Join-Path $stage 'VoxelHelper'
     $package = Get-Content -LiteralPath "$kit\package.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($package.name -ne 'voxel-helper-kit' -or $package.version -ne '1.1.0') {
-        throw "Expected voxel-helper-kit 1.1.0 in $Archive"
+    if ($package.name -ne 'voxel-helper-kit' -or $package.version -ne '1.2.0') {
+        throw "Expected voxel-helper-kit 1.2.0 in $Archive"
     }
-    foreach ($relative in @('out\VoxelStudio.exe', 'desktop\VoxelStudio.ico')) {
+    foreach ($relative in @('out\VoxelStudio.exe', 'desktop\VoxelStudio.ico', 'Connect-Codex.cmd',
+            '.mcp.json', 'docs\mcp.md', 'tools\voxel_mcp.mjs', 'tools\voxel_tools.mjs',
+            'tools\voxel_catalog.mjs', 'tools\voxel_drafts.mjs')) {
         if ((Get-FileHash -LiteralPath "$kit\$relative").Hash -ne (Get-FileHash -LiteralPath "$PSScriptRoot\..\$relative").Hash) {
             throw "$relative differs from the verified release build. Recreate the source archive."
         }
@@ -48,7 +50,7 @@ try {
     Copy-Item -LiteralPath $NodeLicense -Destination "$stage\LICENSE-node.txt"
     & $Compiler /Q @options "/DKitDir=$kit" "/DNodeDir=$stage" "/DOutputDirPath=$out" "$PSScriptRoot\VoxelStudio.iss"
     if ($LASTEXITCODE) { throw "ISCC failed with exit code $LASTEXITCODE" }
-    Get-Item -LiteralPath "$out\VoxelStudio-Setup-1.1.0-x64.exe" | Select-Object FullName, Length
+    Get-Item -LiteralPath "$out\VoxelStudio-Setup-1.2.0-x64.exe" | Select-Object FullName, Length
 } finally {
     $dir = Get-Item -LiteralPath $stage
     if ($dir.Parent.FullName -eq $temp -and $dir.Name -match '^vhk-inno-[a-f0-9]{32}$' -and !$dir.LinkType) {

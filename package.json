@@ -1,6 +1,6 @@
 {
   "name": "voxel-helper-kit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Local voxel authoring, animation, validation and export tools for GLB, Unity and Roblox. Node.js without dependencies.",
   "type": "module",
   "private": true,

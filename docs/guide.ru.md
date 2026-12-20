@@ -2,13 +2,13 @@
 
 Локальный инструмент для создания, проверки и экспорта воксельных моделей. Вы или ИИ-агент описываете модель в текстовом файле `.bbt`. Скрипты проверяют геометрию по правилам проекта, рисуют превью и собирают файлы для Blockbench, Roblox и Unity. В Voxel Studio можно осмотреть модель в 3D и отредактировать детали, материалы и анимацию.
 
-## Скачать [v1.1.0](https://github.com/kxtfn/voxel-helper-kit/releases/tag/v1.1.0)
+## Скачать [v1.2.0](https://github.com/kxtfn/voxel-helper-kit/releases/tag/v1.2.0)
 
 | Для кого | Файл | Как запустить |
 |---|---|---|
-| Windows x64 | [Установщик Voxel Studio](https://github.com/kxtfn/voxel-helper-kit/releases/download/v1.1.0/VoxelStudio-Setup-1.1.0-x64.exe) | Запустите установщик и откройте Voxel Studio. Node.js уже включён. |
-| Windows x64 без установки | [Переносная Voxel Studio](https://github.com/kxtfn/voxel-helper-kit/releases/download/v1.1.0/VoxelStudio-Portable-1.1.0-x64.zip) | Распакуйте весь архив и откройте `Start-Studio.cmd`. Node.js уже включён. |
-| ИИ-агент или командная строка | [Voxel Helper для агентов](https://github.com/kxtfn/voxel-helper-kit/releases/download/v1.1.0/VoxelHelper-Agents-1.1.0.zip) | Распакуйте архив и откройте папку в редакторе с агентом или терминале. Нужен [Node.js 20+](https://nodejs.org/). |
+| Windows x64 | [Установщик Voxel Studio](https://github.com/kxtfn/voxel-helper-kit/releases/download/v1.2.0/VoxelStudio-Setup-1.2.0-x64.exe) | Запустите установщик и откройте Voxel Studio. Node.js уже включён. |
+| Windows x64 без установки | [Переносная Voxel Studio](https://github.com/kxtfn/voxel-helper-kit/releases/download/v1.2.0/VoxelStudio-Portable-1.2.0-x64.zip) | Распакуйте весь архив и откройте `Start-Studio.cmd`. Node.js уже включён. |
+| ИИ-агент или командная строка | [Voxel Helper для агентов](https://github.com/kxtfn/voxel-helper-kit/releases/download/v1.2.0/VoxelHelper-Agents-1.2.0.zip) | Распакуйте архив и откройте папку в редакторе с агентом или терминале. Нужен [Node.js 20+](https://nodejs.org/). |
 
 ## Работа с ИИ-агентом
 

@@ -1,7 +1,7 @@
 # Voxel Helper через MCP
 
 Сервер работает локально через stdio. Нужен Node.js 20 или новее. Voxel Studio, Unity и Roblox Studio для создания, просмотра и экспорта моделей не требуются.
-[Скачайте архив ветки main](https://github.com/kxtfn/voxel-helper-kit/archive/refs/heads/main.zip) и распакуйте его. В корне папки должны быть `Connect-Codex.cmd` и `voxel.config.json`. В сборках 1.1.0 этого сервера ещё нет.
+[Скачайте архив для агентов](https://github.com/kxtfn/voxel-helper-kit/releases/download/v1.2.0/VoxelHelper-Agents-1.2.0.zip) и распакуйте его. В корне папки должны быть `Connect-Codex.cmd` и `voxel.config.json`. В версиях для Windows скрипт подключения использует встроенный Node.js. Для подключения нужен Codex CLI или npx.
 
 ## Подключение
 

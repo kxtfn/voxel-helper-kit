@@ -1,6 +1,6 @@
 ; Compile with ISCC /DKitDir=... /DNodeDir=... /DOutputDirPath=... VoxelStudio.iss
 #define Title "Voxel Studio"
-#define Release "1.1.0"
+#define Release "1.2.0"
 
 [Setup]
 AppId={{39D02765-C509-4C5E-89F4-9E408C837382}
@@ -55,6 +55,8 @@ Source: "{#KitDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#KitDir}\SKILL.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#KitDir}\package.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#KitDir}\Start-Studio.cmd"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#KitDir}\Connect-Codex.cmd"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#KitDir}\.mcp.json"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 ; These are editable project sources. Do not overwrite or uninstall user work.
 Source: "{#KitDir}\voxel.config.json"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "{#KitDir}\example\*"; DestDir: "{app}\example"; Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs
