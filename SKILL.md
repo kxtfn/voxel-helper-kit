@@ -5,6 +5,12 @@ description: "Prompt maker for blocky voxel game creatures: first prompts, scree
 
 # Voxel creature prompt maker (Claude Design)
 
+When VoxelHelper MCP is available, call `voxel_help` for the BBT template and project settings.
+For a new model, validate the full source with `voxel_validate_draft`, then use `voxel_save_draft`.
+Use `draft: true` with `voxel_preview`, `voxel_inspect` and `voxel_export` for a saved draft.
+For edits, get the source and revision from `voxel_read_draft` first. Never overwrite a conflicting revision.
+Catalog entries and Studio edits are separate from MCP drafts. See [MCP setup](docs/mcp.md).
+
 Use this whenever someone wants a pet, creature, mount, boss or living object designed in Claude Design in a blocky voxel style (Roblox, Minecraft-like or any cube-built game), wants a design screenshot reviewed, wants a fix round, or is planning which creatures to make.
 
 It has seven modes. Work out which one the user needs from their message:

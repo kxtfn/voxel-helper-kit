@@ -7,7 +7,7 @@
 <p align="center"><strong>Create voxel models with AI, refine them in 3D, and export to Unity, Roblox, or GLB.</strong></p>
 
 <p align="center">
-  <a href="#ai-agents">AI agents</a> &nbsp; · &nbsp;
+  <a href="#ai-agents">AI agents &amp; MCP</a> &nbsp; · &nbsp;
   <a href="#voxel-studio">Voxel Studio</a> &nbsp; · &nbsp;
   <a href="#export">Export</a> &nbsp; · &nbsp;
   <a href="docs/guide.ru.md">Руководство на русском</a>
@@ -30,9 +30,15 @@
 
 ## AI agents
 
-Extract the **AI agents & CLI** archive and open it in an agent that can run local commands. You only need [Node.js 20+](https://nodejs.org/). Try this prompt:
+**Voxel Helper MCP** gives your agent nine local tools to browse the catalog, create and edit BBT drafts, check geometry, preview models as PNGs, and export files. No GUI required.
 
-> Read SKILL.md and voxel.config.json. Build a red and white voxel lighthouse with a glowing lantern. Show me four views, then export a GLB and tell me where you saved it.
+1. [Download the source with MCP](https://github.com/kxtfn/voxel-helper-kit/archive/refs/heads/main.zip), extract it, and install [Node.js 20+](https://nodejs.org/) if needed. The v1.1.0 downloads above predate MCP.
+2. **Codex on Windows** — run `Connect-Codex.cmd` from the extracted folder. Start a new session and check `/mcp`.
+3. **Other MCP clients** — use the `VoxelHelper` entry in [`.mcp.json`](.mcp.json) or run `node tools/voxel_mcp.mjs` over stdio from the project root.
+
+> Use VoxelHelper to create a red and white lighthouse draft. Check the geometry, show me four views, then export a GLB and tell me where you saved it.
+
+[Setup and all nine tools (Russian)](docs/mcp.md) · For shell-only agents, extract **AI agents & CLI** and open the folder containing [SKILL.md](SKILL.md).
 
 ## Voxel Studio
 

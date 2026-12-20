@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "VoxelHelper": {
+      "command": "node",
+      "args": ["tools/voxel_mcp.mjs"]
+    },
     "VoxelHelper_Unity": {
       "command": "node",
       "args": ["tools/unity_mcp.mjs"]

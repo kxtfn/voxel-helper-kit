@@ -8,6 +8,7 @@
   "engines": { "node": ">=20" },
   "repository": { "type": "git", "url": "https://github.com/kxtfn/voxel-helper-kit.git" },
   "scripts": {
+    "mcp": "node tools/voxel_mcp.mjs",
     "studio": "Start-Studio.cmd",
     "studio:build": "Build-Studio.cmd",
     "studio:web": "node tools/workbench.mjs --serve --open",
